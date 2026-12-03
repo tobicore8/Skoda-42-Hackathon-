@@ -2,6 +2,7 @@
 import { rankFor } from '../../../engine/rules';
 import type { JourneyState, MissionStatus } from '../../../engine/unlock';
 import type { Journey, Mission, Progress } from '../../../shared/types';
+import { Illustration } from '../components/Illustration';
 import { useT, type MessageKey } from '../i18n';
 
 interface Props {
@@ -82,6 +83,10 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
             <div key={level.id} className={`level-block ${ls.status}`}>
               <h3>{l10n(level.title)} <span className="muted">· {t(`level.${ls.status}`)}</span></h3>
               {ls.review.length > 0 && <p className="notice">{t('path.reviewNotice')}</p>}
+              {/* Level intro: only at the start of an open level, before its first lesson is done. */}
+              {ls.status === 'open' && ls.missions.every((m) => m.status !== 'done') && (
+                <Illustration name="level-intro" className="illustration illustration-level" />
+              )}
               <ol className="trail">
                 {ls.missions.map((m, j) => node(m.id, m.status, 'lesson', j, ls.review.includes(m.id)))}
                 {ls.test.map((m, j) => node(m.id, m.status, 'test', ls.missions.length + j))}

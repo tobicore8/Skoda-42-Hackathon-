@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export type IllustrationName = 'login-hero' | 'empty-journeys' | 'empty-answer' | 'duck';
+export type IllustrationName = 'login-hero' | 'empty-journeys' | 'empty-answer' | 'duck' | 'level-intro' | 'level-passed';
 
 export const illustrationSrc = (name: IllustrationName) => `/illustrations/${name}.svg`;
 
