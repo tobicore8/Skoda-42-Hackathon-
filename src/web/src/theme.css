@@ -85,6 +85,27 @@ h2 { font-size: 1.15rem; }
 .error { color: var(--color-error); margin: 0; }
 .footer { font-size: 0.8rem; color: var(--color-muted); text-align: center; }
 
+.app-shell { min-height: 100vh; }
+.app-shell > .page { min-height: calc(100vh - 76px); }
+.app-header {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+  padding: 0.75rem var(--space);
+  background: var(--color-surface);
+  box-shadow: 0 2px 8px rgb(14 58 47 / 0.1);
+}
+.header-brand { color: var(--color-emerald); }
+.header-user { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; }
+.role-badge { display: inline-block; margin-left: 0.25rem; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--color-electric); }
+@media (max-width: 600px) {
+  .app-header { align-items: flex-start; }
+  .header-user { flex: 1; }
+  .header-brand { max-width: 9rem; }
+}
+
 /* Journey list and mission runner (#8). The path view (#7) restyles the journey screen. */
 .card.wide { max-width: 640px; }
 .button.small { padding: 0.35rem 0.85rem; font-size: 0.9rem; }
@@ -178,7 +199,21 @@ h2 { font-size: 1.15rem; }
 .list-item > :first-child { flex: 1; min-width: 0; }
 .admin-footer { margin-top: var(--space); position: sticky; bottom: 0; background: var(--color-surface); padding: 0.5rem 0; }
 .admin-footer p, .admin-footer ul { margin: 0.25rem 0; }
+/* Onboarding questions (#19) */
+.onboarding { display: flex; flex-direction: column; gap: var(--space); }
+.onboarding fieldset { border: 1px solid var(--color-border); border-radius: 8px; display: flex; flex-direction: column; gap: 0.4rem; }
+.onboarding legend { font-weight: 700; padding: 0 0.4rem; }
+.row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+/* Discovery renderer (#14) */
+.discovery { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+.discovery label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 600; width: 100%; }
+.discovery input { font: inherit; padding: 0.6rem; border: 1px solid var(--color-border); border-radius: 8px; }
+.discovery input:focus-visible { outline: 3px solid var(--color-emerald); outline-offset: 1px; }
+.discovery p { margin: 0; }
 
+/* Level test result (#30) */
+.level-result { display: flex; flex-direction: column; gap: var(--space); align-items: flex-start; }
+.review-tag { color: var(--color-error); font-weight: 700; }
 /* Assistant (#21) */
 .assistant-panel { display: flex; flex-direction: column; gap: var(--space); padding: var(--space); }
 .assistant { display: flex; flex-direction: column; gap: 0.75rem; margin: var(--space) 0; }
@@ -249,3 +284,9 @@ h2 { font-size: 1.15rem; }
   .node-row.pos-2 { margin-left: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* Meeting mission and QR (#33) */
+.meeting, .my-code { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+.scanner { width: 100%; max-width: 320px; }
+.big-code { font-size: 2.5rem; font-weight: 800; letter-spacing: 0.15em; margin: 0; font-variant-numeric: tabular-nums; }
+.my-code img { background: #fff; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: var(--radius); max-width: 100%; height: auto; }
