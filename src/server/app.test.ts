@@ -9,12 +9,18 @@ import { readEvents } from './storage';
 import { knowledge } from './test-knowledge';
 
 const usersFile = join(mkdtempSync(join(tmpdir(), 'users-')), 'users.json');
-writeFileSync(usersFile, JSON.stringify(buildSeedUsers({
+const seededUsers = buildSeedUsers({
   APP_LEADER_USER: 'leader', APP_LEADER_PASSWORD: 'pw',
   APP_HR_USER: 'hr', APP_HR_PASSWORD: 'pw',
   APP_MANAGER_USER: 'manager', APP_MANAGER_PASSWORD: 'pw',
   APP_ADMIN_USER: 'admin', APP_ADMIN_PASSWORD: 'pw',
-})));
+});
+const leader = seededUsers.find((user) => user.role === 'leader')!;
+writeFileSync(usersFile, JSON.stringify([
+  ...seededUsers,
+  { ...leader, id: 'user-leader-2', username: 'leader2', displayName: 'Second Test Leader' },
+  { ...leader, id: 'user-leader-3', username: 'leader3', displayName: 'Third Test Leader' },
+]));
 
 const eventsFile = join(mkdtempSync(join(tmpdir(), 'events-')), 'events.jsonl');
 const progressFile = join(mkdtempSync(join(tmpdir(), 'progress-')), 'progress.json');
@@ -64,7 +70,8 @@ describe('API', () => {
     expect((await fetch(`${base}/api/me`)).status).toBe(401);
   });
 
-  it('serves the sample journey and 404s unknown or unsafe ids', async () => {
+  it('requires login to serve the sample journey and 404s unknown or unsafe ids', async () => {
+    expect((await fetch(`${base}/api/journeys/sample`)).status).toBe(401);
     const res = await getAs('/api/journeys/sample', 'leader');
     expect(res.status).toBe(200);
     expect((await res.json()).missions.length).toBeGreaterThan(10);
@@ -72,9 +79,12 @@ describe('API', () => {
     expect((await getAs('/api/journeys/..%2F.env', 'leader')).status).toBe(404);
   });
 
-  it('lists journeys', async () => {
-    const list = await (await getAs('/api/journeys', 'leader')).json();
-    expect(list.map((j: { id: string }) => j.id)).toContain('sample');
+  it('lists journeys for every signed-in role', async () => {
+    for (const role of ['leader', 'hr', 'manager', 'admin']) {
+      const list = await (await getAs('/api/journeys', role)).json();
+      expect(list.map((j: { id: string }) => j.id)).toContain('sample');
+    }
+    expect((await fetch(`${base}/api/journeys`)).status).toBe(401);
   });
 
   it('needs a login to read journeys', async () => {
@@ -112,9 +122,14 @@ describe('progress API', () => {
     expect((await get('/api/progress/nope', await tokenFor('leader'))).status).toBe(404);
   });
 
+  it.each(['hr', 'manager', 'admin'])('forbids progress for %s', async (role) => {
+    expect((await get('/api/progress/sample', await tokenFor(role))).status).toBe(403);
+    expect((await complete(await tokenFor(role), { journeyId: 'sample', missionId: 'article-welcome', seconds: 30 })).status).toBe(403);
+  });
+
   it('starts with empty progress and the first mission as next', async () => {
-    const body = await (await get('/api/progress/sample', await tokenFor('manager'))).json();
-    expect(body.progress).toMatchObject({ userId: 'user-manager', journeyId: 'sample', completed: {} });
+    const body = await (await get('/api/progress/sample', await tokenFor('leader'))).json();
+    expect(body.progress).toMatchObject({ userId: 'user-leader', journeyId: 'sample', completed: {} });
     expect(body.state.next).toBe('article-welcome');
   });
 
@@ -133,19 +148,19 @@ describe('progress API', () => {
   });
 
   it('keeps progress per user', async () => {
-    const body = await (await get('/api/progress/sample', await tokenFor('hr'))).json();
+    const body = await (await get('/api/progress/sample', await tokenFor('leader2'))).json();
     expect(body.progress.completed).toEqual({});
   });
 
   it('rejects a locked mission with 409 and an unknown one with 404', async () => {
-    const token = await tokenFor('admin');
+    const token = await tokenFor('leader');
     expect((await complete(token, { journeyId: 'sample', missionId: 'meeting-hrbp', seconds: 5 })).status).toBe(409);
     expect((await complete(token, { journeyId: 'sample', missionId: 'nope', seconds: 5 })).status).toBe(404);
     expect((await complete(token, { journeyId: 'nope', missionId: 'article-welcome', seconds: 5 })).status).toBe(404);
   });
 
   it('rejects a malformed body with 400', async () => {
-    const token = await tokenFor('admin');
+    const token = await tokenFor('leader');
     expect((await complete(token, { journeyId: 'sample', missionId: 'article-welcome', seconds: -1 })).status).toBe(400);
     expect((await complete(token, { journeyId: 'sample', missionId: 'article-welcome', seconds: 5, score: 2 })).status).toBe(400);
   });
@@ -162,7 +177,8 @@ describe('progress API', () => {
       expect((await put(leader, 'reflect-first-month', 'short')).status).toBe(400);
       expect((await put(leader, 'reflect-first-month', 'x'.repeat(80))).status).toBe(200);
       expect((await get(leader, 'reflect-first-month')).text).toHaveLength(80);
-      expect((await get(await tokenOf('hr'), 'reflect-first-month')).text).toBe('');
+      expect((await get(await tokenOf('leader2'), 'reflect-first-month')).text).toBe('');
+      expect((await fetch(`${base}/api/notes/sample/reflect-first-month`, { headers: { authorization: `Bearer ${await tokenOf('hr')}` } })).status).toBe(403);
     });
 
     it('only accepts notes for reflect and action missions', async () => {
@@ -266,11 +282,69 @@ describe('admin journey API', () => {
       expect(last).toMatchObject({ type: 'rating', userId: user.id, missionId: 'quiz-team-basics' });
     });
 
-    it('rejects events the client may not send, bad ratings and missing tokens', async () => {
+    it('rejects events the client may not send, bad ratings, wrong roles and missing tokens', async () => {
       const { token } = await (await login('leader', 'pw')).json();
       expect((await post(token, { type: 'level_passed', levelId: 'x' })).status).toBe(400);
       expect((await post(token, { type: 'rating', payload: { rating: 5 } })).status).toBe(400);
+      expect((await post(await tokenFor('hr'), { type: 'mission_started' })).status).toBe(403);
       expect((await post('bad', { type: 'mission_started' })).status).toBe(401);
+    });
+  });
+
+  describe('profile', () => {
+    it('stores the answers, filters the path and marks the profile as set', async () => {
+      const token = (await (await login('leader3', 'pw')).json()).token as string;
+      const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+      const before = await (await fetch(`${base}/api/progress/sample`, { headers })).json();
+      expect(before.profileSet).toBe(false);
+      const ids = (b: { state: { levels: { missions: { id: string }[]; test: { id: string }[] }[] } }) =>
+        b.state.levels.flatMap((l) => [...l.missions, ...l.test]).map((m) => m.id);
+      expect(ids(before)).not.toContain('scenario-meister');
+      const res = await fetch(`${base}/api/profile/sample`, { method: 'PUT', headers, body: JSON.stringify({ experience: 'first', environment: 'production' }) });
+      const after = await res.json();
+      expect(after.profileSet).toBe(true);
+      expect(after.progress.profile.environment).toBe('production');
+      expect(ids(after).length).toBeGreaterThan(ids(before).length);
+    });
+
+    it('is for leaders only', async () => {
+      const token = (await (await login('manager', 'pw')).json()).token as string;
+      const res = await fetch(`${base}/api/profile/sample`, { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ experience: 'first', environment: 'office' }) });
+      expect(res.status).toBe(403);
+    });
+
+    it('rejects an invalid profile', async () => {
+      const token = (await (await login('leader3', 'pw')).json()).token as string;
+      const res = await fetch(`${base}/api/profile/sample`, { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ experience: 'x' }) });
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe('level test', () => {
+    it('fails, sends the leader back to review, then passes', async () => {
+      const token = await tokenFor('leader2'); // progress is for leaders only (#32)
+      const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+      const complete = async (missionId: string, score?: number) =>
+        (await fetch(`${base}/api/progress/complete`, { method: 'POST', headers, body: JSON.stringify({ journeyId: 'sample', missionId, seconds: 5, ...(score === undefined ? {} : { score }) }) })).json();
+      const state = async () => (await (await fetch(`${base}/api/progress/sample`, { headers })).json()).state;
+
+      // Walk through all lessons in order, scoring 1 where it applies.
+      for (let guard = 0; guard < 30; guard++) {
+        const next = (await state()).next as string | null;
+        if (!next || next === 'quiz-level-1-test') break;
+        await complete(next);
+      }
+      const failed = await complete('quiz-level-1-test', 0.2);
+      expect(failed.levelResult).toMatchObject({ passed: false, attempts: 1 });
+      // The sample level uses onFail 'review': the lesson on the test's topic comes first, then the test again.
+      const review = (await state()).levels[0].review as string[];
+      expect(review.length).toBeGreaterThan(0);
+      for (const id of review) await complete(id);
+      expect((await state()).next).toBe('quiz-level-1-test');
+      const passed = await complete('quiz-level-1-test', 1);
+      expect(passed.levelResult).toMatchObject({ passed: true, attempts: 2 });
+      expect(Object.values(passed.progress.levelResults)[0]).toMatchObject({ passed: true, attempts: 2 });
+      expect(readEvents(eventsFile).filter((e) => e.type === 'level_failed' || e.type === 'level_passed').length).toBeGreaterThanOrEqual(2);
     });
   });
 });

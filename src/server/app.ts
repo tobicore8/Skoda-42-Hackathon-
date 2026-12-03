@@ -4,6 +4,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { z } from 'zod';
 import { existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { applyLevelTest } from '../engine/levelTest';
 import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, leaderView, levelsWithoutTest, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
@@ -50,6 +51,11 @@ const EventBody = z.object({
   missionId: z.string().min(1).optional(),
   levelId: z.string().min(1).optional(),
   payload: z.record(z.string(), z.unknown()).optional(),
+});
+
+const ProfileBody = z.object({
+  experience: z.enum(['first', 'experienced']),
+  environment: z.enum(['office', 'production']),
 });
 
 export type AuthedRequest = Request & { auth?: TokenPayload };
@@ -156,14 +162,25 @@ export function createApp({
     readProgress(progressFile, userId, journeyId) ?? emptyProgress(userId, journeyId);
 
   // Progress of the signed-in user, plus the computed unlock state so the client does not repeat the rules.
-  app.get('/api/progress/:journeyId', auth(), (req: AuthedRequest, res) => {
+  app.get('/api/progress/:journeyId', auth('leader'), (req: AuthedRequest, res) => {
     const journey = readJourney(journeysDir, String(req.params.journeyId));
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     const progress = progressOf(req.auth!.sub, journey.id);
-    res.json({ progress, state: journeyState(journey, progress) });
+    res.json({ progress, state: journeyState(journey, progress), profileSet: readProgress(progressFile, req.auth!.sub, journey.id) !== null });
   });
 
-  app.post('/api/progress/complete', auth(), (req: AuthedRequest, res) => {
+  // Answers of the onboarding questions. The path is filtered by them, see engine/audience.ts.
+  app.put('/api/profile/:journeyId', auth('leader'), (req: AuthedRequest, res) => {
+    const body = ProfileBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
+    const journey = readJourney(journeysDir, String(req.params.journeyId));
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const progress = { ...progressOf(req.auth!.sub, journey.id), profile: body.data };
+    writeProgress(progressFile, progress);
+    res.json({ progress, state: journeyState(journey, progress), profileSet: true });
+  });
+
+  app.post('/api/progress/complete', auth('leader'), (req: AuthedRequest, res) => {
     const body = CompleteBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     const { journeyId, missionId, ...result } = body.data;
@@ -174,16 +191,20 @@ export function createApp({
     if (status === 'unknown' || status === 'hidden') return void res.status(404).json({ error: 'not_found' });
     if (status === 'locked') return void res.status(409).json({ error: 'mission_locked' });
     const mission = journey.missions.find((m) => m.id === missionId)!;
-    const progress = applyCompletion(before, journey, mission, result);
+    const completed = applyCompletion(before, journey, mission, result);
+    const { progress, result: levelResult } = applyLevelTest(completed, journey, missionId);
     writeProgress(progressFile, progress);
     const userId = req.auth!.sub;
     log({ type: 'mission_completed', userId, missionId, payload: { seconds: result.seconds, ...(result.score === undefined ? {} : { score: result.score }) } });
     if (result.rating !== undefined) log({ type: 'rating', userId, missionId, payload: { rating: result.rating } });
-    res.json({ progress, state: journeyState(journey, progress) });
+    if (levelResult) {
+      log({ type: levelResult.passed ? 'level_passed' : 'level_failed', userId, levelId: levelResult.levelId, payload: { score: levelResult.score, attempts: levelResult.attempts } });
+    }
+    res.json({ progress, state: journeyState(journey, progress), levelResult });
   });
 
   // Analytics events from the web app. The user id and time always come from the server.
-  app.post('/api/events', auth(), (req: AuthedRequest, res) => {
+  app.post('/api/events', auth('leader'), (req: AuthedRequest, res) => {
     const body = EventBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     const event = { ...body.data, userId: req.auth!.sub, at: new Date().toISOString() };
@@ -200,12 +221,12 @@ export function createApp({
     return mission?.type === 'reflect' || mission?.type === 'action' ? mission : null;
   };
 
-  app.get('/api/notes/:journeyId/:missionId', auth(), (req: AuthedRequest, res) => {
+  app.get('/api/notes/:journeyId/:missionId', auth('leader'), (req: AuthedRequest, res) => {
     const { journeyId, missionId } = req.params as Record<string, string>;
     res.json({ text: readNote(notesFile, req.auth!.sub, journeyId, missionId) ?? '' });
   });
 
-  app.put('/api/notes/:journeyId/:missionId', auth(), (req: AuthedRequest, res) => {
+  app.put('/api/notes/:journeyId/:missionId', auth('leader'), (req: AuthedRequest, res) => {
     const { journeyId, missionId } = req.params as Record<string, string>;
     const mission = noteMission(journeyId, missionId);
     if (!mission) return void res.status(404).json({ error: 'not_found' });
