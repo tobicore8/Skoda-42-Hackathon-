@@ -34,6 +34,8 @@
       "summary": { "en": "What the first 90 days look like.", "cs": "Jak vypadá prvních 90 dní." },
       "xp": 10,
       "estMinutes": 3,
+      "status": "published",
+      "origin": "team",
       "config": {
         "body": {
           "en": "## Your first 90 days\n\nListen first, then act. In the first month, meet every team member one to one. In the second month, agree on priorities. In the third month, deliver one visible improvement.",
