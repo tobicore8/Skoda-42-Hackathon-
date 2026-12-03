@@ -84,9 +84,12 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
           <button type="submit" className="button">{t('login.submit')}</button>
         </form>
       </main>
-      <footer className="footer footer-duck">
-        <Illustration name="duck" className="illustration illustration-duck" />
-        <span>{t('login.footer')}</span>
+      <footer className="footer">
+        <span className="footer-duck">
+          <Illustration name="duck" className="illustration illustration-duck" />
+          <span>{t('login.footer')}</span>
+        </span>
+        <img src="/skoda-wordmark-dark.svg" alt="" className="footer-wordmark" />
       </footer>
     </div>
   );
