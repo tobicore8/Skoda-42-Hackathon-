@@ -9,8 +9,11 @@ export const USERS_FILE = 'data/runtime/users.json';
 export const PROGRESS_FILE = 'data/runtime/progress.json';
 export const EVENTS_FILE = 'data/runtime/events.jsonl';
 
+/** Who a user can be for a meeting mission. 'peer' needs no entry: any other leader counts. */
+export type MeetingRole = 'hrbp' | 'mentor' | 'manager' | 'peer';
+
 /** A user as stored on disk. The password hash never leaves the server. */
-export interface StoredUser extends User { username: string; passwordHash: string }
+export interface StoredUser extends User { username: string; passwordHash: string; meetingRoles?: MeetingRole[] }
 
 const SAFE_ID = /^[a-z0-9-]+$/;
 
@@ -117,6 +120,26 @@ export function readNote(file: string, userId: string, journeyId: string, missio
 export function writeNote(file: string, userId: string, journeyId: string, missionId: string, text: string): void {
   const all = readNotesFile(file);
   all[noteKey(userId, journeyId, missionId)] = { text, at: new Date().toISOString() };
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(`${file}.tmp`, JSON.stringify(all, null, 2));
+  renameSync(`${file}.tmp`, file);
+}
+
+// Verified meetings, keyed by "<userId>/<journeyId>/<missionId>". A meeting mission can only be completed after one exists.
+type MeetingsFile = Record<string, { withUserId: string; at: string }>;
+const meetingKey = (userId: string, journeyId: string, missionId: string) => `${userId}/${journeyId}/${missionId}`;
+
+function readMeetingsFile(file: string): MeetingsFile {
+  if (!existsSync(file)) return {};
+  return JSON.parse(readFileSync(file, 'utf8')) as MeetingsFile;
+}
+
+export const isMeetingVerified = (file: string, userId: string, journeyId: string, missionId: string): boolean =>
+  meetingKey(userId, journeyId, missionId) in readMeetingsFile(file);
+
+export function writeMeeting(file: string, userId: string, journeyId: string, missionId: string, withUserId: string): void {
+  const all = readMeetingsFile(file);
+  all[meetingKey(userId, journeyId, missionId)] = { withUserId, at: new Date().toISOString() };
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(`${file}.tmp`, JSON.stringify(all, null, 2));
   renameSync(`${file}.tmp`, file);

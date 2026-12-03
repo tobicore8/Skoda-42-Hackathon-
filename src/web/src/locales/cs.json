@@ -81,6 +81,17 @@
   "admin.saved": "Uloženo. Vedoucí změnu vidí hned.",
   "admin.saveFailed": "Uložení se nezdařilo. Jste přihlášeni jako admin?",
   "admin.save": "Uložit",
+  "meeting.scan": "Naskenovat jeho QR kód",
+  "meeting.enterCode": "Zadat místo toho jeho kód",
+  "meeting.confirm": "Potvrdit",
+  "meeting.codeLabel": "6místný kód",
+  "meeting.noCamera": "Fotoaparát tu není dostupný. Požádejte druhou osobu o 6místný kód.",
+  "meeting.wrong": "To nevyšlo. Zkontrolujte kód a zda se scházíte se správnou osobou.",
+  "meeting.verified": "Schůzka potvrzena s osobou {name}.",
+  "meeting.myCode": "Můj QR kód",
+  "meeting.myCodeHint": "Ukažte to osobě, se kterou se scházíte, aby schůzku potvrdila.",
+  "meeting.qrAlt": "Váš osobní QR kód",
+  "meeting.codeValid": "Kód se brzy změní. Zbývá asi {s} s.",
   "lang.label": "Jazyk",
   "error.network": "Server není dostupný. Běží make run?"
 }

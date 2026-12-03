@@ -17,6 +17,10 @@ Example journeys we plan to ship. Another journey is one JSON file in `config/jo
 
 `config/journeys/sample.json` holds one mission of every type for development. `config/journeys/production-leader.json` is the shop-floor journey (2 levels, synthetic content, EN and CS).
 
+## Meeting missions
+
+Every user has a personal QR code and a 6-digit code (button 'My QR code' on the start page). To confirm a meeting, the leader scans the other person's QR code or types their code. The code changes every minute and is accepted for about 2 minutes. The camera needs HTTPS or localhost, so the code works on every device. The other person must have the right role: `hr` is the HR Business Partner, `manager` the manager, `mentor` the mentor, any other leader a peer. Try it with two browsers, one signed in as `leader` and one as `hr`.
+
 ## Roles and test logins
 
 `make setup` creates these synthetic logins from `.env`. The defaults come from `.env.example`.
@@ -27,6 +31,7 @@ Example journeys we plan to ship. Another journey is one JSON file in `config/jo
 | hr | HR dashboard | `hr` | `changeme` |
 | manager | Management dashboard, aggregates only | `manager` | `changeme` |
 | admin | Edits journeys and missions | `admin` | `changeme` |
+| mentor (a leader) | Confirms mentor and peer meetings | `mentor` | `changeme` |
 
 These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Today every role signs in to the same start page. Role-based views come with issue #32.
 
@@ -52,7 +57,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Scenario mission adapter | Planned | #15 |
 | Level final test with retry and review | Planned | #30 |
 | Mini-games (match and sort) | Planned | #34 |
-| Meeting mission with QR verification | Planned | #33 |
+| Meeting mission: scan the other person's QR code or type their 6-digit code; the mission cannot be completed without it | Done | #33 |
 | Admin API: create and replace journeys (zod-validated, atomic write, `.bak`) | Done | #16 |
 | Admin UI: move, hide, add (form per type), remove missions, reorder levels, EN/CS side by side, live validation, preview | Done | #18 |
 | Journey 'First 90 days' | Planned | #17 |

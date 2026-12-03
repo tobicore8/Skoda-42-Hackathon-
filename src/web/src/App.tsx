@@ -3,6 +3,7 @@ import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { MyCode } from './meeting/MyCode';
 import { JourneyList } from './journey/JourneyList';
 
 export function App() {
@@ -74,10 +75,21 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
   const [openJourney, setOpenJourney] = useState<string | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
 
   useEffect(() => {
     fetchJourneys().then(setJourneys).catch(() => setJourneys([]));
   }, []);
+
+  if (codeOpen) {
+    return (
+      <div className="page">
+        <main id="main" className="card">
+          <MyCode onBack={() => setCodeOpen(false)} />
+        </main>
+      </div>
+    );
+  }
 
   if (adminOpen) {
     return (
@@ -119,6 +131,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
         {user.role === 'admin' && (
           <button type="button" className="button" onClick={() => setAdminOpen(true)}>{t('home.admin')}</button>
         )}{' '}
+        <button type="button" className="button secondary" onClick={() => setCodeOpen(true)}>{t('meeting.myCode')}</button>{' '}
         <button type="button" className="button secondary" onClick={onLogout}>{t('home.logout')}</button>
       </main>
     </div>

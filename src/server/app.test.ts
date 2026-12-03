@@ -13,6 +13,7 @@ writeFileSync(usersFile, JSON.stringify(buildSeedUsers({
   APP_HR_USER: 'hr', APP_HR_PASSWORD: 'pw',
   APP_MANAGER_USER: 'manager', APP_MANAGER_PASSWORD: 'pw',
   APP_ADMIN_USER: 'admin', APP_ADMIN_PASSWORD: 'pw',
+  APP_MENTOR_USER: 'mentor', APP_MENTOR_PASSWORD: 'pw',
 })));
 
 const eventsFile = join(mkdtempSync(join(tmpdir(), 'events-')), 'events.jsonl');
@@ -220,6 +221,52 @@ describe('admin journey API', () => {
       expect((await post(token, { type: 'level_passed', levelId: 'x' })).status).toBe(400);
       expect((await post(token, { type: 'rating', payload: { rating: 5 } })).status).toBe(400);
       expect((await post('bad', { type: 'mission_started' })).status).toBe(401);
+    });
+  });
+
+  describe('meeting', () => {
+    const auth = (token: string) => ({ 'content-type': 'application/json', authorization: `Bearer ${token}` });
+    const tok = async (user: string) => (await (await login(user, 'pw')).json()).token as string;
+    const verify = (token: string, body: object) =>
+      fetch(`${base}/api/meeting/verify`, { method: 'POST', headers: auth(token), body: JSON.stringify({ journeyId: 'sample', missionId: 'meeting-hrbp', ...body }) });
+    const complete = (token: string) =>
+      fetch(`${base}/api/progress/complete`, { method: 'POST', headers: auth(token), body: JSON.stringify({ journeyId: 'sample', missionId: 'meeting-hrbp', seconds: 0 }) });
+
+    // Completes lessons in order until the meeting mission is the next one.
+    const reachMeeting = async (token: string) => {
+      for (let guard = 0; guard < 30; guard++) {
+        const { state } = await (await fetch(`${base}/api/progress/sample`, { headers: auth(token) })).json();
+        if (state.next === 'meeting-hrbp' || !state.next) return;
+        await fetch(`${base}/api/progress/complete`, { method: 'POST', headers: auth(token), body: JSON.stringify({ journeyId: 'sample', missionId: state.next, seconds: 1 }) });
+      }
+    };
+
+    it('cannot complete a meeting without verification', async () => {
+      const token = await tok('manager');
+      await reachMeeting(token);
+      expect((await complete(token)).status).toBe(403);
+    });
+
+    it('verifies by QR scan, then the mission can be completed', async () => {
+      const leader = await tok('leader');
+      await reachMeeting(leader);
+      const hr = await (await fetch(`${base}/api/meeting/token`, { headers: auth(await tok('hr')) })).json();
+      expect(hr.qr).toMatch(/^SKODA-MEET:user-hr:/);
+      expect((await verify(leader, { scanned: `${hr.qr}x` })).status).toBe(400);
+      const ok = await verify(leader, { scanned: hr.qr });
+      expect(ok.status).toBe(200);
+      expect((await complete(leader)).status).toBe(200);
+      expect(readEvents(eventsFile).some((e) => e.type === 'meeting_verified' && e.missionId === 'meeting-hrbp')).toBe(true);
+    });
+
+    it('verifies by 6-digit code and rejects the wrong person', async () => {
+      const admin = await tok('admin');
+      await reachMeeting(admin);
+      const mentor = await (await fetch(`${base}/api/meeting/token`, { headers: auth(await tok('mentor')) })).json();
+      expect((await verify(admin, { scanned: mentor.qr })).status).toBe(403); // a mentor is not an HRBP
+      const hr = await (await fetch(`${base}/api/meeting/token`, { headers: auth(await tok('hr')) })).json();
+      expect((await verify(admin, { code: hr.code })).status).toBe(200);
+      expect((await verify(admin, { code: '000000' })).status).toBe(400);
     });
   });
 });
