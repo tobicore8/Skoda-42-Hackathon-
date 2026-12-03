@@ -69,7 +69,7 @@
       "xp": 10,
       "estMinutes": 5,
       "config": {
-        "src": "/media/sample-podcast.mp3",
+        "src": "/media/sample-podcast.m4a",
         "transcript": {
           "en": "Ask your team what they need from you before you tell them what you need from them.",
           "cs": "Zeptejte se týmu, co potřebuje od vás, dříve než řeknete, co potřebujete vy od něj."

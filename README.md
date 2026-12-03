@@ -15,7 +15,7 @@ Example journeys we plan to ship. Another journey is one JSON file in `config/jo
 - **First 90 days** (office): role clarity, team, HR processes, digital tools, key contacts.
 - **Production leader** (shop floor, team lead: Meister or foreman): shift teams, working with the team coordinators, safety, and the Boot & Wasser scenario game.
 
-Today only `config/journeys/sample.json` exists. It covers every mission type, including both mini-game variants.
+`config/journeys/sample.json` holds one mission of every type for development, including both mini-game variants. `config/journeys/production-leader.json` is the shop-floor journey (2 levels, synthetic content, EN and CS).
 
 ## Roles and test logins
 
@@ -45,7 +45,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Journey path view with levels, locks and XP bar | Done | #7 |
 | Mission runner, completion and unlock logic (mission types without a renderer show 'Mark as done') | Done | #8 |
 | XP, ranks, badges and day streak (rules and a simple display; XP bar and animations come with #7) | Done | #9 |
-| Quiz renderer | Planned | #11 |
+| Quiz renderer (feedback and explanation per answer, score 0..1 to the runner) | Done | #11 |
 | Article, video and podcast renderers | Done | #12 |
 | Reflect and real-life action renderers (private notes in `data/runtime/notes.json`) | Done | #13 |
 | Discovery task renderer | Planned | #14 |
@@ -56,7 +56,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Admin API: create and replace journeys (zod-validated, atomic write, `.bak`) | Done | #16 |
 | Admin UI: move, hide, add (form per type), remove missions, reorder levels, EN/CS side by side, live validation, preview | Done | #18 |
 | Journey 'First 90 days' | Planned | #17 |
-| Journey 'Production leader' | Planned | #23 |
+| Journey 'Production leader' (`config/journeys/production-leader.json`, pure JSON) | Done | #23 |
 | Personalization (first-time or experienced, office or production) | Planned | #19 |
 | Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
 | Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
@@ -69,7 +69,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | HR dashboard | Planned | #35 |
 | Management dashboard (aggregated, small units hidden) | Planned | #36 |
 | Daily sprint home | Planned | #31 |
-| Mobile and accessibility pass | Planned | #24 |
+| Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |
 
 ## Team & members
 
@@ -155,10 +155,10 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - All roles see the same start page after sign-in. Role-based views come with #32.
 - The AI assistant does not exist yet (#21). `make ingest` builds its knowledge base already.
 - The vacation video is not transcribed, so it is not in the knowledge base.
-- Mission types without a player offer 'Mark as done', so the unlock flow can be tried.
+- Discovery, scenario, assistant and meeting missions have no player yet (#14, #15, #21, #33). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
 - A level is passed only once the level test is scored (#30). Until then the next level stays locked.
 - The path view has no daily-goal ring yet (#31).
-- Video and podcast sources in the sample journey point to placeholder paths. There are no media files yet (#25).
+- Media: `src/web/public/media/sample-podcast.m4a` exists (system text-to-speech, self-made). `sample-video.mp4` does not exist yet: run `sh scripts/make-mock-media.sh` on a Mac with ffmpeg installed to create it (#25).
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language follows the browser setting until the language switch (#4) exists.
 
