@@ -58,7 +58,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Journey 'First 90 days' | Planned | #17 |
 | Journey 'Production leader' | Planned | #23 |
 | Personalization (first-time or experienced, office or production) | Planned | #19 |
-| Ingest pipeline (today a stub that writes an empty knowledge base) | Planned | #20 |
+| Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
 | Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
 | AI assistant with sources (Gemini, retrieval fallback) | Planned | #21 |
 | Contract fields for sources, drafts and AI origin | Planned | #40 |
@@ -100,7 +100,7 @@ Use synthetic or mock data only. Do not use real Skoda or personal data. Keep se
 make ingest
 ```
 
-Reads the files in `data/raw/` and writes `data/processed/`. Today it is a stub that writes an empty `data/processed/knowledge.json`. The real pipeline is issue #20. See `docs/DATA_NOTES.md` for what the source files contain. The pipeline generates `data/processed/`. Do not edit generated data by hand.
+Reads the organizer files in `data/raw/` and writes `data/processed/knowledge.json`: 8 topic units (vacation, new hire, and so on), one chunk per slide and per narration section, each with a source label such as "Vacation, slide 3". The challenge brief deck and the video are skipped on purpose. Document metadata is never read, and emails, phone numbers and example names are masked. Running it again gives the same output. With an empty `data/raw/` it writes an empty knowledge base. Details: [pipelines/README.md](pipelines/README.md). Do not edit generated data by hand.
 
 ## Run app
 
@@ -151,7 +151,8 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 
 - Most features are still planned. See [Status](#status).
 - All roles see the same start page after sign-in. Role-based views come with #32.
-- `make ingest` is a stub and the AI assistant does not exist yet.
+- The AI assistant does not exist yet (#21). `make ingest` builds its knowledge base already.
+- The vacation video is not transcribed, so it is not in the knowledge base.
 - No mission type has its own player yet (#11-#15, #21, #33, #34). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
 - A level is passed only once the level test is scored (#30). Until then the next level stays locked.
 - The journey screen is a plain list. The path view comes with #7.
