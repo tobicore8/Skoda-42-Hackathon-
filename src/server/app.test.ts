@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { createApp } from './app';
 import { buildSeedUsers } from './seed';
 import { readEvents } from './storage';
+import { knowledge } from './test-knowledge';
 
 const usersFile = join(mkdtempSync(join(tmpdir(), 'users-')), 'users.json');
 writeFileSync(usersFile, JSON.stringify(buildSeedUsers({
@@ -26,7 +27,12 @@ withDrafts.id = 'drafts';
 withDrafts.missions.find((m: { id: string }) => m.id === 'quiz-team-basics').status = 'draft';
 withDrafts.missions.find((m: { id: string }) => m.id === 'article-welcome').hidden = true;
 writeFileSync(join(journeysDir, 'drafts.json'), JSON.stringify(withDrafts));
-const server = createApp({ journeysDir, usersFile, progressFile, eventsFile, secret: 'test-secret' }).listen(0);
+const knowledgeFile = join(mkdtempSync(join(tmpdir(), 'knowledge-')), 'knowledge.json');
+writeFileSync(knowledgeFile, JSON.stringify(knowledge));
+const server = createApp({
+  journeysDir, usersFile, progressFile, eventsFile, secret: 'test-secret',
+  assistant: { knowledgeFile, llm: { models: ['m'] }, system: 'Answer in {{language}}.', rateLimit: { max: 3, windowMs: 60_000 } },
+}).listen(0);
 let base = '';
 beforeAll(() => { base = `http://localhost:${(server.address() as AddressInfo).port}`; });
 afterAll(() => { server.close(); });
@@ -274,7 +280,7 @@ describe('server errors', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const brokenUsers = join(mkdtempSync(join(tmpdir(), 'users-')), 'users.json');
     writeFileSync(brokenUsers, '{ not json');
-    const broken = createApp({ journeysDir, usersFile: brokenUsers, progressFile, secret: 'test-secret' }).listen(0);
+    const broken = createApp({ journeysDir, usersFile: brokenUsers, progressFile, secret: 'test-secret', assistant: { knowledgeFile, llm: { models: ['m'] }, system: '' } }).listen(0);
     try {
       const res = await fetch(`http://localhost:${(broken.address() as AddressInfo).port}/api/login`, {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'a', password: 'b' }),
@@ -284,5 +290,39 @@ describe('server errors', () => {
     } finally {
       broken.close();
     }
+  });
+});
+
+describe('assistant API', () => {
+  const ask = async (user: string | null, body: unknown) => {
+    const token = user ? (await (await login(user, 'pw')).json()).token : null;
+    return fetch(`${base}/api/assistant`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+    });
+  };
+
+  it('needs a token', async () => {
+    expect((await ask(null, { question: 'vacation?', locale: 'en' })).status).toBe(401);
+  });
+
+  it('rejects an empty question, an unknown locale and a too long question', async () => {
+    expect((await ask('leader', { question: ' ', locale: 'en' })).status).toBe(400);
+    expect((await ask('leader', { question: 'vacation?', locale: 'de' })).status).toBe(400);
+    expect((await ask('leader', { question: 'x'.repeat(501), locale: 'en' })).status).toBe(400);
+  });
+
+  it('answers from the knowledge base without a key', async () => {
+    const res = await ask('hr', { question: 'When do we plan vacation?', locale: 'en' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ mode: 'retrieval', sources: [{ id: 'vacation/slide-2' }] });
+  });
+
+  it('limits questions per user', async () => {
+    const statuses = [];
+    for (let i = 0; i < 4; i++) statuses.push((await ask('manager', { question: 'vacation?', locale: 'en' })).status);
+    expect(statuses).toEqual([200, 200, 200, 429]);
+    expect((await ask('admin', { question: 'vacation?', locale: 'en' })).status).toBe(200);
   });
 });
