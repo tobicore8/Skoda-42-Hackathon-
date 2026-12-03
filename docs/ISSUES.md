@@ -1,6 +1,6 @@
 # Issue plan: Škoda hackathon repo
 
-Numbers are the GitHub issue numbers. #1 (scaffold) was done directly on main, so it has no issue; GitHub gave number 1 to the scaffold fix PR. #2 and #10 are PRs too. Labels: `area:*`, `size:S/M/L`, `prio:must/should/could`.
+Numbers are the GitHub issue numbers. #1 (scaffold) was done directly on main, so it has no issue; GitHub gave number 1 to the scaffold fix PR. #2 and #10 are PRs too, and so are #37 and #38. #39-#43 were added on 3 Dec for the Gemini AI features (from PR #10). Labels: `area:*`, `size:S/M/L`, `prio:must/should/could`.
 
 
 ## M1 Skeleton (13:00)
@@ -197,9 +197,36 @@ Real-life meeting that is proven by scanning the other person's QR code (HRBP, m
 - [ ] Fallback without camera: the other person shows a 6-digit code (valid 2 minutes), leader types it in
 - [ ] Desktop and phone: camera needs HTTPS or localhost, so the code fallback must work on every device
 - [ ] Seeded HRBP and mentor users so the demo works alone
+- [ ] Pending the mentor answer (PR #2, question 5): the leader may complete the meeting alone; a scan marks it "verified in person", so an absent HRBP blocks nobody (PR #10, idea 4)
 - [ ] Libraries pinned (a QR generator and a scanner such as html5-qrcode)
 
 _Note: Test on a real phone before the pitch. If the camera fails on stage, use the code fallback._
+
+
+### #39 LLM client: Gemini API with timeout and mock fallback
+`area:ai` `size:S` `prio:must` · depends on: -
+
+One server-side client for Gemini that every AI feature uses (assistant #21, mission builder #41, quiz help #42). The app must work the same without a key, because the judges run it without ours.
+
+- [ ] `src/server/llm.ts`: `llmEnabled()` and `generate({ system, prompt, schema? })`. With a zod `schema`, request JSON output and validate it; invalid output counts as a failure
+- [ ] Config from `.env`: `LLM_API_KEY` (template name, kept), `LLM_MODEL` (default `gemini-3.8-flash`). Key missing or `changeme` = mock mode
+- [ ] Timeout 15 s, one retry on 429/503, then the caller's mock path. Seen on 3 Dec: empty 404s, 503 "high demand" and hanging calls, so the fallback is not optional
+- [ ] Confirm the endpoint at the start: `generateContent` (v1 or v1beta) or the newer Interactions API (`POST /v1beta/interactions`), which Google now recommends
+- [ ] The key never reaches the browser, logs or git. Log only model, latency, token count and outcome
+- [ ] Never send personal data: no user names, user ids, reflections, progress or events. Only the question and processed knowledge chunks
+- [ ] Unit tests with a fake `fetch`, no network in tests
+- [ ] README: how to set the key, what mock mode does
+
+### #40 Contract: sources, draft status, AI origin, assistant_asked event
+`area:platform` `contract` `size:S` `prio:must` · depends on: -
+
+Contract fields for the AI features and for sources (from PR #10; used by #41, #42, #43). One `contract` PR, lead approval.
+
+- [ ] `MissionBase.sources?: string[]`: source ids from `data/processed/knowledge.json` (e.g. `vacation/slide-3`)
+- [ ] `MissionBase.status?: 'draft' | 'published'` (missing = published; drafts are never shown to leaders) and `origin?: 'team' | 'ai'`
+- [ ] `AppEvent.type` adds `'assistant_asked'` with `payload.missionId`, `payload.questionIndex`
+- [ ] types.ts, schemas.ts, KICKOFF section 4 and sample.json updated together; unlock logic skips drafts
+- [ ] Tests for the new fields
 
 
 ## M3 Feature complete (23:00)
@@ -233,18 +260,23 @@ Required by the IT guidelines: raw files unchanged in data/raw, pipeline generat
 - [ ] Never copies raw text into committed files (data/processed is gitignored and regenerated)
 - [ ] Idempotent, documented in README
 - [ ] Handles empty data/raw gracefully
+- [ ] Stable source id and label per chunk (e.g. `vacation/slide-3`, "Vacation, slide 3"); used by #40, #43 and the AI features
+- [ ] Reads slide and paragraph text only. Never document metadata (authors, emails, revision parts); drops the brief deck slides with people
+- [ ] Chunks are what may be sent to Gemini (#39), so they must hold no personal data
 
 _Note: Look at the actual Slack files first and report format and content to the team._
 
 ### #21 AI assistant: chat panel + assistant mission
-`area:ai` `size:L` `prio:must` · depends on: #20
+`area:ai` `size:L` `prio:must` · depends on: #20, #39
 
 The 'AI / digital assistant interaction' format. Must work for judges without our keys.
 
 - [ ] `POST /api/assistant` retrieves top chunks from knowledge.json and answers with citations
-- [ ] If `LLM_API_KEY` is set: call the model with prompt from `config/prompts/assistant.md`; otherwise retrieval-only answer from the best chunks
+- [ ] If `LLM_API_KEY` is set: call Gemini through the client in #39 with the prompt from `config/prompts/assistant.md` and the top chunks; answer in the user's locale (EN/CS); otherwise or on any LLM failure, retrieval-only answer from the best chunks
 - [ ] Assistant mission type: task is to ask the assistant something and act on it (e.g. find the right contact)
 - [ ] Rate limit and 'no answer' behaviour; never invents policies
+- [ ] Sends only the question and the chunks to Gemini: no user name, id or history. Answers are labelled "AI answer" with sources
+- [ ] Also used by the quiz help button (#42)
 
 ### #22 Event log + synthetic cohort seed
 `area:analytics` `size:M` `prio:must` · depends on: #8
@@ -310,6 +342,7 @@ For the HR role: where are my new leaders, who is stuck, which content works.
 - [ ] Cohort overview: completion per level, last active, pending meetings, level-test results
 - [ ] List of leaders who are stuck (no progress for N days) with a 'send reminder' button (mock, logs an event)
 - [ ] Content quality: lowest-rated and most skipped missions, longest time per mission
+- [ ] Most asked quiz questions from `assistant_asked` events (#42): unclear rules point to content or process problems
 - [ ] Filter by unit and journey
 - [ ] Individual leader detail view (HR only)
 
@@ -325,6 +358,39 @@ For managers: is onboarding working, without exposing individuals. Jury includes
 - [ ] Trend over the 8 seeded weeks
 
 _Note: Explain the privacy design in one sentence in the pitch._
+
+### #41 AI mission builder: HR drafts missions from a source unit (Gemini, EN + CS)
+`area:ai` `area:admin` `size:L` `prio:should` · depends on: #39, #40, #16, #18, #20
+
+HR picks a unit of the organizer material and Gemini drafts a mission from it in EN and CS. HR edits and publishes. Nothing goes live without HR. Answers the "easy content updates" part of the brief (PR #10, idea 2).
+
+- [ ] Admin view: pick a source unit, pick a type (article, quiz, action, minigame), click "Draft with AI"
+- [ ] `POST /api/admin/drafts` (admin, hr): `{ sourceIds, type } -> Mission` with `status: 'draft'`, `origin: 'ai'`, `sources` set, validated with `MissionSchema` (max 5 minutes)
+- [ ] Prompt in `config/prompts/mission-builder.md`: facts only from the given chunks, no invented rules, our own words (no copied sentences), CS draft marked "needs a native check"
+- [ ] HR edits EN and CS side by side (#18 form), then publishes
+- [ ] Mock mode without a key: draft built from sentences of the source, clearly labelled
+- [ ] Optional: "Translate EN to CS" button for team-written missions, same review rule
+
+### #42 Quiz: 'Not sure? Ask the assistant' button
+`area:ai` `size:S` `prio:should` · depends on: #11, #21, #40
+
+Each quiz question gets an optional "Not sure? Ask the assistant" button (PR #10, idea 3). It gives the assistant a reason to exist inside the journey, and HR sees which rules are unclear.
+
+- [ ] Button opens the assistant panel with the question text as context, never the answer options or the correct answer
+- [ ] Answer comes from #21 with a source. Works in mock mode
+- [ ] No XP penalty, never mandatory
+- [ ] Logs `assistant_asked` (no free text from the leader in the event)
+- [ ] HR dashboard (#35) can list the most asked questions
+
+### #43 Show sources under mission content
+`area:missions` `size:S` `prio:should` · depends on: #20, #40
+
+Every mission shows where its facts come from (PR #10, idea 1). Our answer to the data-accuracy question: the IT juror can trace any fact.
+
+- [ ] Renderers show "Source: <unit>, slide N" under the content when `mission.sources` is set (one shared component)
+- [ ] Source labels come from `knowledge.json`; nothing raw in committed files
+- [ ] Missions in the seed journeys (#17, #23) carry source ids where they use organizer material
+- [ ] AI answers and AI drafts show the same source labels
 
 
 ## M4 Polish & submit (Fri 08:00 freeze)
