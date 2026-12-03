@@ -9,12 +9,14 @@ import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, leaderView, levelsWithoutTest, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
 import type { AppEvent, Role } from '../shared/types';
+import { buildManagement } from './management';
+import { canConfirm, currentCode, findByCode, qrPayload, verifyQr } from './meeting';
 import { answerQuestion, RateLimiter } from './assistant';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
 import type { LlmConfig } from './llm';
 import { buildIndex, loadKnowledge, type KnowledgeIndex } from './retrieval';
 import {
-  appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
+  appendEvent, readAllProgress, readEvents, isMeetingVerified, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeNote, writeProgress,
 } from './storage';
 
 export interface AssistantOptions {
@@ -25,7 +27,7 @@ export interface AssistantOptions {
   rateLimit?: { max: number; windowMs: number };
 }
 export interface AppOptions {
-  journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string;
+  journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string; meetingsFile?: string;
   assistant: AssistantOptions;
 }
 
@@ -53,6 +55,17 @@ const EventBody = z.object({
   payload: z.record(z.string(), z.unknown()).optional(),
 });
 
+const VerifyBody = z.object({
+  journeyId: z.string().min(1),
+  missionId: z.string().min(1),
+  scanned: z.string().max(200).optional(),
+  code: z.string().max(10).optional(),
+}).refine((b) => (b.scanned === undefined) !== (b.code === undefined), 'send either scanned or code');
+const ProfileBody = z.object({
+  experience: z.enum(['first', 'experienced']),
+  environment: z.enum(['office', 'production']),
+});
+
 export type AuthedRequest = Request & { auth?: TokenPayload };
 
 /** Middleware: rejects requests without a valid token. Pass roles to also restrict by role. */
@@ -73,6 +86,7 @@ export function createApp({
   journeysDir, usersFile, progressFile, secret, assistant,
   notesFile = join(dirname(progressFile), 'notes.json'),
   eventsFile = join(dirname(progressFile), 'events.jsonl'),
+  meetingsFile = join(dirname(progressFile), 'meetings.json'),
 }: AppOptions) {
   const app = express();
   app.use(express.json({ limit: '1mb' })); // journeys are larger than the 100 kB default
@@ -161,7 +175,18 @@ export function createApp({
     const journey = readJourney(journeysDir, String(req.params.journeyId));
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     const progress = progressOf(req.auth!.sub, journey.id);
-    res.json({ progress, state: journeyState(journey, progress) });
+    res.json({ progress, state: journeyState(journey, progress), profileSet: readProgress(progressFile, req.auth!.sub, journey.id) !== null });
+  });
+
+  // Answers of the onboarding questions. The path is filtered by them, see engine/audience.ts.
+  app.put('/api/profile/:journeyId', auth('leader'), (req: AuthedRequest, res) => {
+    const body = ProfileBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
+    const journey = readJourney(journeysDir, String(req.params.journeyId));
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const progress = { ...progressOf(req.auth!.sub, journey.id), profile: body.data };
+    writeProgress(progressFile, progress);
+    res.json({ progress, state: journeyState(journey, progress), profileSet: true });
   });
 
   app.post('/api/progress/complete', auth('leader'), (req: AuthedRequest, res) => {
@@ -175,6 +200,10 @@ export function createApp({
     if (status === 'unknown' || status === 'hidden') return void res.status(404).json({ error: 'not_found' });
     if (status === 'locked') return void res.status(409).json({ error: 'mission_locked' });
     const mission = journey.missions.find((m) => m.id === missionId)!;
+    // A real meeting counts only after the other person was confirmed by QR code or code.
+    if (mission.type === 'meeting' && !isMeetingVerified(meetingsFile, req.auth!.sub, journey.id, missionId)) {
+      return void res.status(403).json({ error: 'meeting_not_verified' });
+    }
     const completed = applyCompletion(before, journey, mission, result);
     const { progress, result: levelResult } = applyLevelTest(completed, journey, missionId);
     writeProgress(progressFile, progress);
@@ -185,6 +214,43 @@ export function createApp({
       log({ type: levelResult.passed ? 'level_passed' : 'level_failed', userId, levelId: levelResult.levelId, payload: { score: levelResult.score, attempts: levelResult.attempts } });
     }
     res.json({ progress, state: journeyState(journey, progress), levelResult });
+  });
+
+  // Own QR payload and 6-digit code, shown on the profile so the other person can confirm a meeting.
+  app.get('/api/meeting/token', auth(), (req: AuthedRequest, res) => {
+    res.json({ qr: qrPayload(req.auth!.sub, secret), ...currentCode(req.auth!.sub, secret) });
+  });
+
+  // The leader scanned the other person's QR code or typed their code. Checks who it is and that they may confirm.
+  // 10 tries a minute per leader, so nobody can guess a 6-digit code.
+  const meetingLimiter = new RateLimiter(10, 60_000);
+  app.post('/api/meeting/verify', auth('leader'), (req: AuthedRequest, res) => {
+    if (!meetingLimiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
+    const body = VerifyBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body' });
+    const { journeyId, missionId, scanned, code } = body.data;
+    const mission = readJourney(journeysDir, journeyId)?.missions.find((m) => m.id === missionId);
+    if (mission?.type !== 'meeting') return void res.status(404).json({ error: 'not_found' });
+    const me = { id: req.auth!.sub };
+    const users = readUsers(usersFile);
+    const other = scanned !== undefined
+      ? users.find((u) => u.id === verifyQr(scanned, secret))
+      : findByCode(code!, users.filter((u) => canConfirm(mission.config.withRole, me, u)), secret);
+    if (!other) return void res.status(400).json({ error: 'invalid_code' });
+    if (!canConfirm(mission.config.withRole, me, other)) return void res.status(403).json({ error: 'wrong_person' });
+    writeMeeting(meetingsFile, me.id, journeyId, missionId, other.id);
+    log({ type: 'meeting_verified', userId: me.id, missionId, payload: { withRole: mission.config.withRole, withUserId: other.id } });
+    res.json({ ok: true, with: other.displayName });
+  });
+
+  // Aggregates for managers: per unit, no names, small units merged or hidden (see management.ts).
+  app.get('/api/dashboard/management', auth('manager'), (req, res) => {
+    const journeys = listJourneys(journeysDir).sort((a, b) => b.levels.length - a.levels.length);
+    const journey = (typeof req.query.journeyId === 'string' ? journeys.find((j) => j.id === req.query.journeyId) : journeys[0]);
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const events = readEvents(eventsFile);
+    const now = Math.max(Date.now(), ...events.map((e) => Date.parse(e.at)));
+    res.json(buildManagement(journey, readUsers(usersFile), readAllProgress(progressFile), events, now));
   });
 
   // Analytics events from the web app. The user id and time always come from the server.
@@ -230,6 +296,17 @@ export function createApp({
   };
   const limit = assistant.rateLimit ?? { max: 10, windowMs: 60_000 };
   const limiter = new RateLimiter(limit.max, limit.windowMs);
+
+  // Source labels for missions and AI answers (#43). Labels only: the organizer text stays on the server.
+  app.get('/api/sources', auth(), (_req, res) => {
+    try {
+      res.json(Object.fromEntries(knowledgeIndex().chunks.map((c) => [c.id, c.label])));
+    } catch {
+      // A broken knowledge.json: missions show the bare ids. A missing one gives an empty index.
+      console.warn(`Cannot read ${assistant.knowledgeFile}. Run: make ingest`);
+      res.json({});
+    }
+  });
 
   // The question is never logged or stored here: it can contain personal details.
   app.post('/api/assistant', auth(), async (req: AuthedRequest, res) => {

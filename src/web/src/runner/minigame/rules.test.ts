@@ -32,4 +32,12 @@ describe('mini-game rules', () => {
     expect(order).not.toEqual([0, 1, 2, 3]);
     expect(order.toSorted()).toEqual([0, 1, 2, 3]);
   });
+
+  it('handles incomplete admin drafts without invalid indexes or a passing score', () => {
+    for (const length of [0, 1]) {
+      const config = { ...sort, items: sort.items.slice(0, length), passScore: 0 };
+      expect(shuffledItemIndexes(length)).toEqual(length === 0 ? [] : [0]);
+      expect(gameResult(config, [0])).toEqual({ correct: 0, score: 0, filled: false, passed: false });
+    }
+  });
 });
