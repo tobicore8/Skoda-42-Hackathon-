@@ -1,0 +1,537 @@
+{
+  "id": "production-leader",
+  "title": {
+    "en": "Production leader: first weeks on the shop floor",
+    "cs": "Vedoucí ve výrobě: první týdny na pracovišti"
+  },
+  "audience": {
+    "environment": [
+      "production"
+    ]
+  },
+  "levels": [
+    {
+      "id": "shop-level-1",
+      "title": {
+        "en": "Lead your shift",
+        "cs": "Veďte svou směnu"
+      },
+      "missionIds": [
+        "shop-role",
+        "shop-safety-video",
+        "shop-who-to-call",
+        "shop-find-shift-plan"
+      ],
+      "finalTest": {
+        "missionIds": [
+          "shop-level-1-test"
+        ],
+        "passScore": 0.7,
+        "onFail": "review"
+      }
+    },
+    {
+      "id": "shop-level-2",
+      "title": {
+        "en": "Work with your team",
+        "cs": "Pracujte se svým týmem"
+      },
+      "missionIds": [
+        "shop-podcast-handover",
+        "shop-scenario-shift",
+        "shop-reflect-handover",
+        "shop-safety-walk",
+        "shop-meeting-mentor"
+      ],
+      "finalTest": {
+        "missionIds": [
+          "shop-level-2-test"
+        ],
+        "passScore": 0.7,
+        "onFail": "review"
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "shop-role",
+      "type": "article",
+      "topic": "leadership",
+      "title": {
+        "en": "Your role as team lead",
+        "cs": "Vaše role vedoucího týmu"
+      },
+      "summary": {
+        "en": "What changes when you lead a shift team.",
+        "cs": "Co se změní, když vedete směnový tým."
+      },
+      "xp": 10,
+      "estMinutes": 3,
+      "audience": {
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "body": {
+          "en": "## Team lead and team coordinator\n\nAs team lead (Meister or foreman) you are responsible for the people on your shift, their safety and the result of the team. The team coordinator (Teamsprecher) helps you run the daily work, but the responsibility stays with you.\n\n- Know every person on your shift by name\n- Start each shift with a short briefing\n- Make safety the first topic, every time",
+          "cs": "## Vedoucí týmu a koordinátor týmu\n\nJako vedoucí týmu (mistr) odpovídáte za lidi na své směně, jejich bezpečnost i výsledek týmu. Koordinátor týmu (Teamsprecher) vám pomáhá s denním během práce, ale odpovědnost zůstává na vás.\n\n- Znejte každého člověka na směně jménem\n- Každou směnu začněte krátkou poradou\n- Bezpečnost je vždy první téma"
+        }
+      }
+    },
+    {
+      "id": "shop-safety-video",
+      "type": "video",
+      "topic": "legal-safety",
+      "title": {
+        "en": "Safety at the start of a shift",
+        "cs": "Bezpečnost na začátku směny"
+      },
+      "summary": {
+        "en": "A short video on the safety briefing.",
+        "cs": "Krátké video o bezpečnostní poradě."
+      },
+      "xp": 10,
+      "estMinutes": 3,
+      "audience": {
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "src": "/media/sample-video.mp4",
+        "transcript": {
+          "en": "Start every shift with safety. Name one risk of the day, check protective equipment and ask if anything is unclear.",
+          "cs": "Každou směnu začněte bezpečností. Pojmenujte jedno riziko dne, zkontrolujte ochranné pomůcky a zeptejte se, zda je něco nejasné."
+        }
+      }
+    },
+    {
+      "id": "shop-who-to-call",
+      "type": "minigame",
+      "topic": "communication",
+      "title": {
+        "en": "Who do I call on the shop floor?",
+        "cs": "Komu volat na výrobě?"
+      },
+      "summary": {
+        "en": "Match each situation to the right contact.",
+        "cs": "Přiřaďte každou situaci ke správnému kontaktu."
+      },
+      "xp": 15,
+      "estMinutes": 2,
+      "audience": {
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "variant": "match",
+        "prompt": {
+          "en": "Match each situation to the person who can help.",
+          "cs": "Přiřaďte každou situaci k člověku, který může pomoct."
+        },
+        "passScore": 0.75,
+        "targets": [
+          {
+            "id": "safety",
+            "label": {
+              "en": "Safety officer",
+              "cs": "Bezpečnostní technik"
+            }
+          },
+          {
+            "id": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "cs": "Údržba"
+            }
+          },
+          {
+            "id": "hrbp",
+            "label": {
+              "en": "HR Business Partner",
+              "cs": "HR Business Partner"
+            }
+          },
+          {
+            "id": "shift-manager",
+            "label": {
+              "en": "Shift manager",
+              "cs": "Vedoucí směny"
+            }
+          }
+        ],
+        "items": [
+          {
+            "id": "near-miss",
+            "label": {
+              "en": "A near miss at a machine",
+              "cs": "Skoronehoda u stroje"
+            },
+            "target": "safety"
+          },
+          {
+            "id": "machine-down",
+            "label": {
+              "en": "A machine stops",
+              "cs": "Stroj se zastavil"
+            },
+            "target": "maintenance"
+          },
+          {
+            "id": "overtime",
+            "label": {
+              "en": "Questions about overtime rules",
+              "cs": "Dotazy k pravidlům přesčasů"
+            },
+            "target": "hrbp"
+          },
+          {
+            "id": "staffing",
+            "label": {
+              "en": "Two people are missing tomorrow",
+              "cs": "Zítra chybí dva lidé"
+            },
+            "target": "shift-manager"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shop-find-shift-plan",
+      "type": "discovery",
+      "topic": "digital",
+      "title": {
+        "en": "Find the shift plan",
+        "cs": "Najděte plán směn"
+      },
+      "summary": {
+        "en": "Know where your team's shift plan lives.",
+        "cs": "Vězte, kde najdete plán směn svého týmu."
+      },
+      "xp": 15,
+      "estMinutes": 3,
+      "audience": {
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "question": {
+          "en": "Which tool shows the shift plan of your team?",
+          "cs": "Který nástroj ukazuje plán směn vašeho týmu?"
+        },
+        "hint": {
+          "en": "It is the planning tool on the team terminal. Its name contains the word Shift.",
+          "cs": "Je to plánovací nástroj na týmovém terminálu. V názvu je slovo Shift."
+        },
+        "accepted": [
+          "ShiftPlan",
+          "Shift Plan"
+        ]
+      }
+    },
+    {
+      "id": "shop-level-1-test",
+      "type": "quiz",
+      "topic": "legal-safety",
+      "title": {
+        "en": "Level 1 test",
+        "cs": "Test úrovně 1"
+      },
+      "summary": {
+        "en": "Pass this test to unlock the next level.",
+        "cs": "Splňte test a odemkněte další úroveň."
+      },
+      "xp": 30,
+      "estMinutes": 4,
+      "audience": {
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "questions": [
+          {
+            "q": {
+              "en": "What is the first topic of every shift briefing?",
+              "cs": "Jaké je první téma každé směnové porady?"
+            },
+            "options": [
+              {
+                "en": "Output targets",
+                "cs": "Výrobní cíle"
+              },
+              {
+                "en": "Safety",
+                "cs": "Bezpečnost"
+              },
+              {
+                "en": "Holidays",
+                "cs": "Dovolené"
+              }
+            ],
+            "correct": 1,
+            "explain": {
+              "en": "Safety comes first, every shift.",
+              "cs": "Bezpečnost je na prvním místě, každou směnu."
+            }
+          },
+          {
+            "q": {
+              "en": "Who is responsible for the people on the shift?",
+              "cs": "Kdo odpovídá za lidi na směně?"
+            },
+            "options": [
+              {
+                "en": "The team coordinator",
+                "cs": "Koordinátor týmu"
+              },
+              {
+                "en": "The team lead",
+                "cs": "Vedoucí týmu"
+              }
+            ],
+            "correct": 1,
+            "explain": {
+              "en": "The coordinator helps, the responsibility stays with the team lead.",
+              "cs": "Koordinátor pomáhá, odpovědnost zůstává na vedoucím týmu."
+            }
+          },
+          {
+            "q": {
+              "en": "A machine stops. Who do you call?",
+              "cs": "Stroj se zastavil. Komu zavoláte?"
+            },
+            "options": [
+              {
+                "en": "Maintenance",
+                "cs": "Údržba"
+              },
+              {
+                "en": "HR Business Partner",
+                "cs": "HR Business Partner"
+              }
+            ],
+            "correct": 0,
+            "explain": {
+              "en": "Maintenance fixes machines, HR handles people topics.",
+              "cs": "Údržba opravuje stroje, HR řeší témata kolem lidí."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shop-podcast-handover",
+      "type": "podcast",
+      "topic": "communication",
+      "title": {
+        "en": "A good shift handover",
+        "cs": "Dobré předání směny"
+      },
+      "summary": {
+        "en": "Two team leads share how they hand over a shift.",
+        "cs": "Dva vedoucí týmu sdílejí, jak předávají směnu."
+      },
+      "xp": 10,
+      "estMinutes": 5,
+      "audience": {
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "src": "/media/sample-podcast.mp3",
+        "transcript": {
+          "en": "A good handover names what is running, what is open and what is risky. Write it down, do not rely on memory.",
+          "cs": "Dobré předání říká, co běží, co je otevřené a co je riziko. Napište to, nespoléhejte na paměť."
+        }
+      }
+    },
+    {
+      "id": "shop-scenario-shift",
+      "type": "scenario",
+      "topic": "leadership",
+      "title": {
+        "en": "Boot & Wasser: your first shift as team lead",
+        "cs": "Boot & Wasser: vaše první směna ve vedení týmu"
+      },
+      "summary": {
+        "en": "Keep the boat afloat through three situations.",
+        "cs": "Udržte loď nad vodou ve třech situacích."
+      },
+      "xp": 30,
+      "estMinutes": 5,
+      "audience": {
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "packId": "boot-wasser",
+        "role": "meister",
+        "chapterId": "chapter-1"
+      }
+    },
+    {
+      "id": "shop-reflect-handover",
+      "type": "reflect",
+      "topic": "team",
+      "title": {
+        "en": "What would you change?",
+        "cs": "Co byste změnili?"
+      },
+      "summary": {
+        "en": "Think about the last shift you saw.",
+        "cs": "Zamyslete se nad poslední směnou, kterou jste viděli."
+      },
+      "xp": 10,
+      "estMinutes": 4,
+      "audience": {
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "prompt": {
+          "en": "Describe one thing you would do differently at the start of your next shift, and why.",
+          "cs": "Popište jednu věc, kterou byste na začátku příští směny udělali jinak, a proč."
+        },
+        "minChars": 60
+      }
+    },
+    {
+      "id": "shop-safety-walk",
+      "type": "action",
+      "topic": "legal-safety",
+      "title": {
+        "en": "Walk the line with your safety officer",
+        "cs": "Projděte linku s bezpečnostním technikem"
+      },
+      "summary": {
+        "en": "A real safety walk in your area.",
+        "cs": "Skutečná bezpečnostní obchůzka ve vaší oblasti."
+      },
+      "xp": 40,
+      "estMinutes": 30,
+      "audience": {
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "instruction": {
+          "en": "Ask your safety officer for a 20-minute walk through your area. Write down two risks you did not see before.",
+          "cs": "Požádejte bezpečnostního technika o 20minutovou obchůzku vaší oblastí. Zapište dvě rizika, kterých jste si dřív nevšimli."
+        },
+        "proof": "note"
+      }
+    },
+    {
+      "id": "shop-meeting-mentor",
+      "type": "meeting",
+      "topic": "leadership",
+      "title": {
+        "en": "Meet your mentor",
+        "cs": "Setkejte se se svým mentorem"
+      },
+      "summary": {
+        "en": "An experienced team lead shares what helped them.",
+        "cs": "Zkušený vedoucí týmu sdílí, co jemu pomohlo."
+      },
+      "xp": 50,
+      "estMinutes": 30,
+      "audience": {
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "withRole": "mentor",
+        "instruction": {
+          "en": "Book 30 minutes with your mentor. At the end, scan their QR code to complete the mission.",
+          "cs": "Domluvte si 30 minut se svým mentorem. Na konci naskenujte jeho QR kód a misi dokončíte."
+        },
+        "talkingPoints": [
+          {
+            "en": "How they run the first minutes of a shift",
+            "cs": "Jak vedou prvních minut směny"
+          },
+          {
+            "en": "A difficult talk they learned from",
+            "cs": "Těžký rozhovor, ze kterého se poučili"
+          }
+        ],
+        "verify": "qr"
+      }
+    },
+    {
+      "id": "shop-level-2-test",
+      "type": "quiz",
+      "topic": "team",
+      "title": {
+        "en": "Level 2 test",
+        "cs": "Test úrovně 2"
+      },
+      "summary": {
+        "en": "Pass this test to finish the journey.",
+        "cs": "Splňte test a dokončete cestu."
+      },
+      "xp": 30,
+      "estMinutes": 4,
+      "audience": {
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "questions": [
+          {
+            "q": {
+              "en": "What belongs in a shift handover?",
+              "cs": "Co patří do předání směny?"
+            },
+            "options": [
+              {
+                "en": "What runs, what is open, what is risky",
+                "cs": "Co běží, co je otevřené, co je riziko"
+              },
+              {
+                "en": "Only the output numbers",
+                "cs": "Jen výrobní čísla"
+              }
+            ],
+            "correct": 0,
+            "explain": {
+              "en": "A handover shows the next shift the full picture.",
+              "cs": "Předání ukáže další směně celý obraz."
+            }
+          },
+          {
+            "q": {
+              "en": "A team member made a mistake. What first?",
+              "cs": "Člen týmu udělal chybu. Co nejdřív?"
+            },
+            "options": [
+              {
+                "en": "Talk to them in private",
+                "cs": "Promluvit si s ním mezi čtyřma očima"
+              },
+              {
+                "en": "Tell the whole team",
+                "cs": "Říct to celému týmu"
+              }
+            ],
+            "correct": 0,
+            "explain": {
+              "en": "Private feedback keeps trust and gets the facts first.",
+              "cs": "Zpětná vazba v soukromí udrží důvěru a nejdřív zjistí fakta."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -15,7 +15,7 @@ Example journeys we plan to ship. Another journey is one JSON file in `config/jo
 - **First 90 days** (office): role clarity, team, HR processes, digital tools, key contacts.
 - **Production leader** (shop floor, team lead: Meister or foreman): shift teams, working with the team coordinators, safety, and the Boot & Wasser scenario game.
 
-Today only `config/journeys/sample.json` exists. It holds one mission of every type for development.
+`config/journeys/sample.json` holds one mission of every type for development. `config/journeys/production-leader.json` is the shop-floor journey (2 levels, synthetic content, EN and CS).
 
 ## Roles and test logins
 
@@ -56,7 +56,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Admin API: create and replace journeys (zod-validated, atomic write, `.bak`) | Done | #16 |
 | Admin UI | Planned | #18 |
 | Journey 'First 90 days' | Planned | #17 |
-| Journey 'Production leader' | Planned | #23 |
+| Journey 'Production leader' (`config/journeys/production-leader.json`, pure JSON) | Done | #23 |
 | Personalization (first-time or experienced, office or production) | Planned | #19 |
 | Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
 | Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
