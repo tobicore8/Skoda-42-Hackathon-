@@ -7,9 +7,9 @@
   "sprint.continue": "Continue sprint",
   "sprint.complete": "Sprint complete · +{xp} XP",
   "sprint.empty": "No tasks ready right now.",
-  "minigame.controls": "Drag a card to its destination, or select the card and then its destination.",
-  "minigame.cards": "Cards",
-  "minigame.destinations": "Destinations",
+  "minigame.controls": "Select a card, then where it goes. You can also drag it.",
+  "minigame.cards": "1. Pick a card",
+  "minigame.destinations": "2. Choose where it goes",
   "minigame.position": "Position {number}",
   "minigame.correct": "Correct",
   "minigame.incorrect": "Incorrect",
@@ -335,5 +335,6 @@
   "topic.digital.title": "Digital tools and AI",
   "topic.digital.desc": "Intranet, AI chatbot, HR apps",
   "topic.legal-safety.title": "Legal and safety",
-  "topic.legal-safety.desc": "Labour law, compliance, safety at work"
+  "topic.legal-safety.desc": "Labour law, compliance, safety at work",
+  "minigame.placeHere": "Place here"
 }

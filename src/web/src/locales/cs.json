@@ -7,9 +7,9 @@
   "sprint.continue": "Pokračovat ve sprintu",
   "sprint.complete": "Sprint dokončen · +{xp} XP",
   "sprint.empty": "Teď nejsou k dispozici žádné úkoly.",
-  "minigame.controls": "Přetáhněte kartu na cílové místo nebo vyberte kartu a potom její cílové místo.",
-  "minigame.cards": "Karty",
-  "minigame.destinations": "Cílová místa",
+  "minigame.controls": "Vyberte kartu a potom, kam patří. Můžete ji také přetáhnout.",
+  "minigame.cards": "1. Vyberte kartu",
+  "minigame.destinations": "2. Vyberte, kam patří",
   "minigame.position": "Pozice {number}",
   "minigame.correct": "Správně",
   "minigame.incorrect": "Nesprávně",
@@ -335,5 +335,6 @@
   "topic.digital.title": "Digitální nástroje a AI",
   "topic.digital.desc": "Intranet, AI chatbot, HR aplikace",
   "topic.legal-safety.title": "Právo a bezpečnost",
-  "topic.legal-safety.desc": "Pracovní právo, compliance, bezpečnost práce"
+  "topic.legal-safety.desc": "Pracovní právo, compliance, bezpečnost práce",
+  "minigame.placeHere": "Umístit sem"
 }
