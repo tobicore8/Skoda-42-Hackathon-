@@ -5,14 +5,17 @@ import type { Mission } from '../../../shared/types';
 import { draftMission, fetchSources, type DraftSource } from '../api';
 import { useT } from '../i18n';
 
+const DRAFT_TYPES = ['quiz', 'article', 'action'] as const;
+type DraftType = (typeof DRAFT_TYPES)[number];
+
 export function AiDraftPanel({ onDraft }: { onDraft: (mission: Mission) => void }) {
   const { t } = useT();
   const [sources, setSources] = useState<DraftSource[] | null>(null);
   const [sourceId, setSourceId] = useState('');
   const [sentence, setSentence] = useState(0);
   const [fact, setFact] = useState('');
-  const [type, setType] = useState<'article' | 'quiz'>('quiz');
-  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const [type, setType] = useState<DraftType>('quiz');
+  const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'invalid' | 'limited'>('idle');
 
   useEffect(() => {
     fetchSources().then((list) => { setSources(list); setSourceId(list[0]?.id ?? ''); }).catch(() => setState('failed'));
@@ -27,8 +30,9 @@ export function AiDraftPanel({ onDraft }: { onDraft: (mission: Mission) => void 
       onDraft(await draftMission({ sourceId, type, ...(useFact ? { fact: fact.trim() } : { sentenceIndex: sentence }) }));
       setFact('');
       setState('idle');
-    } catch {
-      setState('failed');
+    } catch (error) {
+      const status = (error as { status?: number }).status;
+      setState(status === 400 ? 'invalid' : status === 429 ? 'limited' : 'failed');
     }
   }
 
@@ -53,9 +57,8 @@ export function AiDraftPanel({ onDraft }: { onDraft: (mission: Mission) => void 
           </label>
           <p id="ai-fact-hint" className="muted">{t('admin.aiFactHint')}</p>
           <div className="row">
-            <select aria-label={t('admin.type')} value={type} onChange={(e) => setType(e.target.value as 'article' | 'quiz')}>
-              <option value="quiz">quiz</option>
-              <option value="article">article</option>
+            <select aria-label={t('admin.type')} value={type} onChange={(e) => setType(e.target.value as DraftType)}>
+              {DRAFT_TYPES.map((d) => <option key={d} value={d}>{t(`admin.aiType.${d}`)}</option>)}
             </select>
             <button type="button" className="button small" disabled={state === 'busy' || (useFact && fact.trim().length < 10)} onClick={draft}>
               {t(state === 'busy' ? 'admin.aiDrafting' : 'admin.aiDraft')}
@@ -64,6 +67,8 @@ export function AiDraftPanel({ onDraft }: { onDraft: (mission: Mission) => void 
         </>
       )}
       {state === 'failed' && <p className="error" role="alert">{t('admin.aiFailed')}</p>}
+      {state === 'invalid' && <p className="error" role="alert">{t('admin.aiInvalid')}</p>}
+      {state === 'limited' && <p className="error" role="alert">{t('admin.aiLimited')}</p>}
     </fieldset>
   );
 }

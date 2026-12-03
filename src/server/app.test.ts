@@ -296,8 +296,12 @@ describe('AI mission builder API', () => {
   });
 
   it('limits drafts per user', async () => {
+    // Independent of earlier tests: the test limit is 3 per minute, so a 429 comes within 4 calls and then stays.
     const statuses = [];
-    for (let i = 0; i < 3; i++) statuses.push((await draft('hr', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'article' })).status);
-    expect(statuses).toEqual([200, 200, 429]); // hr already drafted once above; the test limit is 3
+    for (let i = 0; i < 5; i++) statuses.push((await draft('hr', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'article' })).status);
+    expect(statuses.slice(-2)).toEqual([429, 429]);
+    expect(statuses.filter((s) => s === 200).length).toBeLessThanOrEqual(3);
+    // Unknown sources are refused before the limit, so they do not use it up and still say 404.
+    expect((await draft('hr', { sourceId: 'nope', sentenceIndex: 0, type: 'article' })).status).toBe(404);
   });
 });

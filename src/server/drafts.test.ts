@@ -19,7 +19,7 @@ const geminiReply = (data: unknown) => ({
 const l = (s: string) => ({ en: s, cs: `${s} (cs)` });
 
 describe('buildDraft', () => {
-  it.each(['article', 'quiz'] as const)('builds a valid %s draft without a key (mock mode)', async (type) => {
+  it.each(['article', 'quiz', 'action'] as const)('builds a valid %s draft without a key (mock mode)', async (type) => {
     const draft = await buildDraft({ chunk, sentenceIndex: 0, type }, off, 'system');
     expect(MissionSchema.parse(draft)).toBeTruthy();
     expect(draft).toMatchObject({ type, status: 'draft', origin: 'ai', sources: ['vacation/slide-2'] });
@@ -57,6 +57,12 @@ describe('buildDraft', () => {
     const sent = JSON.parse((fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).input as string;
     expect(sent).toContain('"Plan the team vacation in January."');
     expect(sent).not.toContain('March');
+  });
+
+  it('builds an action from Gemini output', async () => {
+    const fetch = vi.fn(async () => geminiReply({ topic: 'hr', title: l('Plan it'), summary: l('Do it'), instruction: l('Draft the vacation plan with your team.') }));
+    const draft = await buildDraft({ chunk, sentenceIndex: 0, type: 'action' }, { apiKey: 'k', models: ['m'], fetch }, 's');
+    expect(draft).toMatchObject({ type: 'action', config: { instruction: l('Draft the vacation plan with your team.'), proof: 'note' } });
   });
 
   it('builds a quiz from Gemini output', async () => {

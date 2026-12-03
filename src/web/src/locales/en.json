@@ -129,5 +129,10 @@
   "admin.draft": "draft",
   "admin.publish": "Publish",
   "admin.sources": "Sources",
-  "admin.aiFactHint": "One sentence, in your own words. Do not paste text from the material."
+  "admin.aiFactHint": "One sentence, in your own words. Do not paste text from the material.",
+  "admin.aiType.quiz": "Quiz",
+  "admin.aiType.article": "Article",
+  "admin.aiType.action": "Real-life action",
+  "admin.aiInvalid": "Use one sentence of at least 10 characters, without abbreviations such as \"e.g.\".",
+  "admin.aiLimited": "Too many drafts in a short time. Try again in a minute."
 }

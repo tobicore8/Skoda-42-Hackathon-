@@ -243,9 +243,9 @@ export function createApp({
   app.post('/api/admin/drafts', auth('admin', 'hr'), async (req: AuthedRequest, res) => {
     const body = DraftBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', message: z.prettifyError(body.error) });
-    if (!draftLimiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
     const chunk = knowledgeIndex().chunks.find((c) => c.id === body.data.sourceId);
     if (!chunk || (body.data.sentenceIndex ?? -1) >= chunk.sentences.length) return void res.status(404).json({ error: 'not_found' });
+    if (!draftLimiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
     res.json(await buildDraft({ chunk, ...body.data }, assistant.llm, builderPrompt));
   });
 

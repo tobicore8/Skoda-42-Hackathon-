@@ -129,5 +129,10 @@
   "admin.draft": "koncept",
   "admin.publish": "Zveřejnit",
   "admin.sources": "Zdroje",
-  "admin.aiFactHint": "Jedna věta, vlastními slovy. Nevkládejte text z materiálů."
+  "admin.aiFactHint": "Jedna věta, vlastními slovy. Nevkládejte text z materiálů.",
+  "admin.aiType.quiz": "Kvíz",
+  "admin.aiType.article": "Článek",
+  "admin.aiType.action": "Úkol v praxi",
+  "admin.aiInvalid": "Napište jednu větu o nejméně 10 znacích, bez zkratek jako „např.“.",
+  "admin.aiLimited": "Příliš mnoho návrhů v krátké době. Zkuste to za minutu."
 }

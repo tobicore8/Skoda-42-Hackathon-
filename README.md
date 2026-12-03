@@ -62,7 +62,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
 | AI assistant with sources (Gemini, retrieval fallback) | Done | #21 |
 | Contract fields for sources, drafts and AI origin | Done | #40 |
-| AI mission builder: in the admin view pick a source sentence (or type a fact), Gemini drafts a quiz or article in EN and CS, HR reviews, publishes and saves. Without a key a plain draft is built from the sentence | Done | #41 |
+| AI mission builder: in the admin view pick a source sentence (or type a fact), Gemini drafts a quiz, article or action in EN and CS, HR reviews, publishes and saves. Without a key a plain draft is built from the sentence | Done | #41 |
 | Quiz help: 'Not sure? Ask the assistant' | Planned | #42 |
 | Sources shown under missions | Planned | #43 |
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
@@ -155,7 +155,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 
 - Most features are still planned. See [Status](#status).
 - All roles see the same start page after sign-in. Role-based views come with #32.
-- The AI mission builder drafts quiz and article missions only. Drafts appear in the admin view after `make ingest`. Only the admin login opens the admin view and saves; the draft API also accepts HR for a later HR view. Gemini's Czech summary carries a review mark until a native speaker has checked it and HR removes the mark. A typed fact must be one sentence (organizer rule).
+- The AI mission builder drafts quiz, article and real-life action missions (no mini-games). Without a key the draft repeats the source sentence word for word: rewrite it before saving, because `config/journeys/` is committed and must not hold organizer text. Drafts appear in the admin view after `make ingest`. Only the admin login opens the admin view and saves; the draft API also accepts HR for a later HR view. Gemini's Czech summary carries a review mark until a native speaker has checked it and HR removes the mark. A typed fact must be one sentence (organizer rule).
 - The AI assistant sees one sentence of the material per question (organizer rule). Answers can be short or partial; the source label shows where to read more. The material is English, so without a key Czech questions work only for common words and the passage is shown in English.
 - Gemini models are sometimes busy (503); the next model in `LLM_MODEL` is tried, so an answer can take several seconds.
 - The vacation video is not transcribed, so it is not in the knowledge base.
