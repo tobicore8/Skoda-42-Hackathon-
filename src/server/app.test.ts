@@ -1,26 +1,37 @@
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app';
 import { buildSeedUsers } from './seed';
 import { readEvents } from './storage';
 import { knowledge } from './test-knowledge';
 
 const usersFile = join(mkdtempSync(join(tmpdir(), 'users-')), 'users.json');
-writeFileSync(usersFile, JSON.stringify(buildSeedUsers({
+const seededUsers = buildSeedUsers({
   APP_LEADER_USER: 'leader', APP_LEADER_PASSWORD: 'pw',
   APP_HR_USER: 'hr', APP_HR_PASSWORD: 'pw',
   APP_MANAGER_USER: 'manager', APP_MANAGER_PASSWORD: 'pw',
   APP_ADMIN_USER: 'admin', APP_ADMIN_PASSWORD: 'pw',
-})));
+});
+const leader = seededUsers.find((user) => user.role === 'leader')!;
+writeFileSync(usersFile, JSON.stringify([
+  ...seededUsers,
+  { ...leader, id: 'user-leader-2', username: 'leader2', displayName: 'Second Test Leader' },
+]));
 
 const eventsFile = join(mkdtempSync(join(tmpdir(), 'events-')), 'events.jsonl');
 const progressFile = join(mkdtempSync(join(tmpdir(), 'progress-')), 'progress.json');
 // Copy of the sample journey only, so admin writes in tests never touch config/ and other journeys cannot collide.
 const journeysDir = mkdtempSync(join(tmpdir(), 'journeys-'));
 copyFileSync('config/journeys/sample.json', join(journeysDir, 'sample.json'));
+// Same journey with one draft quiz and one hidden article, to check what leaders receive.
+const withDrafts = JSON.parse(readFileSync('config/journeys/sample.json', 'utf8'));
+withDrafts.id = 'drafts';
+withDrafts.missions.find((m: { id: string }) => m.id === 'quiz-team-basics').status = 'draft';
+withDrafts.missions.find((m: { id: string }) => m.id === 'article-welcome').hidden = true;
+writeFileSync(join(journeysDir, 'drafts.json'), JSON.stringify(withDrafts));
 const knowledgeFile = join(mkdtempSync(join(tmpdir(), 'knowledge-')), 'knowledge.json');
 writeFileSync(knowledgeFile, JSON.stringify(knowledge));
 const server = createApp({
@@ -30,9 +41,13 @@ const server = createApp({
 let base = '';
 beforeAll(() => { base = `http://localhost:${(server.address() as AddressInfo).port}`; });
 afterAll(() => { server.close(); });
+afterEach(() => { vi.restoreAllMocks(); }); // silenced console.error must not hide later failures
 
 const login = (username: string, password: string) =>
   fetch(`${base}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password }) });
+const tokenFor = async (user: string) => (await (await login(user, 'pw')).json()).token as string;
+const getAs = async (path: string, user: string) =>
+  fetch(`${base}${path}`, { headers: { authorization: `Bearer ${await tokenFor(user)}` } });
 
 describe('API', () => {
   it.each(['leader', 'hr', 'manager', 'admin'])('logs in %s and returns the role without the hash', async (role) => {
@@ -54,22 +69,44 @@ describe('API', () => {
     expect((await fetch(`${base}/api/me`)).status).toBe(401);
   });
 
-  it('serves the sample journey and 404s unknown or unsafe ids', async () => {
-    const res = await fetch(`${base}/api/journeys/sample`);
+  it('requires login to serve the sample journey and 404s unknown or unsafe ids', async () => {
+    expect((await fetch(`${base}/api/journeys/sample`)).status).toBe(401);
+    const res = await getAs('/api/journeys/sample', 'leader');
     expect(res.status).toBe(200);
     expect((await res.json()).missions.length).toBeGreaterThan(10);
-    expect((await fetch(`${base}/api/journeys/nope`)).status).toBe(404);
-    expect((await fetch(`${base}/api/journeys/..%2F.env`)).status).toBe(404);
+    expect((await getAs('/api/journeys/nope', 'leader')).status).toBe(404);
+    expect((await getAs('/api/journeys/..%2F.env', 'leader')).status).toBe(404);
   });
 
-  it('lists journeys', async () => {
-    const list = await (await fetch(`${base}/api/journeys`)).json();
-    expect(list.map((j: { id: string }) => j.id)).toContain('sample');
+  it('lists journeys for every signed-in role', async () => {
+    for (const role of ['leader', 'hr', 'manager', 'admin']) {
+      const list = await (await getAs('/api/journeys', role)).json();
+      expect(list.map((j: { id: string }) => j.id)).toContain('sample');
+    }
+    expect((await fetch(`${base}/api/journeys`)).status).toBe(401);
+  });
+
+  it('needs a login to read journeys', async () => {
+    expect((await fetch(`${base}/api/journeys`)).status).toBe(401);
+    expect((await fetch(`${base}/api/journeys/sample`)).status).toBe(401);
+  });
+
+  it.each(['leader', 'manager'])('hides drafts and hidden missions from %s', async (role) => {
+    const journey = await (await getAs('/api/journeys/drafts', role)).json();
+    const text = JSON.stringify(journey);
+    expect(text).not.toContain('quiz-team-basics');
+    expect(text).not.toContain('article-welcome');
+    expect(journey.levels[0].missionIds[0]).toBe('video-why-rest-matters');
+  });
+
+  it.each(['admin', 'hr'])('shows drafts and hidden missions to %s', async (role) => {
+    const journey = await (await getAs('/api/journeys/drafts', role)).json();
+    expect(journey.missions.map((m: { id: string }) => m.id)).toEqual(expect.arrayContaining(['quiz-team-basics', 'article-welcome']));
+    expect(journey.levels[0].missionIds).toContain('quiz-team-basics');
   });
 });
 
 describe('progress API', () => {
-  const tokenFor = async (user: string) => (await (await login(user, 'pw')).json()).token as string;
   const get = (path: string, token?: string) =>
     fetch(`${base}${path}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
   const complete = (token: string, body: unknown) =>
@@ -84,9 +121,14 @@ describe('progress API', () => {
     expect((await get('/api/progress/nope', await tokenFor('leader'))).status).toBe(404);
   });
 
+  it.each(['hr', 'manager', 'admin'])('forbids progress for %s', async (role) => {
+    expect((await get('/api/progress/sample', await tokenFor(role))).status).toBe(403);
+    expect((await complete(await tokenFor(role), { journeyId: 'sample', missionId: 'article-welcome', seconds: 30 })).status).toBe(403);
+  });
+
   it('starts with empty progress and the first mission as next', async () => {
-    const body = await (await get('/api/progress/sample', await tokenFor('manager'))).json();
-    expect(body.progress).toMatchObject({ userId: 'user-manager', journeyId: 'sample', completed: {} });
+    const body = await (await get('/api/progress/sample', await tokenFor('leader'))).json();
+    expect(body.progress).toMatchObject({ userId: 'user-leader', journeyId: 'sample', completed: {} });
     expect(body.state.next).toBe('article-welcome');
   });
 
@@ -105,19 +147,19 @@ describe('progress API', () => {
   });
 
   it('keeps progress per user', async () => {
-    const body = await (await get('/api/progress/sample', await tokenFor('hr'))).json();
+    const body = await (await get('/api/progress/sample', await tokenFor('leader2'))).json();
     expect(body.progress.completed).toEqual({});
   });
 
   it('rejects a locked mission with 409 and an unknown one with 404', async () => {
-    const token = await tokenFor('admin');
+    const token = await tokenFor('leader');
     expect((await complete(token, { journeyId: 'sample', missionId: 'meeting-hrbp', seconds: 5 })).status).toBe(409);
     expect((await complete(token, { journeyId: 'sample', missionId: 'nope', seconds: 5 })).status).toBe(404);
     expect((await complete(token, { journeyId: 'nope', missionId: 'article-welcome', seconds: 5 })).status).toBe(404);
   });
 
   it('rejects a malformed body with 400', async () => {
-    const token = await tokenFor('admin');
+    const token = await tokenFor('leader');
     expect((await complete(token, { journeyId: 'sample', missionId: 'article-welcome', seconds: -1 })).status).toBe(400);
     expect((await complete(token, { journeyId: 'sample', missionId: 'article-welcome', seconds: 5, score: 2 })).status).toBe(400);
   });
@@ -134,7 +176,8 @@ describe('progress API', () => {
       expect((await put(leader, 'reflect-first-month', 'short')).status).toBe(400);
       expect((await put(leader, 'reflect-first-month', 'x'.repeat(80))).status).toBe(200);
       expect((await get(leader, 'reflect-first-month')).text).toHaveLength(80);
-      expect((await get(await tokenOf('hr'), 'reflect-first-month')).text).toBe('');
+      expect((await get(await tokenOf('leader2'), 'reflect-first-month')).text).toBe('');
+      expect((await fetch(`${base}/api/notes/sample/reflect-first-month`, { headers: { authorization: `Bearer ${await tokenOf('hr')}` } })).status).toBe(403);
     });
 
     it('only accepts notes for reflect and action missions', async () => {
@@ -145,7 +188,6 @@ describe('progress API', () => {
 
 describe('admin journey API', () => {
   const sample = JSON.parse(readFileSync('config/journeys/sample.json', 'utf8'));
-  const tokenFor = async (user: string) => (await (await login(user, 'pw')).json()).token as string;
   const send = (method: 'PUT' | 'POST', path: string, body: unknown, token?: string) =>
     fetch(`${base}${path}`, {
       method,
@@ -164,7 +206,7 @@ describe('admin journey API', () => {
     const res = await send('PUT', '/api/journeys/sample', changed, await tokenFor('admin'));
     expect(res.status).toBe(200);
     expect((await res.json()).title.en).toBe('Changed');
-    expect((await (await fetch(`${base}/api/journeys/sample`)).json()).title.en).toBe('Changed');
+    expect((await (await getAs('/api/journeys/sample', 'leader')).json()).title.en).toBe('Changed');
     expect(existsSync(join(journeysDir, 'sample.json.bak'))).toBe(true);
   });
 
@@ -188,14 +230,32 @@ describe('admin journey API', () => {
     const token = await tokenFor('admin');
     const res = await send('POST', '/api/journeys', { ...sample, id: 'test-journey' }, token);
     expect(res.status).toBe(201);
-    expect((await fetch(`${base}/api/journeys/test-journey`)).status).toBe(200);
+    expect((await getAs('/api/journeys/test-journey', 'leader')).status).toBe(200);
     expect((await send('POST', '/api/journeys', { ...sample, id: 'test-journey' }, token)).status).toBe(409);
     expect((await send('POST', '/api/journeys', { ...sample, id: '../evil' }, token)).status).toBe(400);
   });
 
-  it('refuses a new id that another file already uses', async () => {
+  it('refuses a journey whose level test has no shown mission, because that level could never be passed', async () => {
+    const token = await tokenFor('admin');
+    const stuck = structuredClone(sample);
+    stuck.missions.find((m: { id: string }) => m.id === 'quiz-level-1-test').status = 'draft';
+    for (const res of [await send('PUT', '/api/journeys/sample', stuck, token), await send('POST', '/api/journeys', { ...stuck, id: 'stuck' }, token)]) {
+      expect(res.status).toBe(400);
+      const body = await res.json();
+      expect(body.error).toBe('level_without_test');
+      expect(body.message).toContain('level-1');
+    }
+    expect(existsSync(join(journeysDir, 'stuck.json'))).toBe(false);
+  });
+
+  it('ignores a file whose id does not match its name, so it neither lists nor blocks that id', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     writeFileSync(join(journeysDir, 'renamed.json'), JSON.stringify({ ...sample, id: 'taken' }));
-    expect((await send('POST', '/api/journeys', { ...sample, id: 'taken' }, await tokenFor('admin'))).status).toBe(409);
+    const list = await (await getAs('/api/journeys', 'leader')).json();
+    expect(list.map((j: { id: string }) => j.id)).not.toContain('taken');
+    expect((await send('POST', '/api/journeys', { ...sample, id: 'taken' }, await tokenFor('admin'))).status).toBe(201);
+    expect(JSON.parse(readFileSync(join(journeysDir, 'renamed.json'), 'utf8')).id).toBe('taken');
+    for (const f of ['renamed.json', 'taken.json']) rmSync(join(journeysDir, f)); // shared folder: leave it as found
   });
 
   it('answers malformed JSON with a JSON 400, not an HTML page', async () => {
@@ -221,12 +281,59 @@ describe('admin journey API', () => {
       expect(last).toMatchObject({ type: 'rating', userId: user.id, missionId: 'quiz-team-basics' });
     });
 
-    it('rejects events the client may not send, bad ratings and missing tokens', async () => {
+    it('rejects events the client may not send, bad ratings, wrong roles and missing tokens', async () => {
       const { token } = await (await login('leader', 'pw')).json();
       expect((await post(token, { type: 'level_passed', levelId: 'x' })).status).toBe(400);
       expect((await post(token, { type: 'rating', payload: { rating: 5 } })).status).toBe(400);
+      expect((await post(await tokenFor('hr'), { type: 'mission_started' })).status).toBe(403);
       expect((await post('bad', { type: 'mission_started' })).status).toBe(401);
     });
+  });
+
+  describe('level test', () => {
+    it('fails, sends the leader back to review, then passes', async () => {
+      const token = await tokenFor('leader2'); // progress is for leaders only (#32)
+      const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+      const complete = async (missionId: string, score?: number) =>
+        (await fetch(`${base}/api/progress/complete`, { method: 'POST', headers, body: JSON.stringify({ journeyId: 'sample', missionId, seconds: 5, ...(score === undefined ? {} : { score }) }) })).json();
+      const state = async () => (await (await fetch(`${base}/api/progress/sample`, { headers })).json()).state;
+
+      // Walk through all lessons in order, scoring 1 where it applies.
+      for (let guard = 0; guard < 30; guard++) {
+        const next = (await state()).next as string | null;
+        if (!next || next === 'quiz-level-1-test') break;
+        await complete(next);
+      }
+      const failed = await complete('quiz-level-1-test', 0.2);
+      expect(failed.levelResult).toMatchObject({ passed: false, attempts: 1 });
+      // The sample level uses onFail 'review': the lesson on the test's topic comes first, then the test again.
+      const review = (await state()).levels[0].review as string[];
+      expect(review.length).toBeGreaterThan(0);
+      for (const id of review) await complete(id);
+      expect((await state()).next).toBe('quiz-level-1-test');
+      const passed = await complete('quiz-level-1-test', 1);
+      expect(passed.levelResult).toMatchObject({ passed: true, attempts: 2 });
+      expect(Object.values(passed.progress.levelResults)[0]).toMatchObject({ passed: true, attempts: 2 });
+      expect(readEvents(eventsFile).filter((e) => e.type === 'level_failed' || e.type === 'level_passed').length).toBeGreaterThanOrEqual(2);
+    });
+  });
+});
+
+describe('server errors', () => {
+  it('answers an unexpected error with a JSON 500, not an HTML page', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const brokenUsers = join(mkdtempSync(join(tmpdir(), 'users-')), 'users.json');
+    writeFileSync(brokenUsers, '{ not json');
+    const broken = createApp({ journeysDir, usersFile: brokenUsers, progressFile, secret: 'test-secret', assistant: { knowledgeFile, llm: { models: ['m'] }, system: '' } }).listen(0);
+    try {
+      const res = await fetch(`http://localhost:${(broken.address() as AddressInfo).port}/api/login`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'a', password: 'b' }),
+      });
+      expect(res.status).toBe(500);
+      expect(await res.json()).toEqual({ error: 'internal_error' });
+    } finally {
+      broken.close();
+    }
   });
 });
 
@@ -274,7 +381,7 @@ describe('HR dashboard API', () => {
     const res = await get('/api/hr/overview?journeyId=sample', 'hr');
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.leaders.map((l: { id: string }) => l.id)).toEqual(['user-leader']);
+    expect(body.leaders.map((l: { id: string }) => l.id)).toEqual(['user-leader', 'user-leader-2']);
     expect((await (await get('/api/hr/overview', 'admin')).json()).journeyId).toEqual(expect.any(String)); // default journey
     expect((await get('/api/hr/overview?journeyId=sample', 'leader')).status).toBe(403);
     expect((await get('/api/hr/overview?journeyId=sample', 'manager')).status).toBe(403);

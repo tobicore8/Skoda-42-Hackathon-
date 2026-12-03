@@ -6,12 +6,12 @@ import { AdminPage } from './admin/AdminPage';
 import { AssistantPanel } from './assistant/AssistantChat';
 import { HrDashboard } from './hr/HrDashboard';
 import { JourneyList } from './journey/JourneyList';
+import { roleHome } from './role';
 
 export function App() {
   return (
     <I18nProvider>
       <SkipLink />
-      <div className="topbar"><LanguageSwitch /></div>
       <Screens />
     </I18nProvider>
   );
@@ -35,7 +35,15 @@ function Screens() {
   }, []);
 
   if (checking) return null;
-  return user ? <Home user={user} onLogout={() => { clearToken(); setUser(null); }} /> : <Login onLogin={setUser} />;
+  if (user) {
+    return <Home user={user} onLogout={() => { clearToken(); setUser(null); }} />;
+  }
+  return (
+    <>
+      <div className="topbar"><LanguageSwitch /></div>
+      <Login onLogin={setUser} />
+    </>
+  );
 }
 
 function Login({ onLogin }: { onLogin: (user: User) => void }) {
@@ -78,73 +86,109 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
 }
 
 function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
+  const { t } = useT();
+  const home = roleHome(user.role);
+  const [adminOpen, setAdminOpen] = useState(home === 'admin');
+  const [openJourney, setOpenJourney] = useState<string | null>(null);
+  const [hrOpen, setHrOpen] = useState(false);
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <strong className="header-brand">{t('app.name')}</strong>
+        <div className="header-user">
+          <span>{user.displayName} <span className="role-badge">{t(`role.${user.role}`)}</span></span>
+          <LanguageSwitch />
+          <button type="button" className="button secondary small" onClick={onLogout}>{t('home.logout')}</button>
+        </div>
+      </header>
+      {home === 'journey' && (
+        openJourney
+          ? <JourneyScreen journeyId={openJourney} onBack={() => setOpenJourney(null)} />
+          : <LeaderHome onOpen={setOpenJourney} />
+      )}
+      {home === 'hr-dashboard' && <HrScreen role={user.role} />}
+      {home === 'management-dashboard' && <RolePlaceholder title={t('dashboard.manager.title')} description={t('dashboard.manager.description')} />}
+      {home === 'admin' && (
+        adminOpen
+          ? <div className="page"><main id="main" className="card wide path-card"><AdminPage onBack={() => setAdminOpen(false)} /></main></div>
+          : hrOpen
+            ? <HrScreen role={user.role} onBack={() => setHrOpen(false)} />
+            : <AdminHome onOpen={() => setAdminOpen(true)} onOpenHr={() => setHrOpen(true)} />
+      )}
+    </div>
+  );
+}
+
+function JourneyScreen({ journeyId, onBack }: { journeyId: string; onBack: () => void }) {
+  return (
+    <div className="page">
+      <main id="main" className="card wide path-card">
+        <JourneyList journeyId={journeyId} onBack={onBack} />
+      </main>
+      <AssistantPanel />
+    </div>
+  );
+}
+
+function LeaderHome({ onOpen }: { onOpen: (id: string) => void }) {
   const { t, l10n } = useT();
   const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
-  const [openJourney, setOpenJourney] = useState<string | null>(null);
-  const [adminOpen, setAdminOpen] = useState(false);
-  const [hrOpen, setHrOpen] = useState(user.role === 'hr'); // HR lands on the dashboard; #32/#69 replaces this with role routing
 
   useEffect(() => {
     fetchJourneys().then(setJourneys).catch(() => setJourneys([]));
   }, []);
 
-  if (adminOpen) {
-    return (
-      <div className="page">
-        <main id="main" className="card wide path-card">
-          <AdminPage onBack={() => setAdminOpen(false)} />
-        </main>
-      </div>
-    );
-  }
-
-  if (hrOpen) {
-    return (
-      <div className="page">
-        <main id="main" className="card wide path-card">
-          <HrDashboard role={user.role} onBack={() => setHrOpen(false)} />
-        </main>
-      </div>
-    );
-  }
-
-  if (openJourney) {
-    return (
-      <div className="page">
-        <main id="main" className="card wide path-card">
-          <JourneyList journeyId={openJourney} onBack={() => setOpenJourney(null)} />
-        </main>
-        <AssistantPanel />
-      </div>
-    );
-  }
-
   return (
     <div className="page">
       <main id="main" className="card">
         <h1 className="brand">{t('app.name')}</h1>
-        <p>
-          {t('home.signedInAs')} <strong>{user.displayName}</strong> ({t(`role.${user.role}`)})
-        </p>
         <h2>{t('home.journeys')}</h2>
         {journeys?.length === 0 && <p>{t('home.empty')}</p>}
         <ul>
           {journeys?.map((j) => (
             <li key={j.id}>
               {l10n(j.title)}{' '}
-              <button type="button" className="button small" onClick={() => setOpenJourney(j.id)}>{t('home.open')}</button>
+              <button type="button" className="button small" onClick={() => onOpen(j.id)}>{t('home.open')}</button>
             </li>
           ))}
         </ul>
-        {(user.role === 'hr' || user.role === 'admin') && (
-          <button type="button" className="button" onClick={() => setHrOpen(true)}>{t('home.hr')}</button>
-        )}{' '}
-        {user.role === 'admin' && (
-          <button type="button" className="button" onClick={() => setAdminOpen(true)}>{t('home.admin')}</button>
-        )}{' '}
-        <button type="button" className="button secondary" onClick={onLogout}>{t('home.logout')}</button>
       </main>
       <AssistantPanel />
+    </div>
+  );
+}
+
+function HrScreen({ role, onBack }: { role: User['role']; onBack?: () => void }) {
+  return (
+    <div className="page">
+      <main id="main" className="card wide path-card">
+        <HrDashboard role={role} onBack={onBack} />
+      </main>
+    </div>
+  );
+}
+
+function AdminHome({ onOpen, onOpenHr }: { onOpen: () => void; onOpenHr: () => void }) {
+  const { t } = useT();
+  return (
+    <div className="page">
+      <main id="main" className="card">
+        <h1 className="brand">{t('admin.title')}</h1>
+        <button type="button" className="button" onClick={onOpen}>{t('home.admin')}</button>{' '}
+        <button type="button" className="button" onClick={onOpenHr}>{t('home.hr')}</button>
+      </main>
+    </div>
+  );
+}
+
+function RolePlaceholder({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="page">
+      <main id="main" className="card">
+        <h1 className="brand">{title}</h1>
+        <p>{description}</p>
+      </main>
     </div>
   );
 }

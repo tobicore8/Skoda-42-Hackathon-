@@ -7,7 +7,7 @@ import { useT } from '../i18n';
 
 const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
 
-export function HrDashboard({ role, onBack }: { role: Role; onBack: () => void }) {
+export function HrDashboard({ role, onBack }: { role: Role; onBack?: () => void }) {
   const { t, l10n, locale } = useT();
   const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[]>([]);
   const [journeyId, setJourneyId] = useState('');
@@ -69,7 +69,7 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack: () => void }
     <section className="hr" aria-labelledby="hr-title">
       <div className="runner-head">
         <h1 id="hr-title" className="brand">{t('hr.title')}</h1>
-        <button type="button" className="button secondary small" onClick={onBack}>{t('hr.back')}</button>
+        {onBack && <button type="button" className="button secondary small" onClick={onBack}>{t('hr.back')}</button>}
       </div>
 
       <div className="hr-filters">
