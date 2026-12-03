@@ -166,7 +166,7 @@ export const UserSchema = z.object({ id: text, role: RoleSchema, displayName: te
 
 export const AppEventSchema = z.object({
   type: z.enum(['login', 'mission_started', 'mission_completed', 'level_passed', 'level_failed',
-    'meeting_verified', 'rating', 'reminder_sent', 'assistant_asked']),
+    'meeting_verified', 'rating', 'reminder_sent', 'assistant_asked', 'assistant_no_answer']),
   userId: text,
   missionId: text.optional(),
   levelId: text.optional(),
@@ -177,6 +177,11 @@ export const AppEventSchema = z.object({
   const assistantPayload = z.strictObject({ missionId: text, questionIndex: z.number().int().nonnegative() });
   if (e.type === 'assistant_asked' && !assistantPayload.safeParse(e.payload).success) {
     ctx.addIssue({ code: 'custom', path: ['payload'], message: 'assistant_asked needs exactly { missionId, questionIndex }' });
+  }
+  // A missing topic (#79) is the normalized question only, short enough to hold no personal story.
+  const noAnswerPayload = z.strictObject({ topic: z.string().min(1).max(60) });
+  if (e.type === 'assistant_no_answer' && !noAnswerPayload.safeParse(e.payload).success) {
+    ctx.addIssue({ code: 'custom', path: ['payload'], message: 'assistant_no_answer needs exactly { topic } (1 to 60 characters)' });
   }
 });
 
