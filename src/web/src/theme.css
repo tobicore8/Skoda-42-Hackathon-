@@ -169,3 +169,9 @@ h2 { font-size: 1.15rem; }
 .list-item > :first-child { flex: 1; min-width: 0; }
 .admin-footer { margin-top: var(--space); position: sticky; bottom: 0; background: var(--color-surface); padding: 0.5rem 0; }
 .admin-footer p, .admin-footer ul { margin: 0.25rem 0; }
+/* Discovery renderer (#14) */
+.discovery { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+.discovery label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 600; width: 100%; }
+.discovery input { font: inherit; padding: 0.6rem; border: 1px solid #b8c7c1; border-radius: 8px; }
+.discovery input:focus-visible { outline: 3px solid var(--color-electric); outline-offset: 1px; }
+.discovery p { margin: 0; }

@@ -81,6 +81,13 @@
   "admin.saved": "Saved. Leaders see the change now.",
   "admin.saveFailed": "Saving failed. Are you signed in as admin?",
   "admin.save": "Save",
+  "discovery.answer": "Your answer",
+  "discovery.check": "Check answer",
+  "discovery.hintButton": "Show hint (costs 40% of the XP)",
+  "discovery.wrong": "Not quite. Try again or use the hint.",
+  "discovery.correct": "Correct!",
+  "discovery.correctHint": "Correct! You used the hint, so you get fewer XP.",
+  "discovery.link": "Open the starting point",
   "lang.label": "Language",
   "error.network": "The server is not reachable. Is make run running?"
 }
