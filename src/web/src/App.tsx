@@ -90,6 +90,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const home = roleHome(user.role);
   const [adminOpen, setAdminOpen] = useState(home === 'admin');
   const [openJourney, setOpenJourney] = useState<string | null>(null);
+  const [choosingJourney, setChoosingJourney] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
 
   return (
@@ -108,8 +109,8 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
       )}
       {!codeOpen && home === 'journey' && (
         openJourney
-          ? <JourneyScreen journeyId={openJourney} onBack={() => setOpenJourney(null)} />
-          : <LeaderHome onOpen={setOpenJourney} />
+          ? <JourneyScreen journeyId={openJourney} onBack={() => { setOpenJourney(null); setChoosingJourney(true); }} />
+          : <LeaderHome onOpen={setOpenJourney} autoOpen={!choosingJourney} />
       )}
       {!codeOpen && home === 'hr-dashboard' && <RolePlaceholder title={t('dashboard.hr.title')} description={t('dashboard.hr.description')} />}
       {!codeOpen && home === 'management-dashboard' && <RolePlaceholder title={t('dashboard.manager.title')} description={t('dashboard.manager.description')} />}
@@ -133,12 +134,17 @@ function JourneyScreen({ journeyId, onBack }: { journeyId: string; onBack: () =>
   );
 }
 
-function LeaderHome({ onOpen }: { onOpen: (id: string) => void }) {
+// Leaders land straight in their journey (daily sprint, #31). After 'Back' they see the list.
+function LeaderHome({ onOpen, autoOpen }: { onOpen: (id: string) => void; autoOpen: boolean }) {
   const { t, l10n } = useT();
-  const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
+  const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title' | 'audience'>[] | null>(null);
 
   useEffect(() => {
-    fetchJourneys().then(setJourneys).catch(() => setJourneys([]));
+    fetchJourneys().then((list) => {
+      setJourneys(list);
+      const preferred = list.find((journey) => !journey.audience) ?? list[0];
+      if (autoOpen && preferred) onOpen(preferred.id);
+    }).catch(() => setJourneys([]));
   }, []);
 
   return (
