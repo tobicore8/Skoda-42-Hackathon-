@@ -82,7 +82,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
   const [openJourney, setOpenJourney] = useState<string | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
-  const [hrOpen, setHrOpen] = useState(false);
+  const [hrOpen, setHrOpen] = useState(user.role === 'hr'); // HR lands on the dashboard; #32/#69 replaces this with role routing
 
   useEffect(() => {
     fetchJourneys().then(setJourneys).catch(() => setJourneys([]));

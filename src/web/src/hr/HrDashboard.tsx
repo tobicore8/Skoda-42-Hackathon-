@@ -63,6 +63,8 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack: () => void }
   }
 
   const stuck = data?.leaders.filter((l) => l.stuck) ?? [];
+  const finished = data?.leaders.filter((l) => l.finished).length ?? 0;
+  const openMeetings = data?.leaders.reduce((sum, l) => sum + l.pendingMeetings, 0) ?? 0;
   return (
     <section className="hr" aria-labelledby="hr-title">
       <div className="runner-head">
@@ -92,6 +94,12 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack: () => void }
 
       {data && (
         <>
+          <p className="hr-kpis">
+            <span><strong>{data.leaders.length}</strong> {t('hr.kpiLeaders')}</span>
+            <span><strong>{finished}</strong> {t('hr.kpiFinished')} ({pct(finished, data.leaders.length)} %)</span>
+            <span><strong>{stuck.length}</strong> {t('hr.kpiStuck')}</span>
+            <span><strong>{openMeetings}</strong> {t('hr.kpiMeetings')}</span>
+          </p>
           <section className="hr-stuck" aria-labelledby="hr-stuck-title">
             <h2 id="hr-stuck-title">{t('hr.stuck')} ({stuck.length})</h2>
             <p>{t('hr.stuckHint')} {data.stuckDays} {t('hr.days')}.</p>
@@ -114,8 +122,8 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack: () => void }
             {data.levels.map((l) => (
               <li key={l.id}>
                 <span>{l10n(l.title)}</span>
-                <span className="hr-bar" aria-hidden="true"><span style={{ width: `${pct(l.passed, l.leaders)}%` }} /></span>
-                <span>{l.passed} / {l.leaders} {t('hr.passedTest')}, {l.failedAttempts} {t('hr.failedAttempts')}</span>
+                <span className="hr-bar" aria-hidden="true"><span style={{ width: `${Math.round(l.missionsDone * 100)}%` }} /></span>
+                <span>{Math.round(l.missionsDone * 100)} % {t('hr.missionsDone')}, {l.passed} / {l.leaders} {t('hr.passedTest')}, {l.failedAttempts} {t('hr.failedAttempts')}</span>
               </li>
             ))}
           </ul>
@@ -136,8 +144,8 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack: () => void }
           <h2>{t('hr.content')}</h2>
           <div className="hr-content">
             <ContentList title={t('hr.lowestRated')} items={data.content.lowestRated.map((m) => ({ id: m.id, title: l10n(m.title), value: `+${m.up} / −${m.down}` }))} />
-            <ContentList title={t('hr.mostSkipped')} items={data.content.mostSkipped.map((m) => ({ id: m.id, title: l10n(m.title), value: `${m.skipped} ${t('hr.leadersShort')}` }))} />
-            <ContentList title={t('hr.slowest')} items={data.content.slowest.map((m) => ({ id: m.id, title: l10n(m.title), value: `${Math.round(m.avgSeconds! / 60)} / ${m.estMinutes} min` }))} />
+            <ContentList title={t('hr.mostSkipped')} items={data.content.mostSkipped.map((m) => ({ id: m.id, title: l10n(m.title), value: `${m.skipped}×` }))} />
+            <ContentList title={t('hr.slowest')} items={data.content.slowest.map((m) => ({ id: m.id, title: l10n(m.title), value: `+${Math.round(m.overPlan! * 100)} % ${t('hr.overPlan')}` }))} />
           </div>
 
           <h2>{t('hr.cohort')} ({data.leaders.length})</h2>

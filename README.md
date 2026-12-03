@@ -86,7 +86,7 @@ Only features that work today are marked Done. Each PR updates its row.
 
 1. Create a repository from the template. The template link is shared on Slack.
 2. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged.
-3. Run setup. It installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over 8 weeks (`cohort-*` users, progress and events), so the dashboards are never empty. These users cannot log in. Running setup again replaces only the cohort data.
+3. Run setup. It installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over the 8 weeks before setup runs (`cohort-*` users, progress and events on every journey), so the dashboards are never empty. Run setup again if the cohort looks stale. These users cannot log in. Running setup again replaces only the cohort data.
    ```sh
    make setup
    ```
@@ -155,7 +155,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 
 - Most features are still planned. See [Status](#status).
 - All roles see the same start page after sign-in. Role-based views come with #32.
-- HR dashboard: "Most often left unfinished" needs the `mission_started` event, which only the synthetic cohort writes so far; the web client does not send it yet. Reminders are a mock: they are only logged, not sent or deduplicated.
+- HR dashboard: for real leaders, "Most often left unfinished" needs the `mission_started` event, which the web client does not send yet (the synthetic cohort writes it). Reminders are a mock: they are only logged, not sent or deduplicated.
 - The AI assistant sees one sentence of the material per question (organizer rule). Answers can be short or partial; the source label shows where to read more. The material is English, so without a key Czech questions work only for common words and the passage is shown in English.
 - Gemini models are sometimes busy (503); the next model in `LLM_MODEL` is tried, so an answer can take several seconds.
 - The vacation video is not transcribed, so it is not in the knowledge base.

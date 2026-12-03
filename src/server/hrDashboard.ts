@@ -22,8 +22,13 @@ export function hrOverview({ journey, users, progress, events, now, unit }: HrIn
   const missions = placedMissions(journey);
   const progressOf = new Map(progress.filter((p) => p.journeyId === journey.id).map((p) => [p.userId, p]));
   const lastActive = new Map<string, string>();
-  // A reminder is HR's action, not the leader's, so it must not end the stuck state.
-  for (const e of ownEvents) if (e.type !== 'reminder_sent' && e.at > (lastActive.get(e.userId) ?? '')) lastActive.set(e.userId, e.at);
+  // "Stuck" means no progress in this journey: only the leader's mission and level events count.
+  // Logins, other journeys and HR reminders do not end the stuck state.
+  const journeyMission = new Set(journey.missions.map((m) => m.id));
+  const journeyLevel = new Set(journey.levels.map((l) => l.id));
+  const isProgress = (e: AppEvent) => e.type !== 'reminder_sent'
+    && ((e.missionId !== undefined && journeyMission.has(e.missionId)) || (e.levelId !== undefined && journeyLevel.has(e.levelId)));
+  for (const e of ownEvents) if (isProgress(e) && e.at > (lastActive.get(e.userId) ?? '')) lastActive.set(e.userId, e.at);
   const stuckBefore = new Date(now.getTime() - STUCK_DAYS * 86400000).toISOString();
 
   const rows = leaders.map((u) => {
@@ -38,13 +43,18 @@ export function hrOverview({ journey, users, progress, events, now, unit }: HrIn
       levelsPassed: results.filter((r) => r.passed).length,
       testAttempts: results.reduce((sum, r) => sum + r.attempts, 0),
       pendingMeetings: missions.filter((m) => m.type === 'meeting' && !(m.id in p.completed)).length,
+      finished,
       stuck: !finished && (last === null || last < stuckBefore),
     };
   }).sort((a, b) => Number(b.stuck) - Number(a.stuck) || (a.lastActive ?? '').localeCompare(b.lastActive ?? ''));
 
   const levels = journey.levels.map((l) => {
     const results = leaders.map((u) => progressOf.get(u.id)?.levelResults[l.id]).filter((r) => r !== undefined);
-    return { id: l.id, title: l.title, leaders: leaders.length, passed: results.filter((r) => r.passed).length, failedAttempts: results.reduce((s, r) => s + r.attempts - (r.passed ? 1 : 0), 0) };
+    const inLevel = missions.filter((m) => l.missionIds.includes(m.id) || l.finalTest.missionIds.includes(m.id));
+    const done = leaders.reduce((sum, u) => sum + inLevel.filter((m) => m.id in (progressOf.get(u.id)?.completed ?? {})).length, 0);
+    // Share of this level's missions done, averaged over the leaders.
+    const missionsDone = leaders.length && inLevel.length ? done / (leaders.length * inLevel.length) : 0;
+    return { id: l.id, title: l.title, leaders: leaders.length, missionsDone, passed: results.filter((r) => r.passed).length, failedAttempts: results.reduce((s, r) => s + r.attempts - (r.passed ? 1 : 0), 0) };
   });
 
   // Most asked quiz questions (#42): only mission id and question index are logged, never the leader's text.
@@ -75,14 +85,13 @@ export function hrOverview({ journey, users, progress, events, now, unit }: HrIn
       skipped: new Set(of.filter((e) => e.type === 'mission_started' && e.at < stuckBefore && !doneBy.has(e.userId)).map((e) => e.userId)).size,
       avgSeconds: seconds.length ? Math.round(seconds.reduce((a, b) => a + b, 0) / seconds.length) : null,
     };
-  });
+  }).map((s) => ({ ...s, overPlan: s.avgSeconds === null ? null : Math.round((s.avgSeconds / (s.estMinutes * 60) - 1) * 100) / 100 }));
   const share = (s: { up: number; down: number }) => (s.up - s.down) / (s.up + s.down);
   const content = {
     lowestRated: stats.filter((s) => s.down > 0).sort((a, b) => share(a) - share(b) || b.down - a.down).slice(0, TOP),
     mostSkipped: stats.filter((s) => s.skipped > 0).sort((a, b) => b.skipped - a.skipped).slice(0, TOP),
-    // Slowest relative to the planned time, so a long meeting does not always top the list.
-    slowest: stats.filter((s) => s.avgSeconds !== null)
-      .sort((a, b) => b.avgSeconds! / (b.estMinutes * 60) - a.avgSeconds! / (a.estMinutes * 60)).slice(0, TOP),
+    // Relative to the planned time, so a long meeting does not always top the list. Within 10 % of plan is no finding.
+    slowest: stats.filter((s) => s.overPlan !== null && s.overPlan > 0.1).sort((a, b) => b.overPlan! - a.overPlan!).slice(0, TOP),
   };
 
   const units = [...new Set(allLeaders.flatMap((u) => u.unit ?? []))].sort();

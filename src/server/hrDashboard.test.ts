@@ -61,6 +61,15 @@ describe('hrOverview', () => {
     expect(hrOverview({ ...input, events: [...events, recent] }).content.mostSkipped[0]).toMatchObject({ id: m2.id, skipped: 1 });
   });
 
+  it('counts only progress in this journey as activity, not logins or other journeys', () => {
+    const noise: AppEvent[] = [
+      { type: 'login', userId: 'b', at: daysAgo(0) },
+      { type: 'mission_completed', userId: 'b', missionId: 'other-journey-mission', at: daysAgo(0), payload: { seconds: 1 } },
+    ];
+    const b = hrOverview({ ...input, events: [...events, ...noise] }).leaders.find((l) => l.id === 'b')!;
+    expect(b).toMatchObject({ stuck: true, lastActive: daysAgo(STUCK_DAYS + 2) });
+  });
+
   it('counts pending meetings', () => {
     const meetings = journey.missions.filter((m) => m.type === 'meeting').length;
     expect(hrOverview(input).leaders[0].pendingMeetings).toBe(meetings);
@@ -69,6 +78,15 @@ describe('hrOverview', () => {
   it('shows per level how many leaders passed the final test', () => {
     const { levels } = hrOverview(input);
     expect(levels[0]).toMatchObject({ id: journey.levels[0].id, passed: 1, leaders: 2 });
+    const inLevel = journey.levels[0].missionIds.length + journey.levels[0].finalTest.missionIds.length;
+    expect(levels[0].missionsDone).toBeCloseTo(1 / (2 * inLevel)); // leader a did 1 of the level's missions, b none
+  });
+
+  it('flags finished leaders', () => {
+    const passedAll = Object.fromEntries(journey.levels.map((l) => [l.id, { score: 1, passed: true, attempts: 1 }]));
+    const view = hrOverview({ ...input, progress: [{ ...progressA, levelResults: passedAll }] });
+    expect(view.leaders.find((l) => l.id === 'a')!.finished).toBe(true);
+    expect(view.leaders.find((l) => l.id === 'b')!.finished).toBe(false);
   });
 
   it('filters by unit, including content stats', () => {
@@ -93,7 +111,9 @@ describe('hrOverview', () => {
     const { content } = hrOverview(input);
     expect(content.lowestRated[0]).toMatchObject({ id: m1.id, up: 0, down: 2 });
     expect(content.mostSkipped[0]).toMatchObject({ id: m2.id, skipped: 1 });
-    expect(content.slowest[0]).toMatchObject({ id: m1.id, avgSeconds: 60 });
+    expect(content.slowest).toEqual([]); // 60 s is within plan, so nothing is slow
+    const slow: AppEvent = { type: 'mission_completed', userId: 'a', missionId: m2.id, at: daysAgo(1), payload: { seconds: m2.estMinutes * 60 * 2 } };
+    expect(hrOverview({ ...input, events: [...events, slow] }).content.slowest[0]).toMatchObject({ id: m2.id, overPlan: 1 });
   });
 
   it('gives every list something to show for the synthetic cohort', () => {
@@ -103,6 +123,8 @@ describe('hrOverview', () => {
     expect(view.leaders.some((l) => l.stuck)).toBe(true);
     expect(view.askedQuestions.length).toBeGreaterThan(0);
     expect(view.content.lowestRated.length).toBeGreaterThan(0);
+    expect(view.content.mostSkipped.length).toBeGreaterThan(0);
+    expect(view.content.slowest[0].overPlan).toBeGreaterThan(0.5);
     expect(JSON.stringify(view)).not.toContain('passwordHash');
   });
 });

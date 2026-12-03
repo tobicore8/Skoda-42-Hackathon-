@@ -29,6 +29,19 @@ describe('synthetic cohort', () => {
     expect(Math.max(...done)).toBeGreaterThan(Math.min(...done));
   });
 
+  it('places all dates relative to the given end, so the cohort stays fresh when seeded later', () => {
+    const end = new Date('2027-03-01T10:00:00Z');
+    const later = buildCohort(journey, end);
+    const shift = end.getTime() - new Date(COHORT_END).getTime();
+    expect(later.events.map((e) => new Date(e.at).getTime() - shift)).toEqual(cohort.events.map((e) => new Date(e.at).getTime()));
+  });
+
+  it('leaves the next mission started but unfinished for leaders who stopped', () => {
+    const open = cohort.events.filter((e) => e.type === 'mission_started'
+      && !cohort.events.some((c) => c.type === 'mission_completed' && c.userId === e.userId && c.missionId === e.missionId));
+    expect(open.length).toBeGreaterThan(0);
+  });
+
   it('covers the event types the dashboards need', () => {
     const types = new Set(cohort.events.map((e) => e.type));
     for (const t of ['login', 'mission_started', 'mission_completed', 'rating', 'assistant_asked']) expect(types.has(t as never)).toBe(true);
