@@ -9,7 +9,10 @@ export const sourceLabels = (ids: string[], labels: Record<string, string>) =>
 
 // One request per page load: labels change only when make ingest runs.
 let cache: Promise<Record<string, string>> | undefined;
-const loadLabels = () => (cache ??= fetchSourceLabels().catch(() => { cache = undefined; return {}; }));
+// An empty map (make ingest not run yet) or an error is not kept, so the next mission asks again.
+const loadLabels = () => (cache ??= fetchSourceLabels()
+  .catch(() => ({}))
+  .then((labels) => { if (!Object.keys(labels).length) cache = undefined; return labels; }));
 
 export function SourceList({ ids }: { ids?: string[] }) {
   const { t } = useT();

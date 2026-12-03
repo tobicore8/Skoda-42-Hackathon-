@@ -64,7 +64,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Contract fields for sources, drafts and AI origin | Done | #40 |
 | AI mission builder for HR (Gemini drafts EN/CS, HR publishes) | Planned | #41 |
 | Quiz help: 'Not sure? Ask the assistant' | Planned | #42 |
-| Sources shown under missions (labels only via `GET /api/sources`; AI answers and drafts follow with #21, #41) | Done | #43 |
+| Sources shown under missions (labels only via `GET /api/sources`). AI answers and drafts reuse `SourceList` with #21, #41 | Partial | #43 |
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
 | HR dashboard | Planned | #35 |
 | Management dashboard (aggregated, small units hidden) | Planned | #36 |
