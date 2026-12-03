@@ -71,7 +71,7 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
           aria-valuemax={xpForNext ?? xpInRank}
           aria-valuenow={xpInRank}
         >
-          <div className="xp-fill" style={{ width: `${xpForNext ? Math.min(100, (xpInRank / xpForNext) * 100) : 100}%` }} />
+          <div className="xp-fill" style={{ transform: `scaleX(${xpForNext ? Math.min(1, xpInRank / xpForNext) : 1})` }} />
         </div>
         <p className="muted">
           {xpForNext

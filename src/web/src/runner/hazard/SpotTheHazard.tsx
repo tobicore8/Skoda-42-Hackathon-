@@ -103,7 +103,7 @@ export function SpotTheHazard({ onComplete, saving }: RendererProps<'scenario'>)
             aria-valuemax={total}
             aria-valuenow={spotted}
           >
-            <span style={{ width: `${(spotted / total) * 100}%` }} />
+            <span style={{ transform: `scaleX(${spotted / total})` }} />
           </div>
           <p className="hz-hint">{t(done ? 'hazard.allSpotted' : 'hazard.tapHint')}</p>
         </div>

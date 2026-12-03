@@ -36,7 +36,7 @@
 .dl-meter-label { font-weight: 600; white-space: nowrap; }
 .dl-meter-value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
 .dl-bar { height: 8px; background: var(--grey-light); border-radius: var(--radius); overflow: hidden; } /* progress bar on light (DESIGN.md 6) */
-.dl-bar > span { display: block; height: 100%; background: var(--emerald); border-radius: inherit; transition: width 600ms var(--ease-ui); }
+.dl-bar > span { display: block; height: 100%; background: var(--emerald); transform-origin: left; transition: transform var(--m-layout) var(--ease-out); }
 .dl-bar.low > span { background: var(--warning); }
 .dl-delta {
   position: absolute; right: 2.6rem; top: 50%; margin-top: -0.7rem;

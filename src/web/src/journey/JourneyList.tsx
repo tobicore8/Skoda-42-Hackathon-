@@ -1,9 +1,10 @@
 // Loads a journey and its progress, shows the topic dashboard or the path and opens missions in the runner.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { LevelTestResult } from '../../../engine/levelTest';
 import type { JourneyState } from '../../../engine/unlock';
 import type { Journey, Mission, Progress, Topic } from '../../../shared/types';
 import { completeMission, fetchJourney, fetchProgress, postEvent } from '../api';
+import { Skeleton, Toast, View } from '../components/Motion';
 import { useT } from '../i18n';
 import { MissionRunner } from '../runner/MissionRunner';
 import { DailySprint } from './DailySprint';
@@ -24,6 +25,8 @@ export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyI
   // Home is the topic dashboard; the whole path is one tap away.
   const [showPath, setShowPath] = useState(false);
   const [topic, setTopic] = useState<Topic | null>(null);
+  const [toastXp, setToastXp] = useState<number | null>(null);
+  const hideToast = useCallback(() => setToastXp(null), []);
 
   useEffect(() => {
     Promise.all([fetchJourney(journeyId), fetchProgress(journeyId)])
@@ -41,15 +44,25 @@ export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyI
   }, [open, progress]);
 
   if (error) return <p className="error" role="alert">{t('error.network')}</p>;
-  if (!journey || !state || !progress) return null;
+  if (!journey || !state || !progress) return <Skeleton lines={2} cards={4} />;
+
+  // Each screen gets a depth so the View can slide forward into it and back out of it.
+  const show = (id: string, depth: number, content: ReactNode) => (
+    <>
+      <View id={id} depth={depth}>{content}</View>
+      {toastXp !== null && (
+        <Toast onDone={hideToast} message={<>{t('motion.missionDone')}{toastXp > 0 && <> <strong>+{toastXp} XP</strong></>}</>} />
+      )}
+    </>
+  );
 
   if (testResult) {
     const level = journey.levels.find((l) => l.id === testResult.levelId)!;
-    return <LevelResult result={testResult} level={level} onContinue={() => setTestResult(null)} />;
+    return show(`result-${level.id}`, 3, <LevelResult result={testResult} level={level} onContinue={() => setTestResult(null)} />);
   }
 
   if (open) {
-    return (
+    return show(`mission-${open.id}`, 2, (
       <MissionRunner
         key={open.id}
         mission={open}
@@ -61,15 +74,17 @@ export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyI
           setState(saved.state);
           setProgress(saved.progress);
           setTestResult(saved.levelResult ?? null);
+          setToastXp(saved.progress.xp - progress.xp);
           setOpen(null);
         }}
       />
-    );
+    ));
   }
 
   const tasks = session?.pending.length ? session.pending : planSprint(journey, state);
 
-  return (
+  const homeId = showPath ? 'path' : topic ? `topic-${topic}` : 'topics';
+  return show(homeId, showPath || topic ? 1 : 0, (
     <>
       <DailySprint
         tasks={tasks}
@@ -90,5 +105,5 @@ export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyI
         <TopicDashboard journey={journey} state={state} onOpen={setOpen} onShowPath={() => setShowPath(true)} onBack={onBack} selected={topic} onSelect={setTopic} />
       )}
     </>
-  );
+  ));
 }

@@ -9,6 +9,7 @@ import { MyCode } from './meeting/MyCode';
 import { AssistantPanel } from './assistant/AssistantChat';
 import { HrDashboard } from './hr/HrDashboard';
 import { Illustration } from './components/Illustration';
+import { LoadingBar, Skeleton, useShake } from './components/Motion';
 import { JourneyList } from './journey/JourneyList';
 import { roleHome } from './role';
 
@@ -38,7 +39,7 @@ function Screens() {
       .finally(() => setChecking(false));
   }, []);
 
-  if (checking) return null;
+  if (checking) return <div className="page"><main id="main" className="card"><LoadingBar /></main></div>;
   if (user) {
     return <Home user={user} onUserChange={setUser} onLogout={() => { clearToken(); setUser(null); }} />;
   }
@@ -55,15 +56,21 @@ function Login({ onLogin }: { onLogin: (user: SessionUser) => void }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<MessageKey | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [shake, playShake] = useShake();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setBusy(true);
     try {
       onLogin(await login(username, password));
     } catch (err) {
       const status = (err as { status?: number }).status;
       setError(status === 401 ? 'login.failed' : status === 429 ? 'login.rateLimited' : 'error.network');
+      playShake();
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -72,17 +79,18 @@ function Login({ onLogin }: { onLogin: (user: SessionUser) => void }) {
       <main id="main" className="card">
         <h1 className="page-title"><span>{t('app.name')}</span> <span className="h1-sub">{t('login.title')}</span></h1>
         <Illustration name="login-hero" className="illustration illustration-hero" />
-        <form onSubmit={submit} className="form">
+        <form onSubmit={submit} className={`form ${shake}`} aria-busy={busy}>
           <label>
             {t('login.username')}
-            <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
+            <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required aria-invalid={error === 'login.failed'} />
           </label>
           <label>
             {t('login.password')}
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required aria-invalid={error === 'login.failed'} />
           </label>
           {error && <p className="error" role="alert">{t(error)}</p>}
-          <button type="submit" className="button">{t('login.submit')}</button>
+          <button type="submit" className="button" disabled={busy}>{t('login.submit')}</button>
+          {busy && <LoadingBar />}
         </form>
       </main>
       <footer className="footer">
@@ -216,6 +224,7 @@ function LeaderHome({ onOpen, autoOpen }: { onOpen: (id: string) => void; autoOp
     <div className="page">
       <main id="main" className="card">
         <h1 className="page-title"><span>{t('app.name')}</span> <span className="h1-sub">{t('home.journeys')}</span></h1>
+        {journeys === null && <Skeleton lines={1} />}
         {journeys?.length === 0 && (
           <div className="empty-state">
             <Illustration name="empty-journeys" className="illustration illustration-empty" />

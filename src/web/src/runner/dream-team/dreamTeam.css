@@ -58,7 +58,7 @@
 .dt-bar-count { margin-left: auto; font-variant-numeric: tabular-nums; }
 /* Progress bars (DESIGN.md 6): emerald on a light track, electric on a dark one */
 .dt-track { display: block; height: var(--space-1); margin-top: 4px; background: var(--grey-light); }
-.dt-track > span { display: block; height: 100%; background: var(--emerald); transition: width 300ms var(--ease-ui); }
+.dt-track > span { display: block; height: 100%; background: var(--emerald); transform-origin: left; transition: transform var(--m-view) var(--ease-out); }
 .dt-track.dark { background: var(--on-dark-track); }
 .dt-track.dark > span { background: var(--electric); }
 .dt-mix { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; font-size: .875rem; }

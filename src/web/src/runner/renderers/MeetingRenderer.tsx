@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { verifyMeeting } from '../../api';
+import { SuccessCheck, useShake } from '../../components/Motion';
 import { useT } from '../../i18n';
 import { QrScanner } from '../../meeting/QrScanner';
 import { useJourneyId } from '../context';
@@ -15,6 +16,7 @@ export function MeetingRenderer({ mission, onComplete }: RendererProps<'meeting'
   const [code, setCode] = useState('');
   const [error, setError] = useState<'wrong' | 'camera' | null>(null);
   const [who, setWho] = useState('');
+  const [shake, playShake] = useShake();
   const busy = useRef(false);
 
   async function check(body: { scanned: string } | { code: string }) {
@@ -27,6 +29,7 @@ export function MeetingRenderer({ mission, onComplete }: RendererProps<'meeting'
       setStep('done');
     } catch {
       setError('wrong');
+      playShake();
       busy.current = false;
     }
   }
@@ -53,7 +56,8 @@ export function MeetingRenderer({ mission, onComplete }: RendererProps<'meeting'
         <form className="row" onSubmit={submitCode}>
           <label className="line">
             {t('meeting.codeLabel')}
-            <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="off" maxLength={7} />
+            <input className={shake} value={code} onChange={(e) => { setCode(e.target.value); if (error === 'wrong') setError(null); }}
+              inputMode="numeric" autoComplete="off" maxLength={7} aria-invalid={error === 'wrong'} />
           </label>
           <button type="submit" className="button" disabled={code.replace(/\s/g, '').length !== 6}>{t('meeting.confirm')}</button>
           <button type="button" className="button secondary small" onClick={() => setStep('scan')}>{t('meeting.scan')}</button>
@@ -63,7 +67,7 @@ export function MeetingRenderer({ mission, onComplete }: RendererProps<'meeting'
       {error === 'wrong' && <p className="error" role="alert">{t('meeting.wrong')}</p>}
       {step === 'done' && (
         <>
-          <p className="notice" role="status">{t('meeting.verified').replace('{name}', who)}</p>
+          <p className="notice" role="status"><SuccessCheck>{t('meeting.verified').replace('{name}', who)}</SuccessCheck></p>
           <button type="button" className="button" onClick={() => onComplete({})}>{t('action.done')}</button>
         </>
       )}

@@ -37,7 +37,7 @@
   flex-wrap: wrap; font-size: .9rem;
 }
 .hz-bar { height: 8px; background: var(--grey-light); overflow: hidden; }
-.hz-bar > span { display: block; height: 100%; background: var(--emerald); transition: width 350ms var(--ease-ui); }
+.hz-bar > span { display: block; height: 100%; background: var(--emerald); transform-origin: left; transition: transform var(--m-view) var(--ease-out); }
 .hz-hint { margin: 0; font-size: .875rem; color: var(--grey); }
 
 /* Interactive floorplan scene */

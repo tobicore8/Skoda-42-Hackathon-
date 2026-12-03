@@ -76,7 +76,7 @@ export function LeadershipDilemma({ onComplete, saving }: RendererProps<'scenari
                   role="img"
                   aria-label={`${t(meterKey(id))}: ${meters[id]} / 100`}
                 >
-                  <span style={{ width: `${meters[id]}%` }} />
+                  <span style={{ transform: `scaleX(${meters[id] / 100})` }} />
                 </span>
                 <span className="dl-meter-value" aria-hidden="true">{meters[id]}</span>
                 {delta !== 0 && (
