@@ -19,6 +19,7 @@
 
 .minigame-card[draggable='true'] { cursor: grab; }
 .minigame-card[aria-pressed='true'] { background: var(--color-electric); }
+.button.minigame-card:focus-visible { outline: 3px solid var(--color-emerald); outline-offset: 2px; }
 .minigame-placement { display: block; font-weight: 400; }
 
 .minigame-destination {

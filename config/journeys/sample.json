@@ -50,6 +50,7 @@
       "topic": "hr",
       "title": { "en": "Why rest matters for your team", "cs": "Proč je odpočinek pro tým důležitý" },
       "summary": { "en": "A two-minute video on planning time off.", "cs": "Dvouminutové video o plánování volna." },
+      "sources": ["vacation/slide-2"],
       "xp": 10,
       "estMinutes": 3,
       "config": {
@@ -214,6 +215,7 @@
       "topic": "team",
       "title": { "en": "Write your team manual", "cs": "Napište svůj týmový manuál" },
       "summary": { "en": "One page on how to work with you.", "cs": "Jedna stránka o tom, jak s vámi spolupracovat." },
+      "sources": ["ws-team-manual/slide-2"],
       "xp": 40,
       "estMinutes": 30,
       "config": {
