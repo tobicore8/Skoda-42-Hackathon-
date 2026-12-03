@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyProgress } from '../engine/unlock';
+import { emptyProgress, visibleIds } from '../engine/unlock';
 import type { AppEvent, Progress, User } from '../shared/types';
 import { buildCohort } from './cohort';
 import { hrOverview, leaderDetail, STUCK_DAYS } from './hrDashboard';
@@ -126,6 +126,41 @@ describe('hrOverview', () => {
     expect(view.content.mostSkipped.length).toBeGreaterThan(0);
     expect(view.content.slowest[0].overPlan).toBeGreaterThan(0.5);
     expect(JSON.stringify(view)).not.toContain('passwordHash');
+  });
+});
+
+describe('hrOverview counts per profile (#122)', () => {
+  const f90 = readJourney('config/journeys', 'first-90-days')!;
+  const production = { experience: 'first', environment: 'production' } as const;
+  const office = { experience: 'first', environment: 'office' } as const;
+  const leader = (id: string, profile: Progress['profile']) => ({ id, role: 'leader' as const, displayName: id, profile });
+  // A leader who completed every mission their profile shows, as the leader app would let them.
+  const allDone = (id: string, profile: Progress['profile']): Progress => ({
+    ...emptyProgress(id, f90.id),
+    profile,
+    completed: Object.fromEntries(
+      visibleIds(f90, f90.levels.flatMap((l) => [...l.missionIds, ...l.finalTest.missionIds]), profile)
+        .map((m) => [m, { at: daysAgo(1), seconds: 60 }]),
+    ),
+  });
+
+  it('shows 100 % for first-time production and office leaders who did everything assigned', () => {
+    const view = hrOverview({
+      journey: f90, now, events: [],
+      users: [leader('p', production), leader('o', office)],
+      progress: [allDone('p', production), allDone('o', office)],
+    });
+    const [p, o] = ['p', 'o'].map((id) => view.leaders.find((l) => l.id === id)!);
+    expect(p.total).not.toBe(o.total); // the two profiles really get different missions
+    expect(p.completed).toBe(p.total);
+    expect(o.completed).toBe(o.total);
+    expect(p.pendingMeetings).toBe(0);
+    for (const level of view.levels) expect(level.missionsDone).toBe(1);
+  });
+
+  it('takes the profile HR set on the user over the one stored with the progress', () => {
+    const view = hrOverview({ journey: f90, now, events: [], users: [leader('p', production)], progress: [allDone('p', office)] });
+    expect(view.leaders[0].total).toBe(visibleIds(f90, f90.levels.flatMap((l) => [...l.missionIds, ...l.finalTest.missionIds]), production).length);
   });
 });
 

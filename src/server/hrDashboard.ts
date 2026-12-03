@@ -1,12 +1,16 @@
 // HR dashboard (#35): pure aggregation over users, progress and the event log. No free text leaves here.
+import { matchesAudience } from '../engine/audience';
 import { emptyProgress, isShown } from '../engine/unlock';
 import type { AppEvent, Journey, L10n, Progress, User } from '../shared/types';
 
 export const STUCK_DAYS = 7;
 const TOP = 5;
 
+/** profile: set by HR on the user record; when missing, the one stored with the progress counts (synthetic cohort). */
+export type HrUser = User & { profile?: Progress['profile'] };
+
 export interface HrInput {
-  journey: Journey; users: User[]; progress: Progress[]; events: AppEvent[]; now: Date; unit?: string;
+  journey: Journey; users: HrUser[]; progress: Progress[]; events: AppEvent[]; now: Date; unit?: string;
 }
 
 const placedMissions = (journey: Journey) => {
@@ -21,6 +25,11 @@ export function hrOverview({ journey, users, progress, events, now, unit }: HrIn
   const ownEvents = events.filter((e) => ids.has(e.userId));
   const missions = placedMissions(journey);
   const progressOf = new Map(progress.filter((p) => p.journeyId === journey.id).map((p) => [p.userId, p]));
+  // Each leader only counts the missions their profile shows (#122), the same rule as the leader's path.
+  const missionsOf = (u: HrUser) => {
+    const profile = u.profile ?? (progressOf.get(u.id) ?? emptyProgress(u.id, journey.id)).profile;
+    return missions.filter((m) => matchesAudience(m.audience, profile));
+  };
   const lastActive = new Map<string, string>();
   // "Stuck" means no progress in this journey: only the leader's mission and level events count.
   // Logins, other journeys and HR reminders do not end the stuck state.
@@ -36,13 +45,14 @@ export function hrOverview({ journey, users, progress, events, now, unit }: HrIn
     const results = Object.values(p.levelResults);
     const finished = journey.levels.every((l) => p.levelResults[l.id]?.passed);
     const last = lastActive.get(u.id) ?? null;
+    const mine = missionsOf(u);
     return {
       id: u.id, displayName: u.displayName, unit: u.unit ?? null, lastActive: last,
-      completed: missions.filter((m) => m.id in p.completed).length,
-      total: missions.length,
+      completed: mine.filter((m) => m.id in p.completed).length,
+      total: mine.length,
       levelsPassed: results.filter((r) => r.passed).length,
       testAttempts: results.reduce((sum, r) => sum + r.attempts, 0),
-      pendingMeetings: missions.filter((m) => m.type === 'meeting' && !(m.id in p.completed)).length,
+      pendingMeetings: mine.filter((m) => m.type === 'meeting' && !(m.id in p.completed)).length,
       finished,
       stuck: !finished && (last === null || last < stuckBefore),
     };
@@ -51,9 +61,15 @@ export function hrOverview({ journey, users, progress, events, now, unit }: HrIn
   const levels = journey.levels.map((l) => {
     const results = leaders.map((u) => progressOf.get(u.id)?.levelResults[l.id]).filter((r) => r !== undefined);
     const inLevel = missions.filter((m) => l.missionIds.includes(m.id) || l.finalTest.missionIds.includes(m.id));
-    const done = leaders.reduce((sum, u) => sum + inLevel.filter((m) => m.id in (progressOf.get(u.id)?.completed ?? {})).length, 0);
-    // Share of this level's missions done, averaged over the leaders.
-    const missionsDone = leaders.length && inLevel.length ? done / (leaders.length * inLevel.length) : 0;
+    // Share of this level's missions done, over the missions each leader's profile shows.
+    let done = 0;
+    let possible = 0;
+    for (const u of leaders) {
+      const own = missionsOf(u).filter((m) => inLevel.includes(m));
+      possible += own.length;
+      done += own.filter((m) => m.id in (progressOf.get(u.id)?.completed ?? {})).length;
+    }
+    const missionsDone = possible ? done / possible : 0;
     return { id: l.id, title: l.title, leaders: leaders.length, missionsDone, passed: results.filter((r) => r.passed).length, failedAttempts: results.reduce((s, r) => s + r.attempts - (r.passed ? 1 : 0), 0) };
   });
 
