@@ -10,36 +10,54 @@ repository.
 2. Run `make setup`, then `make ingest`.
 3. Leave `LLM_API_KEY=changeme` for the reliable fallback route.
 4. Run `make run` and open `http://localhost:5173`.
-5. Clear the app's local storage and `data/runtime/progress.json` only if you
-   need a fresh leader journey.
-6. Set the browser zoom so the path and its labels are readable from the room.
+5. Reset the demo data, so both leaders start where the route expects them:
+   `rm -f data/runtime/progress.json data/runtime/meetings.json && make setup`.
+   This keeps the logins and reseeds the dashboard cohort and the demo leader.
+6. Open two browser windows: window A for the leader, window B for HR (or a
+   phone for B). Sign in to B as `hr` / `changeme` before you start.
+7. Set the browser zoom so the path and its labels are readable from the room.
 
-## Baseline live route (150 seconds)
+Logins (all passwords `changeme`, from `.env.example`):
 
-Use only rows marked **Ready** at the freeze. A feature in an open pull request
-is not part of the baseline until it is merged and the route is rechecked.
+| Login | Where it starts |
+|---|---|
+| `leader` | Fresh: answers the onboarding questions, then level 1 of **Your first 90 days**. |
+| `demo` | First-time production leader in **Your first 90 days**: levels 1 and 2 passed, level 3 done up to the Boot & Wasser scenario. Seeded by `make setup`. |
+| `hr` | HR dashboard. Its **My QR code** confirms the leader's HR meeting. |
+| `manager` | Management dashboard. |
+| `admin` | Content editor with **Draft with AI**. |
 
-| Time | Step | Expected screen | Status |
-|---|---|---|---|
-| 0:00-0:15 | Sign in as `leader` / `changeme`. The app opens **Your first 90 days**; choose **Back**, then open **Sample journey** and answer the 3 onboarding questions. | Login closes. Onboarding questions, then the daily sprint (goal ring, streak) above the gamified path with XP rank. | Ready |
-| 0:15-0:35 | Open the first mission, **Welcome to your new role**. Read it and choose **Mark as done**. | Article screen closes. The first node is done, XP increases and the next node unlocks. | Ready |
-| 0:35-0:55 | Skip forward to an available **Who do I call?** after finishing earlier required missions. Match every situation and finish. | Mini-game gives immediate feedback, then returns to the path with the node complete. | Ready |
-| 0:55-1:20 | Finish **Quick check: team basics**. | Each answer shows an explanation; the result returns a score and closes the quiz. | Ready |
-| 1:20-1:40 | Open the assistant, ask "Who can help me plan team vacation?", then show the source. | A retrieval answer and a source label appear. It works with no API key. | Ready |
-| 1:40-1:50 | Switch the language to Czech and open the next available screen. | The interface language changes immediately; Czech mission content remains selected. | Ready |
-| 1:50-2:00 | Sign out and sign in as `admin` / `changeme`; open **Edit content**. | Admin sees the journey tree, EN/CS fields and save controls. | Ready |
-| 2:00-2:20 | Move a mission, open its preview and cancel without saving. | Order changes in the draft and the mission opens in preview. Cancel leaves the journey unchanged. | Ready |
-| 2:20-2:30 | Sign back in as `leader` and show the path again. | The leader sees the published journey and the saved progress. | Ready |
+## Live route (about 3 minutes)
 
-Do not use a hidden, draft, scenario, meeting, dashboard or AI drafting step
-unless its issue and pull request have been merged. On 3 Dec meeting (#33),
-management dashboard (#36), quiz help (#42), sources (#43) and AI drafting (#41)
-were merged; add them as rows only after the route is rechecked. The issue links in
-`docs/PITCH.md` are the source of truth for that freeze-time decision.
+Mark a row **Ready** only after a full click-through on the presentation
+laptop. Rows marked **Recheck** were merged on 3 Dec and are covered by tests,
+but not yet clicked through.
+
+| Time | Window | Step | Expected screen | Status |
+|---|---|---|---|---|
+| 0:00 | A | Sign in as `leader`. Answer **No, this is my first time** and **In production (shop floor)**, then **Show my path**. | **Your first 90 days** opens with **Today's sprint** (goal ring, streak) above the path. Level 1 shows the shop-floor safety quiz, not the office one. | Recheck |
+| 0:20 | A | **Start sprint**. In **Your first 90 days as a new leader** choose **Mark as done**; then play **Who do you call?** (match every situation). | XP goes up after each mission, the next node unlocks, the mini-game gives instant right/wrong feedback. | Recheck |
+| 0:45 | A | **Sign out**, sign in as `demo`. Open **Boot & Wasser: trouble in the team**. Play the 3 scenarios: pick an option, read **What happens** and **What research says**, **Continue**. Then **Finish mission**. | Levels 1 and 2 passed, level 3 open. The boat moves with Team, Standing and Result; delayed consequences appear before the next scenario. XP scales with how well the boat did. | Recheck |
+| 1:35 | A + B | Open **Meet your HR Business Partner**, choose **Enter their code instead**. In B, tap **My QR code** and read out the 6-digit code; type it in A and **Confirm**. | A shows **Meeting confirmed with Test HR Partner.** and the mission is done. (With a phone camera on HTTPS: **Scan their QR code** instead.) | Recheck |
+| 2:00 | A | Start the **Level 3 test**. On one question tap **Not sure? Ask the assistant**, tap the question, read the answer and its **Source**, then answer and finish. | An answer labelled **From the onboarding material** (no key) or **AI answer** (with key), with the source label. After the test: level passed. | Recheck |
+| 2:25 | B | Close **My QR code**. Show **Leaders who need a nudge** (press **Send reminder** once), **Most asked quiz questions** and **Missing topics**. | Dashboard of the synthetic cohort; the reminder is logged only. | Recheck |
+| 2:40 | B | **Sign out**, sign in as `manager`. | **Onboarding results**: aggregates per unit only, no names; the note explains that small units are merged or left out. | Recheck |
+| 2:50 | B | **Sign out**, sign in as `admin`, **Edit content**. In **Draft with AI** pick a source and a key sentence, **Draft with AI**, then **Publish** and **Save**. | A draft mission in EN and CS appears at the chosen place (without a key it is labelled as built without AI). After **Save**: **Saved. Leaders see the change now.** | Recheck |
+
+Notes for the presenter:
+
+- The assistant and **Draft with AI** need `make ingest` with the organizer
+  files in `data/raw/`. Without them the assistant answers "I don't know" and
+  the source list is empty: skip those rows.
+- The 6-digit code changes every minute and is accepted for about 2 minutes.
+- Saving in the admin step changes `config/journeys/first-90-days.json`. Do not
+  commit that change: `git checkout config/journeys` after the demo.
+- Everything works without `LLM_API_KEY`. With a key, answers and drafts come
+  from Gemini and say so.
 
 ## Browser, device and offline matrix
 
-Run the baseline route in each column and record the date, tester and result
+Run the live route in each column and record the date, tester and result
 below. Repeat after a significant UI or browser-storage change.
 
 | Target | Minimum checks | Recorded result |
@@ -67,7 +85,7 @@ Keep the laptop connected to power and keep the browser on the local URL.
 The presentation must not depend on internet access, Gemini or downloaded
 video. If an optional feature fails:
 
-1. Continue with the last reliable baseline screen.
+1. Continue with the last screen that worked.
 2. Do not reload while a mission completion is being saved.
 3. For a failed assistant request, explain that the app is using the
    retrieval fallback and show its source.
