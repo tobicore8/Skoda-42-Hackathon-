@@ -59,3 +59,18 @@
 @media (prefers-reduced-motion: reduce) {
   .sprint-complete { animation: none; }
 }
+
+/* Journey complete (#140): emerald feature panel with score blocks, DESIGN.md 5.4, 5.8 and 6. */
+.journey-complete {
+  display: grid; gap: var(--space-3); align-items: center; margin-bottom: var(--space-3);
+  padding: var(--space-3); background: var(--emerald); color: var(--white); box-shadow: var(--shadow);
+}
+@media (min-width: 720px) { .journey-complete { grid-template-columns: 240px 1fr; } }
+.journey-complete .illustration-level { margin: 0; }
+.journey-complete-body > * { margin: 0 0 var(--space-2); }
+.journey-complete-body > :last-child { margin-bottom: 0; }
+.journey-complete-label { font-size: .75rem; line-height: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--electric); }
+.journey-complete h2 { color: var(--electric); }
+.journey-complete h2:focus { outline: none; }
+.journey-complete h3 { color: var(--white); }
+.journey-complete-note { color: var(--on-dark-muted); font-size: .875rem; line-height: 1.25rem; }
