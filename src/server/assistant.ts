@@ -79,4 +79,8 @@ export class RateLimiter {
     this.seen.set(user, recent);
     return true;
   }
+
+  reset(user: string): void {
+    this.seen.delete(user);
+  }
 }

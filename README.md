@@ -224,6 +224,7 @@ All people and the company Nordwerk Automotive in the scenarios are fictional.
 - Scenario missions play one part of a chapter, so decisions do not carry over from one scenario mission to the next. The Czech texts new for the journey are marked `TODO: native check` in `src/modules/boot-wasser/strings.ts`.
 - In 'First 90 days' level 3, 'The Leadership Dilemma' is part of the level test for office leaders (boss level): their test score is the average of the quiz and the Dilemma. Production leaders take the quiz only.
 - Confirming a meeting is limited to 10 tries a minute per leader, so nobody can guess a 6-digit code.
+- Signing in is limited to 10 tries a minute per username (a correct login resets the count). The counter is in memory, so a server restart clears it; it is per username, not per IP address.
 - Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
 - Media: `src/web/public/media/sample-podcast.m4a` (system text-to-speech) and `sample-video.mp4` (plain title cards) are self-made placeholders, no third-party material. Recreate them with `sh scripts/make-mock-media.sh` (macOS, needs ffmpeg and Pillow) (#25).
 - Illustrations (`src/web/public/illustrations/`): `login-hero.svg`, `empty-journeys.svg`, `empty-answer.svg`, `duck.svg`, `level-intro.svg` and `level-passed.svg` are self-made flat vector SVGs created for this project (CC0 / repository licence) using only the `DESIGN.md` palette. No third-party material.

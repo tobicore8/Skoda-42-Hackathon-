@@ -34,6 +34,7 @@
   "login.password": "Password",
   "login.submit": "Sign in",
   "login.failed": "Wrong username or password.",
+  "login.rateLimited": "Too many sign-in attempts. Wait a minute and try again.",
   "login.footer": "the rubber duck has approved this message",
   "home.signedInAs": "Signed in as",
   "home.journeys": "Journeys",
