@@ -18,7 +18,7 @@ What the brief demands (slides 5 and 8), and where we cover it:
 | Mixed content types | 11 mission types incl. minigame and meeting | #11-#15, #21, #25, #33, #34 |
 | Real-life actions | Action, Reflect and Meeting missions (QR scan of the other person) | #13, #33 |
 | AI assistant | Gemini assistant over the organizer material, with sources; works without a key | #20, #21, #39 |
-| Easy content updates | AI mission builder: Gemini drafts EN/CS missions from a source unit, HR reviews and publishes | #41 |
+| Easy content updates | AI mission builder: Gemini drafts EN/CS missions from one source sentence, HR reviews and publishes | #41 |
 | Data accuracy | Source shown under every mission and every AI answer | #40, #43 |
 | Configurable content, admin view, another journey later | JSON journeys, admin UI, second journey | #16, #18, #23 |
 | CS and EN | i18n and `{en, cs}` content | #4 |
@@ -188,7 +188,7 @@ POST /api/meeting/verify              { missionId, scanned } -> completes the me
 GET  /api/dashboard/hr    (hr)        cohort, stuck leaders, content quality
 GET  /api/dashboard/management (manager)  aggregates only, k >= 5
 POST /api/assistant                   { question, locale, context? } -> { answer, sources[], mode: 'llm' | 'retrieval' }
-POST /api/admin/drafts    (admin, hr) { sourceIds, type } -> Mission (status 'draft', origin 'ai')
+POST /api/admin/drafts    (admin, hr) { sourceId, sentenceIndex | fact, type } -> Mission (status 'draft', origin 'ai')
 ```
 
 ## 5. Workflow with git issues
@@ -223,24 +223,22 @@ Rule of thumb: the lead should not own the most issues. The lead owns contract a
 
 ## 7. AI with Gemini
 
-We use Google Gemini through its API for every AI feature. One server-side client (#39) serves all of them.
+We use Google Gemini through its API for every AI feature, on a paid Pro plan, with the organizers' approval. One server-side, provider-neutral client (#39) serves all of them. In production Škoda would plug in its own model behind the same interface (say this in the pitch).
 
 | Feature | Issue | With key | Without key (judges, outage) |
 |---|---|---|---|
-| Assistant with sources | #21 | Gemini answers from the top chunks, in EN or CS | Best passages from retrieval, with sources |
+| Assistant with sources | #21 | Gemini answers from the question plus the one best source sentence, in EN or CS | Best passage from retrieval, with source |
 | Quiz help "Not sure? Ask the assistant" | #42 | Same as assistant, question text as context | Same retrieval fallback |
-| AI mission builder | #41 | Gemini drafts a mission (EN + CS) as JSON, validated with `MissionSchema` | Draft built from source sentences |
+| AI mission builder | #41 | HR picks one source sentence (or types a fact); Gemini drafts a mission (EN + CS) as JSON, validated with `MissionSchema` | Draft built from that sentence |
 | Sources | #43 | Shown under missions and answers | Same |
 
 **Setup.** `LLM_API_KEY` (template name, kept) and `LLM_MODEL` (default `gemini-3.8-flash`) in `.env`. The key is only on the server: never in the browser, logs, screenshots, chat messages or git. Missing key or `changeme` = mock mode, and the app works the same.
 
 **Reliability.** On 3 Dec the key listed the models fine, but generate calls gave empty 404s, a 503 "high demand" and calls that hung. So: 15 s timeout, one retry, then the fallback. Google now recommends its Interactions API over `generateContent`; #39 settles which endpoint we use. The demo must never depend on a live answer.
 
-**What may be sent to Gemini.** Only the user's question and chunks from `data/processed/knowledge.json` (#20 strips document metadata, names and emails). Never user names, ids, reflections, progress or events.
+**What may be sent to Gemini (organizer decision, 3 Dec).** At most **one sentence** of the organizer material per request. Never whole documents, slides or chunks. The user's question and our own team-written text are fine. #39 enforces this in code: organizer text goes in a separate `excerpt` field, cut to one sentence. Never send user names, ids, reflections, progress or events. Retrieval and the knowledge base stay on our server.
 
-**Ask in the first break (IT security / GDPR mentor):** may the organizer material, which carries an INTERNAL label, be sent to an external model? Which Gemini tier is the key on? On the free tier Google may use prompts to improve its products. If the answer is no, run the demo in mock mode, or send only our own synthetic missions.
-
-**Rules for prompts** (`config/prompts/`): answer only from the given chunks, never invent a policy, say "I don't know, ask your HRBP" when no chunk fits, write in our own words. AI answers and drafts are labelled as AI. Nothing an AI drafts goes live without HR (#41).
+**Rules for prompts** (`config/prompts/`): answer only from the given sentence, never invent a policy, say "I don't know, ask your HRBP" when no chunk fits, write in our own words. AI answers and drafts are labelled as AI. Nothing an AI drafts goes live without HR (#41).
 
 Raw organizer text must not end up in committed files, screenshots in the pitch, or the README.
 
@@ -285,6 +283,6 @@ Draft, 3 minutes:
 4. Meeting mission: scan the HRBP's QR code (second device), mission completes. Say: real meetings become part of the journey.
 5. Quiz question the leader is unsure about: tap "Not sure? Ask the assistant" (#42), get a Gemini answer with its source, then answer. (PR #10 pitch idea: let a juror do this.)
 6. HR dashboard: who is stuck, which content works. Management dashboard: aggregates only, small units hidden.
-7. Admin: "Draft with AI" from a source unit (#41), edit the Czech, publish, and the leader sees it. Move a mission. Another journey is one JSON file.
+7. Admin: pick one source sentence and "Draft with AI" (#41), edit the Czech, publish, and the leader sees it. Move a mission. Another journey is one JSON file.
 
 Record this route on video as soon as it works. That recording is the fallback if Wi-Fi, camera or projector fails.

@@ -206,14 +206,18 @@ _Note: Test on a real phone before the pitch. If the camera fails on stage, use 
 ### #39 LLM client: Gemini API with timeout and mock fallback
 `area:ai` `size:S` `prio:must` · depends on: -
 
-One server-side client for Gemini that every AI feature uses (assistant #21, mission builder #41, quiz help #42). The app must work the same without a key, because the judges run it without ours.
+One server-side client for Gemini (paid Pro plan, approved by the organizers) that every AI feature uses (assistant #21, mission builder #41, quiz help #42). The app must work the same without a key, because the judges run it without ours.
+
+Organizer rule (3 Dec): at most **one sentence** of the organizer material per request to Gemini, never whole documents or chunks. Our own team-written text and the user's question are fine.
 
 - [ ] `src/server/llm.ts`: `llmEnabled()` and `generate({ system, prompt, schema? })`. With a zod `schema`, request JSON output and validate it; invalid output counts as a failure
 - [ ] Config from `.env`: `LLM_API_KEY` (template name, kept), `LLM_MODEL` (default `gemini-3.8-flash`). Key missing or `changeme` = mock mode
 - [ ] Timeout 15 s, one retry on 429/503, then the caller's mock path. Seen on 3 Dec: empty 404s, 503 "high demand" and hanging calls, so the fallback is not optional
 - [ ] Confirm the endpoint at the start: `generateContent` (v1 or v1beta) or the newer Interactions API (`POST /v1beta/interactions`), which Google now recommends
 - [ ] The key never reaches the browser, logs or git. Log only model, latency, token count and outcome
-- [ ] Never send personal data: no user names, user ids, reflections, progress or events. Only the question and processed knowledge chunks
+- [ ] Never send personal data: no user names, user ids, reflections, progress or events
+- [ ] Enforce the organizer rule in code: organizer text goes in a separate `excerpt` field, cut to one sentence (max 300 characters) by a tested helper; `generate()` refuses a longer excerpt. Our own text and the user's question are not limited
+- [ ] Provider-neutral interface: `generate()` hides Gemini in one adapter, because in production Škoda would plug in its own model (pitch point)
 - [ ] Unit tests with a fake `fetch`, no network in tests
 - [ ] README: how to set the key, what mock mode does
 
@@ -272,10 +276,11 @@ _Note: Look at the actual Slack files first and report format and content to the
 The 'AI / digital assistant interaction' format. Must work for judges without our keys.
 
 - [ ] `POST /api/assistant` retrieves top chunks from knowledge.json and answers with citations
-- [ ] If `LLM_API_KEY` is set: call Gemini through the client in #39 with the prompt from `config/prompts/assistant.md` and the top chunks; answer in the user's locale (EN/CS); otherwise or on any LLM failure, retrieval-only answer from the best chunks
+- [ ] If `LLM_API_KEY` is set: call Gemini through the client in #39 with the prompt from `config/prompts/assistant.md` and one source sentence; answer in the user's locale (EN/CS); otherwise or on any LLM failure, retrieval-only answer from the best chunks
 - [ ] Assistant mission type: task is to ask the assistant something and act on it (e.g. find the right contact)
 - [ ] Rate limit and 'no answer' behaviour; never invents policies
-- [ ] Sends only the question and the chunks to Gemini: no user name, id or history. Answers are labelled "AI answer" with sources
+- [ ] Sends Gemini only the question and the single best-matching sentence from the organizer material (one-sentence rule, enforced by #39): no whole chunks, no user name, id or history. Answers are labelled "AI answer" with the source
+- [ ] The retrieval-only answer may show the full best passage locally, because it never leaves the server
 - [ ] Also used by the quiz help button (#42)
 
 ### #22 Event log + synthetic cohort seed
@@ -362,11 +367,11 @@ _Note: Explain the privacy design in one sentence in the pitch._
 ### #41 AI mission builder: HR drafts missions from a source unit (Gemini, EN + CS)
 `area:ai` `area:admin` `size:L` `prio:should` · depends on: #39, #40, #16, #18, #20
 
-HR picks a unit of the organizer material and Gemini drafts a mission from it in EN and CS. HR edits and publishes. Nothing goes live without HR. Answers the "easy content updates" part of the brief (PR #10, idea 2).
+HR picks **one key sentence** from a unit of the organizer material (or types a fact in their own words), and Gemini builds a mission around it in EN and CS. Whole units are never sent (organizer rule: one sentence per request). HR edits and publishes. Nothing goes live without HR. Answers the "easy content updates" part of the brief (PR #10, idea 2).
 
-- [ ] Admin view: pick a source unit, pick a type (article, quiz, action, minigame), click "Draft with AI"
-- [ ] `POST /api/admin/drafts` (admin, hr): `{ sourceIds, type } -> Mission` with `status: 'draft'`, `origin: 'ai'`, `sources` set, validated with `MissionSchema` (max 5 minutes)
-- [ ] Prompt in `config/prompts/mission-builder.md`: facts only from the given chunks, no invented rules, our own words (no copied sentences), CS draft marked "needs a native check"
+- [ ] Admin view: pick a source unit, then one sentence from it (list built locally from knowledge.json), pick a type (article, quiz, action, minigame), click "Draft with AI"
+- [ ] `POST /api/admin/drafts` (admin, hr): `{ sourceId, sentenceIndex | fact, type } -> Mission` with `status: 'draft'`, `origin: 'ai'`, `sources` set, validated with `MissionSchema` (max 5 minutes)
+- [ ] Prompt in `config/prompts/mission-builder.md`: facts only from the given sentence, no invented rules, our own words (no copied sentences), CS draft marked "needs a native check"
 - [ ] HR edits EN and CS side by side (#18 form), then publishes
 - [ ] Mock mode without a key: draft built from sentences of the source, clearly labelled
 - [ ] Optional: "Translate EN to CS" button for team-written missions, same review rule
@@ -377,7 +382,7 @@ HR picks a unit of the organizer material and Gemini drafts a mission from it in
 Each quiz question gets an optional "Not sure? Ask the assistant" button (PR #10, idea 3). It gives the assistant a reason to exist inside the journey, and HR sees which rules are unclear.
 
 - [ ] Button opens the assistant panel with the question text as context, never the answer options or the correct answer
-- [ ] Answer comes from #21 with a source. Works in mock mode
+- [ ] Answer comes from #21 with a source (Gemini gets the question plus one source sentence). Works in mock mode
 - [ ] No XP penalty, never mandatory
 - [ ] Logs `assistant_asked` (no free text from the leader in the event)
 - [ ] HR dashboard (#35) can list the most asked questions
