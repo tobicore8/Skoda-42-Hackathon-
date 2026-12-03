@@ -25,7 +25,7 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
   /** Badge ids come from the server. An id without a translation is shown as it is. */
   const badgeLabel = (id: string) => (`badge.${id}` in BADGE_KEYS ? t(`badge.${id}` as MessageKey) : id);
 
-  const node = (id: string, status: MissionStatus, kind: 'lesson' | 'test', position: number) => {
+  const node = (id: string, status: MissionStatus, kind: 'lesson' | 'test', position: number, review = false) => {
     const mission = byId.get(id)!;
     const current = state.next === id;
     const disabled = status === 'locked';
@@ -42,7 +42,7 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
         >
           <span aria-hidden="true">{status === 'done' ? '✓' : disabled ? '🔒' : kind === 'test' ? '★' : mission.xp}</span>
         </button>
-        <span className="node-title">{l10n(mission.title)}</span>
+        <span className="node-title">{l10n(mission.title)}{review && <span className="review-tag"> · {t('path.review')}</span>}</span>
       </li>
     );
   };
@@ -81,8 +81,9 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
           return (
             <div key={level.id} className={`level-block ${ls.status}`}>
               <h3>{l10n(level.title)} <span className="muted">· {t(`level.${ls.status}`)}</span></h3>
+              {ls.review.length > 0 && <p className="notice">{t('path.reviewNotice')}</p>}
               <ol className="trail">
-                {ls.missions.map((m, j) => node(m.id, m.status, 'lesson', j))}
+                {ls.missions.map((m, j) => node(m.id, m.status, 'lesson', j, ls.review.includes(m.id)))}
                 {ls.test.map((m, j) => node(m.id, m.status, 'test', ls.missions.length + j))}
               </ol>
             </div>

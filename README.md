@@ -50,7 +50,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Reflect and real-life action renderers (private notes in `data/runtime/notes.json`) | Done | #13 |
 | Discovery task renderer | Planned | #14 |
 | Scenario mission adapter | Planned | #15 |
-| Level final test with retry and review | Planned | #30 |
+| Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
 | Mini-games (match and sort) | Planned | #34 |
 | Meeting mission with QR verification | Planned | #33 |
 | Admin API: create and replace journeys (zod-validated, atomic write, `.bak`) | Done | #16 |
@@ -156,7 +156,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - The AI assistant does not exist yet (#21). `make ingest` builds its knowledge base already.
 - The vacation video is not transcribed, so it is not in the knowledge base.
 - No mission type has its own player yet (#11-#15, #21, #33, #34). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
-- A level is passed only once the level test is scored (#30). Until then the next level stays locked.
+- Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
 - The path view has no daily-goal ring yet (#31).
 - Video and podcast sources in the sample journey point to placeholder paths. There are no media files yet (#25).
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.

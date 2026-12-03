@@ -4,6 +4,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { z } from 'zod';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { applyLevelTest } from '../engine/levelTest';
 import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
@@ -146,12 +147,16 @@ export function createApp({
     if (status === 'unknown' || status === 'hidden') return void res.status(404).json({ error: 'not_found' });
     if (status === 'locked') return void res.status(409).json({ error: 'mission_locked' });
     const mission = journey.missions.find((m) => m.id === missionId)!;
-    const progress = applyCompletion(before, journey, mission, result);
+    const completed = applyCompletion(before, journey, mission, result);
+    const { progress, result: levelResult } = applyLevelTest(completed, journey, missionId);
     writeProgress(progressFile, progress);
     const userId = req.auth!.sub;
     log({ type: 'mission_completed', userId, missionId, payload: { seconds: result.seconds, ...(result.score === undefined ? {} : { score: result.score }) } });
     if (result.rating !== undefined) log({ type: 'rating', userId, missionId, payload: { rating: result.rating } });
-    res.json({ progress, state: journeyState(journey, progress) });
+    if (levelResult) {
+      log({ type: levelResult.passed ? 'level_passed' : 'level_failed', userId, levelId: levelResult.levelId, payload: { score: levelResult.score, attempts: levelResult.attempts } });
+    }
+    res.json({ progress, state: journeyState(journey, progress), levelResult });
   });
 
   // Analytics events from the web app. The user id and time always come from the server.
