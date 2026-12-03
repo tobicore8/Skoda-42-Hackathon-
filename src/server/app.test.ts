@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { JourneySchema, ProgressSchema } from '../shared/schemas';
 import { createApp } from './app';
 import { buildSeedUsers } from './seed';
 import { readEvents } from './storage';
@@ -136,18 +137,51 @@ describe('progress API', () => {
     expect(body.state.next).toBe('article-welcome');
   });
 
-  it('completes an open mission, saves it and unlocks the next one', async () => {
-    const token = await tokenFor('leader');
-    const res = await complete(token, { journeyId: 'sample', missionId: 'article-welcome', seconds: 30 });
+  it('takes a new leader from login to the first completed sample mission', async () => {
+    const signedIn = await login('leader', 'pw');
+    expect(signedIn.status).toBe(200);
+    const { token, user } = await signedIn.json();
+    expect(user.role).toBe('leader');
+
+    const published = await get('/api/journeys/sample', token);
+    expect(published.status).toBe(200);
+    const journey = JourneySchema.parse(await published.json());
+    expect(journey.levels).toHaveLength(1);
+    const [level] = journey.levels;
+    expect(level.finalTest.missionIds).toContain('quiz-level-1-test');
+    const [first, next] = level.missionIds;
+    expect(journey.missions.find(({ id }) => id === first)).toMatchObject({ id: 'article-welcome', type: 'article' });
+
+    const initial = await get('/api/progress/sample', token);
+    expect(initial.status).toBe(200);
+    expect(await initial.json()).toMatchObject({ profileSet: false, state: { next: first } });
+
+    const profile = { experience: 'first', environment: 'production' };
+    const onboarding = await fetch(`${base}/api/profile/sample`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+      body: JSON.stringify(profile),
+    });
+    expect(onboarding.status).toBe(200);
+    expect(await onboarding.json()).toMatchObject({ profileSet: true, state: { next: first } });
+
+    const res = await complete(token, { journeyId: journey.id, missionId: first, seconds: 30 });
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.progress.completed['article-welcome'].seconds).toBe(30);
-    expect(body.progress.xp).toBe(10);
-    expect(body.progress.badges).toEqual(['first-mission']);
-    expect(body.progress.streakDays).toBe(1);
-    expect(body.state.next).toBe('video-why-rest-matters');
-    const again = await (await get('/api/progress/sample', token)).json();
-    expect(again.progress.completed).toHaveProperty('article-welcome');
+    const progress = ProgressSchema.parse(body.progress);
+    expect(progress.completed[first].seconds).toBe(30);
+    expect(progress.xp).toBe(10);
+    expect(progress.badges).toEqual(['first-mission']);
+    expect(progress.streakDays).toBe(1);
+    expect(body.state.next).toBe(next);
+
+    const reloaded = await get('/api/progress/sample', token);
+    expect(reloaded.status).toBe(200);
+    expect(await reloaded.json()).toMatchObject({
+      profileSet: true,
+      progress: { profile, xp: 10, completed: { [first]: { seconds: 30 } } },
+      state: { next },
+    });
   });
 
   it('keeps progress per user', async () => {
