@@ -119,12 +119,17 @@ export function createApp({
     res.json({ ok: true });
   });
 
+  // 10 tries a minute per username: stops password guessing and floods of slow scrypt checks.
+  // A correct login clears the count, so only wrong tries pile up.
+  const loginLimiter = new RateLimiter(10, 60_000);
   app.post('/api/login', (req, res) => {
     const { username, password } = req.body ?? {};
+    if (!loginLimiter.allow(String(username))) return void res.status(429).json({ error: 'rate_limited' });
     const user = readUsers(usersFile).find((u) => u.username === username);
     if (!user || typeof password !== 'string' || !verifyPassword(password, user.passwordHash)) {
       return void res.status(401).json({ error: 'invalid_credentials' });
     }
+    loginLimiter.reset(String(username));
     log({ type: 'login', userId: user.id });
     res.json({ token: signToken(user, secret), user: toSessionUser(user) });
   });

@@ -25,6 +25,7 @@ writeFileSync(usersFile, JSON.stringify([
   { ...leader, id: 'user-leader-3', username: 'leader3', displayName: 'Third Test Leader' },
   { ...leader, id: 'user-leader-4', username: 'leader4', displayName: 'Fourth Test Leader' },
   { ...leader, id: 'user-leader-5', username: 'leader5', displayName: 'Fifth Test Leader' },
+  { ...leader, id: 'user-leader-6', username: 'leader6', displayName: 'Sixth Test Leader' },
 ]));
 
 const eventsFile = join(mkdtempSync(join(tmpdir(), 'events-')), 'events.jsonl');
@@ -66,6 +67,18 @@ describe('API', () => {
 
   it('rejects a wrong password', async () => {
     expect((await login('leader', 'nope')).status).toBe(401);
+  });
+
+  it('answers 429 after 10 tries a minute for one username, other users still log in', async () => {
+    for (let i = 0; i < 10; i++) expect((await login('leader6', 'nope')).status).toBe(401);
+    const blocked = await login('leader6', 'pw');
+    expect(blocked.status).toBe(429);
+    expect(await blocked.json()).toEqual({ error: 'rate_limited' });
+    expect((await login('hr', 'pw')).status).toBe(200);
+  });
+
+  it('does not lock out a user who logs in often with the right password', async () => {
+    for (let i = 0; i < 12; i++) expect((await login('leader3', 'pw')).status).toBe(200);
   });
 
   it('returns the current user for a valid token only', async () => {
@@ -685,7 +698,7 @@ describe('HR dashboard API', () => {
     const res = await get('/api/hr/overview?journeyId=sample', 'hr');
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.leaders.map((l: { id: string }) => l.id).sort()).toEqual(['user-demo', 'user-dev', 'user-leader', 'user-leader-2', 'user-leader-3', 'user-leader-4', 'user-leader-5', 'user-meister', 'user-mentor']);
+    expect(body.leaders.map((l: { id: string }) => l.id).sort()).toEqual(['user-demo', 'user-dev', 'user-leader', 'user-leader-2', 'user-leader-3', 'user-leader-4', 'user-leader-5', 'user-leader-6', 'user-meister', 'user-mentor']);
     expect((await (await get('/api/hr/overview', 'admin')).json()).journeyId).toEqual(expect.any(String)); // default journey
     expect((await get('/api/hr/overview?journeyId=sample', 'leader')).status).toBe(403);
     expect((await get('/api/hr/overview?journeyId=sample', 'manager')).status).toBe(403);

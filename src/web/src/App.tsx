@@ -62,7 +62,8 @@ function Login({ onLogin }: { onLogin: (user: SessionUser) => void }) {
     try {
       onLogin(await login(username, password));
     } catch (err) {
-      setError((err as { status?: number }).status === 401 ? 'login.failed' : 'error.network');
+      const status = (err as { status?: number }).status;
+      setError(status === 401 ? 'login.failed' : status === 429 ? 'login.rateLimited' : 'error.network');
     }
   }
 
