@@ -8,7 +8,7 @@ import { applyLevelTest } from '../engine/levelTest';
 import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, leaderView, levelsWithoutTest, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
-import type { AppEvent, Role } from '../shared/types';
+import type { AppEvent, Progress, Role } from '../shared/types';
 import { buildManagement } from './management';
 import { canConfirm, currentCode, findByCode, qrPayload, verifyQr } from './meeting';
 import { answerQuestion, RateLimiter } from './assistant';
@@ -19,7 +19,7 @@ import { oneSentence, type LlmConfig } from './llm';
 import { missingTopics, normalizeTopic } from './missingTopics';
 import { buildIndex, loadKnowledge, type KnowledgeIndex } from './retrieval';
 import {
-  appendEvent, isMeetingVerified, journeyPath, listJourneys, readAllProgress, readEvents, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeNote, writeProgress,
+  appendEvent, isMeetingVerified, journeyPath, listJourneys, readAllProgress, readEvents, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeUserProfile, writeNote, writeProgress,
 } from './storage';
 
 export interface AssistantOptions {
@@ -178,26 +178,20 @@ export function createApp({
     res.json(journey);
   });
 
-  const progressOf = (userId: string, journeyId: string) =>
-    readProgress(progressFile, userId, journeyId) ?? emptyProgress(userId, journeyId);
+  // The profile always comes from the user record (set by HR), so a change applies to every journey at once.
+  // Users without one (e.g. the synthetic cohort) keep the profile stored with their progress.
+  const progressOf = (userId: string, journeyId: string): Progress => {
+    const stored = readProgress(progressFile, userId, journeyId) ?? emptyProgress(userId, journeyId);
+    const profile = readUsers(usersFile).find((u) => u.id === userId)?.profile;
+    return profile ? { ...stored, profile } : stored;
+  };
 
   // Progress of the signed-in user, plus the computed unlock state so the client does not repeat the rules.
   app.get('/api/progress/:journeyId', auth('leader'), (req: AuthedRequest, res) => {
     const journey = readJourney(journeysDir, String(req.params.journeyId));
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     const progress = progressOf(req.auth!.sub, journey.id);
-    res.json({ progress, state: journeyState(journey, progress), profileSet: readProgress(progressFile, req.auth!.sub, journey.id) !== null });
-  });
-
-  // Answers of the onboarding questions. The path is filtered by them, see engine/audience.ts.
-  app.put('/api/profile/:journeyId', auth('leader'), (req: AuthedRequest, res) => {
-    const body = ProfileBody.safeParse(req.body);
-    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
-    const journey = readJourney(journeysDir, String(req.params.journeyId));
-    if (!journey) return void res.status(404).json({ error: 'not_found' });
-    const progress = { ...progressOf(req.auth!.sub, journey.id), profile: body.data };
-    writeProgress(progressFile, progress);
-    res.json({ progress, state: journeyState(journey, progress), profileSet: true });
+    res.json({ progress, state: journeyState(journey, progress) });
   });
 
   app.post('/api/progress/complete', auth('leader'), (req: AuthedRequest, res) => {
@@ -297,7 +291,15 @@ export function createApp({
     const journey = readJourney(journeysDir, String(req.query.journeyId ?? ''));
     const user = leaderById(String(req.params.id));
     if (!journey || !user) return void res.status(404).json({ error: 'not_found' });
-    res.json(leaderDetail(journey, toPublicUser(user), readProgress(progressFile, user.id, journey.id)));
+    res.json(leaderDetail(journey, toPublicUser(user), readProgress(progressFile, user.id, journey.id), user.profile));
+  });
+
+  // HR sets a leader's experience and work environment (#19): the path is filtered by it. Leaders cannot change it.
+  app.put('/api/hr/leaders/:id/profile', auth('hr', 'admin'), (req, res) => {
+    const body = ProfileBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
+    if (!writeUserProfile(usersFile, String(req.params.id), body.data)) return void res.status(404).json({ error: 'not_found' });
+    res.json({ profile: body.data });
   });
 
   // Mock reminder: nothing is sent, the event shows up in the log.

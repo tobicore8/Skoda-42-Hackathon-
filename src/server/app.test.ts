@@ -154,16 +154,9 @@ describe('progress API', () => {
 
     const initial = await get('/api/progress/sample', token);
     expect(initial.status).toBe(200);
-    expect(await initial.json()).toMatchObject({ profileSet: false, state: { next: first } });
-
-    const profile = { experience: 'first', environment: 'production' };
-    const onboarding = await fetch(`${base}/api/profile/sample`, {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-      body: JSON.stringify(profile),
-    });
-    expect(onboarding.status).toBe(200);
-    expect(await onboarding.json()).toMatchObject({ profileSet: true, state: { next: first } });
+    // No onboarding questions: the profile is the one HR set for this leader (seeded: first-time, office).
+    const profile = { experience: 'first', environment: 'office' };
+    expect(await initial.json()).toMatchObject({ progress: { profile }, state: { next: first } });
 
     const res = await complete(token, { journeyId: journey.id, missionId: first, seconds: 30 });
     expect(res.status).toBe(200);
@@ -178,7 +171,6 @@ describe('progress API', () => {
     const reloaded = await get('/api/progress/sample', token);
     expect(reloaded.status).toBe(200);
     expect(await reloaded.json()).toMatchObject({
-      profileSet: true,
       progress: { profile, xp: 10, completed: { [first]: { seconds: 30 } } },
       state: { next },
     });
@@ -418,32 +410,41 @@ describe('admin journey API', () => {
     });
   });
 
-  describe('profile', () => {
-    it('stores the answers, filters the path and marks the profile as set', async () => {
-      const token = (await (await login('leader3', 'pw')).json()).token as string;
-      const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
-      const before = await (await fetch(`${base}/api/progress/sample`, { headers })).json();
-      expect(before.profileSet).toBe(false);
-      const ids = (b: { state: { levels: { missions: { id: string }[]; test: { id: string }[] }[] } }) =>
-        b.state.levels.flatMap((l) => [...l.missions, ...l.test]).map((m) => m.id);
+  describe('profile set by HR', () => {
+    const json = { 'content-type': 'application/json' };
+    const setProfile = async (as: string, userId: string, body: unknown) =>
+      fetch(`${base}/api/hr/leaders/${userId}/profile`, { method: 'PUT', headers: { ...json, authorization: `Bearer ${await tokenFor(as)}` }, body: JSON.stringify(body) });
+    const get = (path: string, token: string) => fetch(`${base}${path}`, { headers: { authorization: `Bearer ${token}` } });
+    const ids = (b: { state: { levels: { missions: { id: string }[]; test: { id: string }[] }[] } }) =>
+      b.state.levels.flatMap((l) => [...l.missions, ...l.test]).map((m) => m.id);
+
+    it('filters the leader\'s path by the profile HR set', async () => {
+      const before = await (await get('/api/progress/sample', await tokenFor('leader3'))).json();
+      expect(before.progress.profile).toEqual({ experience: 'first', environment: 'office' });
       expect(ids(before)).not.toContain('scenario-meister');
-      const res = await fetch(`${base}/api/profile/sample`, { method: 'PUT', headers, body: JSON.stringify({ experience: 'first', environment: 'production' }) });
-      const after = await res.json();
-      expect(after.profileSet).toBe(true);
+      const res = await setProfile('hr', 'user-leader-3', { experience: 'first', environment: 'production' });
+      expect(res.status).toBe(200);
+      const after = await (await get('/api/progress/sample', await tokenFor('leader3'))).json();
       expect(after.progress.profile.environment).toBe('production');
-      expect(ids(after).length).toBeGreaterThan(ids(before).length);
+      expect(ids(after)).toContain('scenario-meister');
+      const detail = await (await get('/api/hr/leaders/user-leader-3?journeyId=sample', await tokenFor('hr'))).json();
+      expect(detail.profile).toEqual({ experience: 'first', environment: 'production' });
     });
 
-    it('is for leaders only', async () => {
-      const token = (await (await login('manager', 'pw')).json()).token as string;
-      const res = await fetch(`${base}/api/profile/sample`, { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ experience: 'first', environment: 'office' }) });
-      expect(res.status).toBe(403);
+    it('only HR and admin set a profile', async () => {
+      expect((await setProfile('leader', 'user-leader', { experience: 'first', environment: 'office' })).status).toBe(403);
+      expect((await setProfile('manager', 'user-leader', { experience: 'first', environment: 'office' })).status).toBe(403);
+      expect((await setProfile('admin', 'user-leader-3', { experience: 'first', environment: 'production' })).status).toBe(200);
     });
 
-    it('rejects an invalid profile', async () => {
-      const token = (await (await login('leader3', 'pw')).json()).token as string;
-      const res = await fetch(`${base}/api/profile/sample`, { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ experience: 'x' }) });
-      expect(res.status).toBe(400);
+    it('rejects an invalid profile or an unknown leader', async () => {
+      expect((await setProfile('hr', 'user-leader-3', { experience: 'x' })).status).toBe(400);
+      expect((await setProfile('hr', 'user-hr', { experience: 'first', environment: 'office' })).status).toBe(404);
+    });
+
+    it('has no self-service profile route for leaders', async () => {
+      const res = await fetch(`${base}/api/profile/sample`, { method: 'PUT', headers: { ...json, authorization: `Bearer ${await tokenFor('leader')}` }, body: JSON.stringify({ experience: 'first', environment: 'office' }) });
+      expect(res.status).toBe(404);
     });
   });
 
@@ -604,13 +605,13 @@ describe('HR dashboard API', () => {
     const res = await get('/api/hr/overview?journeyId=sample', 'hr');
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.leaders.map((l: { id: string }) => l.id).sort()).toEqual(['user-demo', 'user-leader', 'user-leader-2', 'user-leader-3', 'user-leader-4', 'user-leader-5', 'user-mentor']);
+    expect(body.leaders.map((l: { id: string }) => l.id).sort()).toEqual(['user-demo', 'user-leader', 'user-leader-2', 'user-leader-3', 'user-leader-4', 'user-leader-5', 'user-meister', 'user-mentor']);
     expect((await (await get('/api/hr/overview', 'admin')).json()).journeyId).toEqual(expect.any(String)); // default journey
     expect((await get('/api/hr/overview?journeyId=sample', 'leader')).status).toBe(403);
     expect((await get('/api/hr/overview?journeyId=sample', 'manager')).status).toBe(403);
     expect((await get('/api/hr/overview?journeyId=nope', 'hr')).status).toBe(404);
     const unitB = await (await get('/api/hr/overview?journeyId=sample&unit=Unit%20B', 'hr')).json();
-    expect(unitB.leaders).toEqual([]);
+    expect(unitB.leaders.map((l: { id: string }) => l.id).sort()).toEqual(['user-demo', 'user-meister']);
   });
 
   it('shows the leader detail to hr only, and only for leaders', async () => {

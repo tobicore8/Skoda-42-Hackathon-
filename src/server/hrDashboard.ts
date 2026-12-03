@@ -99,10 +99,12 @@ export function hrOverview({ journey, users, progress, events, now, unit }: HrIn
 }
 
 /** One leader for HR: level results and completed missions with time and score. No notes or reflections. */
-export function leaderDetail(journey: Journey, user: User, progress: Progress | null) {
+export function leaderDetail(journey: Journey, user: User, progress: Progress | null, profile?: Progress['profile']) {
   const p = progress ?? emptyProgress(user.id, journey.id);
   return {
     id: user.id, displayName: user.displayName, unit: user.unit ?? null,
+    /** Set by HR; without one the leader sees the default path (first-time, office). */
+    profile: profile ?? p.profile,
     levels: journey.levels.map((l) => ({ id: l.id, title: l.title, ...(p.levelResults[l.id] ?? { score: null, passed: false, attempts: 0 }) })),
     completed: journey.missions.filter((m) => m.id in p.completed).map((m) => {
       const { at, seconds, score } = p.completed[m.id];

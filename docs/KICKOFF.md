@@ -285,7 +285,7 @@ Work on branch <area>/<name>. When done, run build and tests and open a PR "Clos
 
 Draft, 3 minutes:
 
-1. Login as new leader, answer 3 onboarding questions (first-time, production). Path appears, personalized.
+1. Login as new leader (profile first-time, production, set by HR; no questions). Path appears, personalized.
 2. Do a short task, a mini-game ('Who do I call?') and a quiz. XP animation, level test, level unlock.
 3. Open the scenario mission (Meister): play three scenarios, show boat metrics and debrief.
 4. Meeting mission: scan the HRBP's QR code (second device), mission completes. Say: real meetings become part of the journey.

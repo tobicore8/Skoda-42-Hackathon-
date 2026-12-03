@@ -2,8 +2,9 @@
 // content quality and the cohort table. Data comes from GET /api/hr/overview.
 import { useEffect, useState } from 'react';
 import type { Journey, Role } from '../../../shared/types';
-import { fetchHrOverview, fetchJourneys, fetchLeaderDetail, sendReminder, type HrOverview, type LeaderDetail } from '../api';
+import { fetchHrOverview, fetchJourneys, fetchLeaderDetail, saveLeaderProfile, sendReminder, type HrOverview, type LeaderDetail } from '../api';
 import { useT } from '../i18n';
+import { ProfileForm } from './ProfileForm';
 
 const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
 
@@ -38,6 +39,8 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack?: () => void 
         <button type="button" className="button secondary small" onClick={() => setDetail(null)}>{t('hr.backToOverview')}</button>
         <h1 id="hr-detail-title" className="brand">{detail.displayName}</h1>
         <p className="muted">{detail.unit}. {t('hr.detailNote')}</p>
+        <ProfileForm key={detail.id} initial={detail.profile}
+          onSave={async (profile) => { await saveLeaderProfile(detail.id, profile); setDetail({ ...detail, profile }); }} />
         <h2>{t('hr.levels')}</h2>
         <ul className="hr-list">
           {detail.levels.map((l) => (

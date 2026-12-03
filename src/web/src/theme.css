@@ -199,10 +199,10 @@ h2 { font-size: 1.15rem; }
 .list-item > :first-child { flex: 1; min-width: 0; }
 .admin-footer { margin-top: var(--space); position: sticky; bottom: 0; background: var(--color-surface); padding: 0.5rem 0; }
 .admin-footer p, .admin-footer ul { margin: 0.25rem 0; }
-/* Onboarding questions (#19) */
-.onboarding { display: flex; flex-direction: column; gap: var(--space); }
-.onboarding fieldset { border: 1px solid var(--color-border); border-radius: 8px; display: flex; flex-direction: column; gap: 0.4rem; }
-.onboarding legend { font-weight: 700; padding: 0 0.4rem; }
+/* Leader profile form for HR (#19) */
+.profile-form { display: flex; flex-direction: column; gap: var(--space); }
+.profile-form fieldset { border: 1px solid var(--color-border); border-radius: 8px; display: flex; flex-direction: column; gap: 0.4rem; }
+.profile-form legend { font-weight: 700; padding: 0 0.4rem; }
 .row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 /* Discovery renderer (#14) */
 .discovery { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
