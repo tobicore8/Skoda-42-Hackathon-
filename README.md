@@ -12,7 +12,7 @@ New leaders get one guided journey instead of searching across systems and depar
 
 Example journeys we plan to ship. Another journey is one JSON file in `config/journeys/`.
 
-- **First 90 days** (office): role clarity, team, HR processes, digital tools, key contacts.
+- **First 90 days** (office and shop floor, `config/journeys/first-90-days.json`): 3 levels on role clarity and key contacts, vacation, overtime and appraisal, hiring, conflict and safety. Every mission type is used once or more. The Czech texts still need a check by a native speaker.
 - **Production leader** (shop floor, team lead: Meister or foreman): shift teams, working with the team coordinators, safety, and the Boot & Wasser scenario game.
 
 `config/journeys/sample.json` holds one mission of every type for development, including both mini-game variants. `config/journeys/production-leader.json` is the shop-floor journey (2 levels, synthetic content, EN and CS).
@@ -54,7 +54,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Meeting mission with QR verification | Planned | #33 |
 | Admin API: create and replace journeys (zod-validated, atomic write, `.bak`) | Done | #16 |
 | Admin UI: move, hide, add (form per type), remove missions, reorder levels, EN/CS side by side, live validation, preview | Done | #18 |
-| Journey 'First 90 days' | Planned | #17 |
+| Journey 'First 90 days' | Done | #17 |
 | Journey 'Production leader' (`config/journeys/production-leader.json`, pure JSON) | Done | #23 |
 | Personalization: 2 onboarding questions (experience, environment) filter the path by `audience`; the 'top priority topic' question needs a contract change | Done | #19 |
 | Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
