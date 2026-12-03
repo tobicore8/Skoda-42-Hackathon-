@@ -1,5 +1,5 @@
 // Checks the committed seed journeys against the contract and the learning design (#17).
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { JourneySchema, UNTIMED_MISSION_TYPES } from '../shared/schemas';
 import type { Journey } from '../shared/types';
@@ -62,9 +62,23 @@ describe('first-90-days journey', () => {
     expect([...placed].sort()).toEqual(journey.missions.map((m) => m.id).sort());
   });
 
-  it('only cites source ids that exist in the knowledge base format', () => {
+  it('gives every leader profile a final test in every level', () => {
+    for (const level of journey.levels) {
+      for (const p of PROFILES) expect(level.finalTest.missionIds.filter(visibleTo(p)).length, `${level.id} ${p.experience} ${p.environment}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('cites source ids in the knowledge base format, and that exist when knowledge.json was built', () => {
+    // data/processed is gitignored, so the existence check runs only after `make ingest`.
+    const file = 'data/processed/knowledge.json';
+    const known = existsSync(file)
+      ? new Set((JSON.parse(readFileSync(file, 'utf8')).chunks as { id: string }[]).map((c) => c.id))
+      : null;
     for (const m of journey.missions) {
-      for (const s of m.sources ?? []) expect(s, m.id).toMatch(/^[a-z0-9-]+\/(slide|narration)-\d+$/);
+      for (const s of m.sources ?? []) {
+        expect(s, m.id).toMatch(/^[a-z0-9-]+\/(slide|narration)-\d+$/);
+        if (known) expect(known.has(s), `${m.id}: ${s}`).toBe(true);
+      }
     }
   });
 });

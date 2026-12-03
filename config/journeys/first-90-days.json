@@ -245,8 +245,8 @@
       },
       "config": {
         "question": {
-          "en": "Where do you look up the company's official working-hours and vacation methodology?",
-          "cs": "Kde najdete oficiální firemní metodiku k pracovní době a dovolené?"
+          "en": "Where do you look up the company's official working-hours and vacation methodology? Good to know: AI tools such as ŠkoPilot can help you with drafts, but they are not the source of rules.",
+          "cs": "Kde najdete oficiální firemní metodiku k pracovní době a dovolené? Dobré vědět: AI nástroje jako ŠkoPilot vám pomohou s návrhy, ale nejsou zdrojem pravidel."
         },
         "hint": {
           "en": "Look on the company intranet. Its name ends with \"Space\". AI tools such as ŠkoPilot can help you with drafts, but always check rules at their source.",
@@ -257,7 +257,10 @@
           "škoda space"
         ],
         "link": "https://intranet.example.com/space"
-      }
+      },
+      "sources": [
+        "vacation/narration-5"
+      ]
     },
     {
       "id": "video-team-manual",
@@ -629,7 +632,12 @@
             }
           }
         ]
-      }
+      },
+      "sources": [
+        "vacation/narration-5",
+        "ws-team-manual/narration-1",
+        "ws-team-manual/narration-3"
+      ]
     },
     {
       "id": "article-vacation-basics",
@@ -1056,8 +1064,8 @@
       },
       "config": {
         "instruction": {
-          "en": "Pick five to seven practical questions, for example: When am I easiest to reach? Which channel for urgent topics? How do I like feedback? Answer them yourself on one page, then send the questions and your page to your team and give them at least a week. Sharing stays voluntary. Note below when you sent it.",
-          "cs": "Vyberte pět až sedm praktických otázek, například: Kdy jsem nejlépe k zastižení? Jaký kanál použít pro naléhavé věci? Jak preferuji zpětnou vazbu? Odpovězte na ně sami na jedné stránce, pak pošlete otázky i svou stránku týmu a dejte jim alespoň týden. Sdílení zůstává dobrovolné. Níže si zapište, kdy jste to poslali."
+          "en": "Pick five to seven practical questions, for example: When am I easiest to reach? Which channel for urgent topics? How do I like feedback? Answer them yourself on one page, then send the questions and your page to your team and give them at least a week. Sharing stays voluntary. Note below when you sent it and which questions you picked.",
+          "cs": "Vyberte pět až sedm praktických otázek, například: Kdy jsem nejlépe k zastižení? Jaký kanál použít pro naléhavé věci? Jak mi nejlépe dávat zpětnou vazbu? Odpovězte na ně nejprve sami na jednu stránku, pak otázky i své odpovědi pošlete týmu a dejte mu alespoň týden. Sdílení zůstává dobrovolné. Níže si zapište, kdy jste je poslali a které otázky jste vybrali."
         },
         "proof": "note"
       },
