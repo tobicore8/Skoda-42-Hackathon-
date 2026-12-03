@@ -43,7 +43,8 @@
       ],
       "finalTest": {
         "missionIds": [
-          "quiz-level-2-test"
+          "quiz-level-2-test",
+          "scenario-dream-team"
         ],
         "passScore": 0.7,
         "onFail": "review"
@@ -1004,6 +1005,30 @@
         "vacation/narration-4",
         "company-wide-holiday/narration-3"
       ]
+    },
+    {
+      "id": "scenario-dream-team",
+      "type": "scenario",
+      "topic": "team",
+      "title": {
+        "en": "Build Your Dream Team",
+        "cs": "Sestavte svůj tým snů"
+      },
+      "summary": {
+        "en": "Pick four colleagues with different strengths for a project, give each one task and see how it goes. Balance skills, experience and personalities.",
+        "cs": "Vyberte pro projekt čtyři kolegy s různými silnými stránkami, každému dejte jeden úkol a uvidíte, jak to dopadne. Vyvažte dovednosti, zkušenosti a povahy."
+      },
+      "xp": 30,
+      "estMinutes": 4,
+      "audience": {
+        "experience": ["first", "experienced"],
+        "environment": ["office", "production"]
+      },
+      "config": {
+        "packId": "dream-team",
+        "role": "leader",
+        "chapterId": "quality-project"
+      }
     },
     {
       "id": "article-new-hire",

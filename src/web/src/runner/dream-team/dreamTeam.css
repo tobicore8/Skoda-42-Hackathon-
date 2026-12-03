@@ -1,0 +1,152 @@
+/* Build Your Dream Team. Tokens and components from DESIGN.md only: square cards, pill buttons,
+   circles for avatars and badges, electric only on emerald or as a fill. */
+.dream-team { display: grid; gap: var(--space-2); }
+.dream-team h4 { margin: var(--space-1) 0 0; font-size: 1.0625rem; line-height: 1.375rem; color: var(--emerald); }
+
+/* Info panel (DESIGN.md 5.5): brief and result */
+.dt-brief {
+  display: grid; gap: var(--space-2); justify-items: start;
+  padding: var(--space-3);
+  background: var(--emerald); color: var(--white);
+  box-shadow: var(--shadow);
+}
+.dt-brief p { margin: 0; }
+.dt-label {
+  margin: 0;
+  font-size: .75rem; line-height: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--electric);
+}
+.dt-brief-title { margin: 0; font-size: 1.25rem; line-height: 1.625rem; color: var(--white); }
+.dt-brief-title:focus { outline: none; }
+.dt-brief-title:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
+.dt-needs {
+  display: grid; gap: var(--space-1); width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  margin: 0; padding: 0; list-style: none;
+}
+.dt-needs li { display: flex; align-items: center; gap: var(--space-1); }
+.dt-needs strong { color: var(--electric); }
+
+/* Icon badge (5.2) and avatars */
+.dt-badge, .dt-avatar {
+  flex: none;
+  display: inline-grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  font-weight: 700; font-size: 1.25rem; line-height: 1;
+}
+.dt-badge { background: var(--electric); color: var(--emerald); box-shadow: var(--shadow); }
+.dt-avatar { background: var(--emerald); color: var(--electric); }
+.dt-avatar.small { width: 36px; height: 36px; font-size: 1rem; }
+
+/* Headline pattern: bold line + regular line */
+.dt-heading { margin: 0; font-size: 1.25rem; line-height: 1.625rem; color: var(--emerald); }
+.dt-heading > span { display: block; font-weight: 400; color: var(--black); }
+.dt-heading:focus { outline: none; }
+.dt-heading:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
+.dream-team .type-tag { margin: 0; justify-self: start; }
+
+/* Team status while picking */
+.dt-status {
+  display: grid; gap: var(--space-2); padding: var(--space-2); background: var(--surface); box-shadow: var(--shadow);
+}
+.dt-slots { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.dt-slots li { display: grid; justify-items: center; gap: 4px; min-width: 56px; font-size: .875rem; }
+.dt-slots li:not(.filled) .dt-avatar { background: var(--white); color: var(--grey); box-shadow: inset 0 0 0 2px var(--grey-light); }
+.dt-slots li:not(.filled) .dt-slot-name { color: var(--grey); }
+.dt-bars { display: grid; gap: var(--space-1) var(--space-2); margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dt-bar-label { display: flex; gap: 4px; font-size: .875rem; font-weight: 700; color: var(--emerald); }
+.dt-bar-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+/* Progress bars (DESIGN.md 6): emerald on a light track, electric on a dark one */
+.dt-track { display: block; height: var(--space-1); margin-top: 4px; background: var(--grey-light); }
+.dt-track > span { display: block; height: 100%; background: var(--emerald); transition: width 300ms var(--ease-ui); }
+.dt-track.dark { background: var(--on-dark-track); }
+.dt-track.dark > span { background: var(--electric); }
+.dt-mix { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; font-size: .875rem; }
+
+/* Candidate list cards (5.3) */
+.dt-candidates {
+  display: grid; gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  margin: 0; padding: 0; list-style: none;
+}
+.dt-card {
+  display: grid; gap: var(--space-1); align-content: start;
+  padding: var(--space-2);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: box-shadow var(--m-in) var(--ease-ui);
+}
+.dt-card:hover { box-shadow: var(--shadow-hover); }
+.dt-card.chosen { background: var(--mint); box-shadow: var(--shadow), inset 4px 0 0 var(--green); }
+.dt-card .button { justify-self: start; }
+.dt-person { display: flex; gap: var(--space-1); align-items: flex-start; }
+.dt-name { display: block; color: var(--emerald); font-size: 1.0625rem; line-height: 1.375rem; }
+.dt-role { display: block; font-size: .875rem; line-height: 1.25rem; color: var(--grey); }
+.dt-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.dt-chip {
+  padding: 2px var(--space-1);
+  background: var(--mint-grey); color: var(--emerald);
+  font-size: .75rem; line-height: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+}
+.dt-skills { display: grid; grid-template-columns: 1fr 1fr; gap: 2px var(--space-2); margin: 0; padding: 0; list-style: none; font-size: .875rem; }
+.dt-skills li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-1); }
+.dt-dots { display: inline-flex; gap: 3px; }
+.dt-dots > span { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--emerald); }
+.dt-dots > span.on { background: var(--emerald); }
+.dt-growth { margin: 0; font-size: .875rem; color: var(--green); font-weight: 600; }
+
+.dt-actions { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: center; }
+
+/* Delegation */
+.dt-callout { margin: 0; font-size: 1.125rem; line-height: 1.625rem; font-style: italic; color: var(--emerald); }
+.dt-tasks { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.dt-task { display: grid; gap: var(--space-2); padding: var(--space-2); background: var(--surface); box-shadow: var(--shadow); }
+.dt-task-head { display: flex; gap: var(--space-1); align-items: center; }
+.dt-options { display: grid; gap: var(--space-1); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.dt-option {
+  display: flex; gap: var(--space-1); align-items: center;
+  min-height: 44px; padding: var(--space-1);
+  font: inherit; text-align: left; color: var(--black);
+  background: var(--white);
+  border: 1px solid var(--grey); border-radius: var(--radius);
+  cursor: pointer;
+  transition: background var(--m-in) var(--ease-ui);
+}
+.dt-option:hover { background: var(--mint-grey); }
+.dt-option.selected { background: var(--mint); border: 2px solid var(--green); }
+.dt-option-text { display: grid; font-size: .875rem; line-height: 1.25rem; }
+.dt-option-text strong { color: var(--emerald); font-size: 1rem; }
+
+/* Result */
+.dt-score { display: grid; gap: 2px; }
+.dt-score-value { font-size: 3rem; line-height: 3.25rem; color: var(--electric); font-variant-numeric: tabular-nums; }
+.dt-score-label { color: var(--on-dark-muted); }
+.dt-meters { display: grid; gap: var(--space-1); width: 100%; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.dt-meters strong { color: var(--electric); }
+.dt-review, .dt-insights { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.dt-review-row { display: flex; gap: var(--space-1); align-items: center; padding: var(--space-1) var(--space-2); background: var(--surface); }
+.dt-fit { display: block; font-size: .875rem; color: var(--grey); }
+.dt-review-row.stretch .dt-fit, .dt-review-row.expert .dt-fit { color: var(--green); font-weight: 600; }
+.dt-review-row.weak .dt-fit { color: var(--warning); font-weight: 600; }
+.dt-insights li { display: flex; gap: var(--space-1); align-items: flex-start; padding: var(--space-1) var(--space-2); }
+.dt-insights li.good { background: var(--mint); color: var(--emerald); border-left: 4px solid var(--green); }
+.dt-insights li.warn { background: var(--white); border-left: 4px solid var(--warning); }
+.dt-insight-icon {
+  flex: none; display: inline-grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  font-weight: 700; font-size: .875rem; color: var(--white);
+}
+.good .dt-insight-icon { background: var(--green); }
+.warn .dt-insight-icon { background: var(--warning); }
+.dt-takeaways { margin: 0; padding-left: 1.25rem; display: grid; gap: 4px; }
+
+/* On wider screens the team status stays in view while scrolling through the candidates. */
+@media (min-width: 640px) {
+  .dt-status { position: sticky; top: 0; z-index: 1; }
+}
+@media (max-width: 359px) {
+  .dt-actions .button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-track > span, .dt-card, .dt-option { transition: none; }
+}

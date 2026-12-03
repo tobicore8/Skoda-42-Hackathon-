@@ -5,6 +5,7 @@ import { lazy, Suspense, type ComponentType } from 'react';
 import { findPart } from '../../../../modules/boot-wasser/parts';
 import { useT } from '../../i18n';
 import { LeadershipDilemma } from '../dilemma/LeadershipDilemma';
+import { DreamTeam } from '../dream-team/DreamTeam';
 import { FeedbackCoach } from '../feedback-coach/FeedbackCoach';
 import { SpotTheHazard } from '../hazard/SpotTheHazard';
 import type { RendererProps } from '../pick';
@@ -15,6 +16,7 @@ const PACKS: Record<string, ComponentType<RendererProps<'scenario'>>> = {
   'leadership-dilemma': LeadershipDilemma,
   'safety-walk': SpotTheHazard,
   'feedback-coach': FeedbackCoach,
+  'dream-team': DreamTeam,
 };
 
 export const hasScenarioPack = (packId: string) => Object.hasOwn(PACKS, packId);
