@@ -2,7 +2,7 @@
 import { Component, useRef, useState, type ReactNode } from 'react';
 import type { CompletionResult } from '../../../engine/progress';
 import type { Mission } from '../../../shared/types';
-import { useT } from '../i18n';
+import { useT, type MessageKey } from '../i18n';
 import { JourneyIdContext } from './context';
 import { pickRenderer, type RendererResult } from './pick';
 import { renderers } from './registry';
@@ -48,6 +48,7 @@ export function MissionRunner({ mission, journeyId, onComplete, onClose }: Props
         <button type="button" className="button secondary small" onClick={onClose}>{t('runner.close')}</button>
         <span className="muted">{meta}</span>
       </header>
+      <span className="type-tag">{t(`missionType.${mission.type}` as MessageKey)}</span>
       <h2>{l10n(mission.title)}</h2>
       <p className="muted">{l10n(mission.summary)}</p>
       <ErrorCard fallback={<p className="error" role="alert">{t('runner.crashed')}</p>}>

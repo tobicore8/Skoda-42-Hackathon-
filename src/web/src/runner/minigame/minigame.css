@@ -38,7 +38,7 @@
 .minigame-chip.wrong { border-color: var(--color-error); color: var(--color-error); }
 
 .minigame-card:focus-visible,
-.minigame-destination:focus-visible { outline: 3px solid var(--color-emerald); outline-offset: 2px; }
+.minigame-destination:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); } /* the global ring, here because the cards set their own box-shadow */
 .minigame-status { margin: 0; font-weight: 600; }
 .minigame > .button { align-self: flex-start; }
 @media (prefers-reduced-motion: reduce) { .minigame-card, .minigame-destination { transition: none; } }

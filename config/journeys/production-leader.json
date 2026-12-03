@@ -19,6 +19,7 @@
       "missionIds": [
         "shop-role",
         "shop-safety-video",
+        "shop-spot-the-hazard",
         "shop-who-to-call",
         "shop-find-shift-plan"
       ],
@@ -531,6 +532,31 @@
             }
           }
         ]
+      }
+    },
+    {
+      "id": "shop-spot-the-hazard",
+      "type": "scenario",
+      "topic": "legal-safety",
+      "title": {
+        "en": "Spot the Hazard: floor walk",
+        "cs": "Najdi riziko: pochůzka po pracovišti"
+      },
+      "summary": {
+        "en": "Spot 5 workplace safety and compliance hazards and pick the right leader reaction.",
+        "cs": "Najděte 5 bezpečnostních a compliance rizik a zvolte správnou reakci vedoucího."
+      },
+      "xp": 40,
+      "estMinutes": 3,
+      "audience": {
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "packId": "safety-walk",
+        "role": "meister",
+        "chapterId": "walk-1"
       }
     }
   ]

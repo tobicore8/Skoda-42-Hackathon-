@@ -41,7 +41,7 @@
   padding: 0.45rem 0.7rem;
   color: var(--color-emerald);
   background: var(--color-electric);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   font-weight: 700;
   animation: sprint-complete 250ms ease-out;
 }

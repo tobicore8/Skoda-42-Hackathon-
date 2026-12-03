@@ -7,7 +7,7 @@ Version 2 (3 Dec 2026). Two sources:
 
 Rule of precedence: **brand surfaces follow the deck, interactive controls and accessibility follow Flow.** Where neither says anything, the rule is our extension in the same spirit, marked **[ext]**. Rules taken from Flow are marked **[flow]**. Every colour pair used for text or controls below was measured against WCAG 2.2 (section 2.3).
 
-> **For Claude Code:** treat this file as the source of truth for all UI work. Use only the tokens defined here: no ad-hoc hex values, no extra colours, no radii other than those in section 4. If a component isn't covered, compose it from the existing tokens and components and stay flat, green-on-dark / dark-on-light.
+> **For Claude Code:** treat this file as the source of truth for all UI work. Use only the tokens defined here: no ad-hoc hex values, no extra colours, no radii other than those in section 4. **One scoped exception:** the HR dashboard (`.hr-cockpit`) uses its own tokens, fonts and motion from section 10; use those there and nowhere else. If a component isn't covered, compose it from the existing tokens and components and stay flat, green-on-dark / dark-on-light.
 
 > **Licence note:** the Flow package and the SKODA Next font files are licensed only for Škoda products (SKODA AUTO Library EULA). Never install, copy or commit them in this public repo. We only reuse colour values and rules, which are documented here.
 
@@ -295,6 +295,10 @@ That is 5–6 illustrations in total. Never inside a lesson, quiz or form, where
 ## 10. HR Operations Cockpit (Warm Editorial Operations — Škoda Edition)
 
 Scoped strictly to `.hr-cockpit` (and its overlay portals `.hr-drawer-portal`, `.hr-burst-layer`). Sections 1–9 remain the source of truth for Leader, Manager, Admin, Login, and SVG illustrations.
+
+### 10.0 Why HR has its own section
+
+HR works in this screen for hours, scanning tables of 40+ leaders. The dark-emerald, big-card game look from sections 1–9 is right for leaders but tiring for dense data, so HR gets a calmer light workspace: warm neutral canvas, hairline cards, monospace figures. It keeps the brand anchors (emerald for actions and focus, electric green only on emerald) so it still reads as the same product. Everything below applies **only inside `.hr-cockpit`**; the leader, manager, admin and login screens stay on sections 1–9. Fonts are self-hosted from pinned `@fontsource` packages (section 3 rule: no CDN still holds).
 
 ### 10.1 Character & Intent
 

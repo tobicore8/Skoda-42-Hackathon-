@@ -21,7 +21,8 @@
       ],
       "finalTest": {
         "missionIds": [
-          "quiz-level-1-test"
+          "quiz-level-1-test",
+          "scenario-safety-walk"
         ],
         "passScore": 0.7,
         "onFail": "review"
@@ -1388,6 +1389,36 @@
         "problem-and-conflict-resolution-in-the-team/narration-3",
         "problem-and-conflict-resolution-in-the-team/narration-4"
       ]
+    },
+    {
+      "id": "scenario-safety-walk",
+      "type": "scenario",
+      "topic": "legal-safety",
+      "title": {
+        "en": "Spot the Hazard: your first safety walk",
+        "cs": "Najdi riziko: vaše první pochůzka BOZP"
+      },
+      "summary": {
+        "en": "Inspect the workplace, spot 5 safety and compliance risks, and choose how to respond.",
+        "cs": "Projděte pracoviště, najděte 5 rizik v BOZP a compliance a rozhodněte, jak zakročíte."
+      },
+      "xp": 40,
+      "estMinutes": 3,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "packId": "safety-walk",
+        "role": "team-lead",
+        "chapterId": "walk-1"
+      }
     }
   ]
 }

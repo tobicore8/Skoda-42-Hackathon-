@@ -31,6 +31,8 @@ export interface AssistantOptions {
 }
 export interface AppOptions {
   journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string; meetingsFile?: string;
+  /** Development/showroom mode: ignore progression and audience gates, but never expose hidden or draft missions. */
+  unlockAll?: boolean;
   assistant: AssistantOptions;
 }
 
@@ -98,6 +100,7 @@ export function createApp({
   notesFile = join(dirname(progressFile), 'notes.json'),
   eventsFile = join(dirname(progressFile), 'events.jsonl'),
   meetingsFile = join(dirname(progressFile), 'meetings.json'),
+  unlockAll = false,
 }: AppOptions) {
   const app = express();
   app.use(express.json({ limit: '1mb' })); // journeys are larger than the 100 kB default
@@ -191,7 +194,7 @@ export function createApp({
     const journey = readJourney(journeysDir, String(req.params.journeyId));
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     const progress = progressOf(req.auth!.sub, journey.id);
-    res.json({ progress, state: journeyState(journey, progress) });
+    res.json({ progress, state: journeyState(journey, progress, { unlockAll }) });
   });
 
   app.post('/api/progress/complete', auth('leader'), (req: AuthedRequest, res) => {
@@ -201,7 +204,7 @@ export function createApp({
     const journey = readJourney(journeysDir, journeyId);
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     const before = progressOf(req.auth!.sub, journey.id);
-    const status = missionStatus(journey, before, missionId);
+    const status = missionStatus(journey, before, missionId, { unlockAll });
     if (status === 'unknown' || status === 'hidden') return void res.status(404).json({ error: 'not_found' });
     if (status === 'locked') return void res.status(409).json({ error: 'mission_locked' });
     const mission = journey.missions.find((m) => m.id === missionId)!;
@@ -210,7 +213,7 @@ export function createApp({
       return void res.status(403).json({ error: 'meeting_not_verified' });
     }
     const completed = applyCompletion(before, journey, mission, result);
-    const { progress, result: levelResult } = applyLevelTest(completed, journey, missionId);
+    const { progress, result: levelResult } = applyLevelTest(completed, journey, missionId, { unlockAll });
     writeProgress(progressFile, progress);
     const userId = req.auth!.sub;
     log({ type: 'mission_completed', userId, missionId, payload: { seconds: result.seconds, ...(result.score === undefined ? {} : { score: result.score }) } });
@@ -218,7 +221,7 @@ export function createApp({
     if (levelResult) {
       log({ type: levelResult.passed ? 'level_passed' : 'level_failed', userId, levelId: levelResult.levelId, payload: { score: levelResult.score, attempts: levelResult.attempts } });
     }
-    res.json({ progress, state: journeyState(journey, progress), levelResult });
+    res.json({ progress, state: journeyState(journey, progress, { unlockAll }), levelResult });
   });
 
   // Own QR payload and 6-digit code, shown on the profile so the other person can confirm a meeting.

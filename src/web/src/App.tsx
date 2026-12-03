@@ -69,9 +69,8 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
   return (
     <div className="page">
       <main id="main" className="card">
-        <h1 className="brand">{t('app.name')}</h1>
+        <h1 className="page-title"><span>{t('app.name')}</span> <span className="h1-sub">{t('login.title')}</span></h1>
         <Illustration name="login-hero" className="illustration illustration-hero" />
-        <h2>{t('login.title')}</h2>
         <form onSubmit={submit} className="form">
           <label>
             {t('login.username')}
@@ -85,9 +84,12 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
           <button type="submit" className="button">{t('login.submit')}</button>
         </form>
       </main>
-      <footer className="footer footer-duck">
-        <Illustration name="duck" className="illustration illustration-duck" />
-        <span>{t('login.footer')}</span>
+      <footer className="footer">
+        <span className="footer-duck">
+          <Illustration name="duck" className="illustration illustration-duck" />
+          <span>{t('login.footer')}</span>
+        </span>
+        <img src="/skoda-wordmark-dark.svg" alt="" className="footer-wordmark" />
       </footer>
     </div>
   );
@@ -107,7 +109,10 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
     <div className="app-shell">
       {!isHrCockpit && (
         <header className="app-header">
-          <strong className="header-brand">{t('app.name')}</strong>
+          <span className="header-brand">
+            <img src="/skoda-wordmark-dark.svg" alt="" className="header-wordmark" />
+            <strong>{t('app.name')}</strong>
+          </span>
           <div className="header-user">
             <span>{user.displayName} <span className="role-badge">{t(`role.${user.role}`)}</span></span>
             <LanguageSwitch />
@@ -183,8 +188,7 @@ function LeaderHome({ onOpen, autoOpen }: { onOpen: (id: string) => void; autoOp
   return (
     <div className="page">
       <main id="main" className="card">
-        <h1 className="brand">{t('app.name')}</h1>
-        <h2>{t('home.journeys')}</h2>
+        <h1 className="page-title"><span>{t('app.name')}</span> <span className="h1-sub">{t('home.journeys')}</span></h1>
         {journeys?.length === 0 && (
           <div className="empty-state">
             <Illustration name="empty-journeys" className="illustration illustration-empty" />
@@ -242,7 +246,7 @@ function AdminHome({ onOpen, onOpenHr }: { onOpen: () => void; onOpenHr: () => v
   return (
     <div className="page">
       <main id="main" className="card">
-        <h1 className="brand">{t('admin.title')}</h1>
+        <h1 className="page-title"><span>{t('admin.title')}</span> <span className="h1-sub">{t('app.name')}</span></h1>
         <button type="button" className="button" onClick={onOpen}>{t('home.admin')}</button>{' '}
         <button type="button" className="button" onClick={onOpenHr}>{t('home.hr')}</button>
         <MissingTopicsPanel />
