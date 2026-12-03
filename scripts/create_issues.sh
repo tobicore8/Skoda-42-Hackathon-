@@ -33,10 +33,10 @@ gh issue create --title "Freeze the data contract: src/shared/types.ts + zod sch
 One shared contract so all areas can work in parallel against mocks. See docs/KICKOFF.md section 'Contract'.
 
 ## Acceptance criteria
-- [ ] Types for L10n, Mission (discriminated union per type), Level, Journey, Progress, Event
+- [ ] Types for L10n, Mission (discriminated union, 11 types), Level, Journey, Progress, Role, User, AppEvent
 - [ ] zod schema validates `config/journeys/sample.json`
 - [ ] Contract changes only by PR with lead approval (label `contract`)
-- [ ] Sample journey has 1 level, 1 mission per type
+- [ ] Sample journey has 1 level, at least 1 mission of each of the 11 types, and a finalTest
 
 **Depends on:** #1
 

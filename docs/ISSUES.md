@@ -26,10 +26,10 @@ _Note: Lead does this FIRST, alone, then everyone pulls._
 
 One shared contract so all areas can work in parallel against mocks. See docs/KICKOFF.md section 'Contract'.
 
-- [ ] Types for L10n, Mission (discriminated union per type), Level, Journey, Progress, Event
+- [ ] Types for L10n, Mission (discriminated union, 11 types), Level, Journey, Progress, Role, User, AppEvent
 - [ ] zod schema validates `config/journeys/sample.json`
 - [ ] Contract changes only by PR with lead approval (label `contract`)
-- [ ] Sample journey has 1 level, 1 mission per type
+- [ ] Sample journey has 1 level, at least 1 mission of each of the 11 types, and a finalTest
 
 _Note: Blocks nearly everything. Target: 30 minutes._
 

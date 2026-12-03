@@ -186,10 +186,10 @@ POST /api/assistant                   { question, locale } -> { answer, sources[
 ## 5. Workflow with git issues
 
 1. Lead creates the repo from the template and pushes the scaffold (#1, #2). **Nobody else pushes before that.**
-2. Lead runs `bash scripts/create_issues.sh` once (needs `gh auth login`). 29 issues, 4 milestones.
+2. Lead runs `bash scripts/create_issues.sh` once (needs `gh auth login`). 34 issues, 4 milestones.
 3. Everyone assigns themselves one issue and sets it to "in progress" by commenting. One issue per person at a time.
 4. Branch `area/short-name` from `main`. Small PRs, at least one review (quick look is enough), squash merge.
-5. `main` always builds. Before merging: `npm run build && npm test`.
+5. `main` always builds. Before merging: `make build && make test`.
 6. Do not edit `src/shared/*` outside a `contract` PR. Do not reformat files you do not own.
 7. Commit messages: `type(area): what` (e.g. `feat(admin): move mission up/down`).
 8. Every 90 minutes a 5-minute sync: what is merged, what is blocked, is the demo route still working.
@@ -230,7 +230,7 @@ Extend the template, do not replace it. Keep the README headings and fill them i
 Do issues #1 and #2 ONLY (see docs/ISSUES.md). No features.
 Implement the Makefile targets (setup, ingest stub, run, test, build), the TypeScript scaffold
 (src/web React+Vite, src/server Express, src/shared), the contract exactly as in section 4,
-zod schemas, config/journeys/sample.json (2 missions of each of the 9 types, EN and CS, plus a
+zod schemas, config/journeys/sample.json (2 missions of each of the 11 types, EN and CS, plus a
 finalTest) and a server stub GET /api/journeys/:id. Test logins from APP_ADMIN_* and APP_LEADER_*
 in .env.example, created by make setup. Put the phrase "the rubber duck has approved this message"
 in the footer of the login page. Theme colors #0E3A2F and #78FAAE.
