@@ -93,4 +93,5 @@ export interface Progress {
   dailyGoalMinutes: number;      // 5 or 10
   todayMinutes: number;
   levelResults: Record<string, { score: number; passed: boolean; attempts: number }>;
+  bestXp?: Record<string, number>; // best XP paid per mission id; kept when a failed test clears completions (#124)
 }

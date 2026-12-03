@@ -167,6 +167,7 @@ export interface Progress {
   dailyGoalMinutes: number;      // 5 or 10
   todayMinutes: number;
   levelResults: Record<string, { score: number; passed: boolean; attempts: number }>;
+  bestXp?: Record<string, number>; // best XP paid per mission id, so a repeat after a failed test pays no XP twice
 }
 ```
 
@@ -175,6 +176,8 @@ Rules of the learning design: every mission is at most 5 minutes (`estMinutes <=
 Contract change #40 (`contract` PR): `sources`, `status`, `origin` on missions and the event `'assistant_asked'`. The unlock logic treats drafts like hidden missions.
 
 Contract change #79 (`contract` PR): the event `'assistant_no_answer'` with `payload: { topic }`. The server logs it when the assistant finds no answer; HR sees topics that at least 2 different people asked (`GET /api/hr/missing-topics`).
+
+Contract change #124 (`contract` PR): optional `Progress.bestXp`. A failed level test clears completions, so XP credit per mission is kept there; a repeat pays only the gain above it.
 
 Every area works against `config/journeys/sample.json` until real content arrives. Contract changes only by PR with label `contract` and lead approval, because they break everybody else.
 

@@ -210,6 +210,7 @@ export const ProgressSchema = z.object({
     passed: z.boolean(),
     attempts: z.number().int().nonnegative(),
   })),
+  bestXp: z.record(z.string(), z.number().int().nonnegative()).optional(),
 });
 
 // Compile-time check that the schemas and the hand-written types stay in step.
