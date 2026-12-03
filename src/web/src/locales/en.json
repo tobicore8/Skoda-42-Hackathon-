@@ -369,5 +369,7 @@
   "hazard.better": "Stronger response",
   "hazard.takeaways": "Key takeaways",
   "hazard.again": "Walk again",
-  "hazard.finish": "Finish"
+  "hazard.finish": "Finish",
+  "dev.unlockAllOn": "All games: ON",
+  "dev.unlockAllOff": "All games: OFF"
 }

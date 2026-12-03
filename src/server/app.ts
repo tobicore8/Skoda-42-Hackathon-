@@ -19,7 +19,8 @@ import { oneSentence, type LlmConfig } from './llm';
 import { missingTopics, normalizeTopic } from './missingTopics';
 import { buildIndex, loadKnowledge, type KnowledgeIndex } from './retrieval';
 import {
-  appendEvent, isMeetingVerified, journeyPath, listJourneys, readAllProgress, readEvents, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeUserProfile, writeNote, writeProgress,
+  appendEvent, isMeetingVerified, journeyPath, listJourneys, readAllProgress, readEvents, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeUserProfile, writeUserUnlockAll, writeNote, writeProgress,
+  type StoredUser,
 } from './storage';
 
 export interface AssistantOptions {
@@ -70,6 +71,12 @@ const ProfileBody = z.object({
   experience: z.enum(['first', 'experienced']),
   environment: z.enum(['office', 'production']),
 });
+const UnlockAllBody = z.object({ enabled: z.boolean() });
+
+const toSessionUser = (user: StoredUser) => ({
+  ...toPublicUser(user),
+  ...(user.canUnlockAll ? { canUnlockAll: true, unlockAll: Boolean(user.unlockAll) } : {}),
+});
 
 export type AuthedRequest = Request & { auth?: TokenPayload };
 
@@ -119,13 +126,22 @@ export function createApp({
       return void res.status(401).json({ error: 'invalid_credentials' });
     }
     log({ type: 'login', userId: user.id });
-    res.json({ token: signToken(user, secret), user: toPublicUser(user) });
+    res.json({ token: signToken(user, secret), user: toSessionUser(user) });
   });
 
   app.get('/api/me', auth(), (req: AuthedRequest, res) => {
     const user = readUsers(usersFile).find((u) => u.id === req.auth!.sub);
     if (!user) return void res.status(401).json({ error: 'not_authenticated' });
-    res.json(toPublicUser(user));
+    res.json(toSessionUser(user));
+  });
+
+  app.put('/api/dev/unlock-all', auth('leader'), (req: AuthedRequest, res) => {
+    const body = UnlockAllBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
+    if (!writeUserUnlockAll(usersFile, req.auth!.sub, body.data.enabled)) {
+      return void res.status(403).json({ error: 'forbidden' });
+    }
+    res.json({ unlockAll: body.data.enabled });
   });
 
   app.get('/api/journeys', auth(), (_req, res) => {
@@ -189,12 +205,17 @@ export function createApp({
     return profile ? { ...stored, profile } : stored;
   };
 
+  // Effective unlock-all flag: either enabled globally (APP_UNLOCK_ALL=true) or toggled on by the dev account.
+  const isUnlockedFor = (userId: string) =>
+    unlockAll || Boolean(readUsers(usersFile).find((u) => u.id === userId && u.canUnlockAll && u.unlockAll));
+
   // Progress of the signed-in user, plus the computed unlock state so the client does not repeat the rules.
   app.get('/api/progress/:journeyId', auth('leader'), (req: AuthedRequest, res) => {
     const journey = readJourney(journeysDir, String(req.params.journeyId));
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     const progress = progressOf(req.auth!.sub, journey.id);
-    res.json({ progress, state: journeyState(journey, progress, { unlockAll }) });
+    const unlocked = isUnlockedFor(req.auth!.sub);
+    res.json({ progress, state: journeyState(journey, progress, { unlockAll: unlocked }) });
   });
 
   app.post('/api/progress/complete', auth('leader'), (req: AuthedRequest, res) => {
@@ -204,7 +225,8 @@ export function createApp({
     const journey = readJourney(journeysDir, journeyId);
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     const before = progressOf(req.auth!.sub, journey.id);
-    const status = missionStatus(journey, before, missionId, { unlockAll });
+    const unlocked = isUnlockedFor(req.auth!.sub);
+    const status = missionStatus(journey, before, missionId, { unlockAll: unlocked });
     if (status === 'unknown' || status === 'hidden') return void res.status(404).json({ error: 'not_found' });
     if (status === 'locked') return void res.status(409).json({ error: 'mission_locked' });
     const mission = journey.missions.find((m) => m.id === missionId)!;
@@ -213,7 +235,7 @@ export function createApp({
       return void res.status(403).json({ error: 'meeting_not_verified' });
     }
     const completed = applyCompletion(before, journey, mission, result);
-    const { progress, result: levelResult } = applyLevelTest(completed, journey, missionId, { unlockAll });
+    const { progress, result: levelResult } = applyLevelTest(completed, journey, missionId, { unlockAll: unlocked });
     writeProgress(progressFile, progress);
     const userId = req.auth!.sub;
     log({ type: 'mission_completed', userId, missionId, payload: { seconds: result.seconds, ...(result.score === undefined ? {} : { score: result.score }) } });
@@ -221,7 +243,7 @@ export function createApp({
     if (levelResult) {
       log({ type: levelResult.passed ? 'level_passed' : 'level_failed', userId, levelId: levelResult.levelId, payload: { score: levelResult.score, attempts: levelResult.attempts } });
     }
-    res.json({ progress, state: journeyState(journey, progress, { unlockAll }), levelResult });
+    res.json({ progress, state: journeyState(journey, progress, { unlockAll: unlocked }), levelResult });
   });
 
   // Own QR payload and 6-digit code, shown on the profile so the other person can confirm a meeting.

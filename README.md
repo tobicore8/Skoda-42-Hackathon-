@@ -37,6 +37,7 @@ Every user has a personal QR code and a 6-digit code (button 'My QR code' in the
 | mentor (a leader) | Confirms mentor and peer meetings. Profile: experienced, office | `mentor` | `changeme` |
 | meister (a leader) | A new shop-floor team lead. Profile: first-time, production | `meister` | `changeme` |
 | demo (a leader) | Profile: first-time, production. For the live demo: in 'Your first 90 days' everything before the Boot & Wasser scenario is done ([docs/DEMO.md](docs/DEMO.md)) | `demo` | `changeme` |
+| dev (a leader) | Profile: first-time, office. Includes an in-app **All games: ON / OFF** switch in the header to unlock all published missions and games at runtime without restarting the server | `dev` | `changeme` |
 
 These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Each role lands on its own home view after login. Leaders are not asked about themselves: HR sets each leader's profile (experience, work environment) in the HR dashboard's leader view, and the path shows only the missions for that profile. The test leaders get theirs from `make setup`.
 
@@ -133,7 +134,7 @@ make run
 ```
 
 - URL: http://localhost:5173 (the API runs on http://localhost:3001; the web app forwards `/api` to it). To move the API, set `PORT` in `.env`. The web port 5173 is fixed: if a port is busy, you get an error, so stop the other program and run `make run` again
-- Showroom mode: set `APP_UNLOCK_ALL=true` in `.env` (or the shell) to unlock every published mission, including audience-specific content, later levels and final tests, for testing or a free-roam showroom. Draft and hidden missions stay unavailable, and meeting missions still require verification. Leave it `false` for normal progression, personalization and the live demo route.
+- Showroom mode: set `APP_UNLOCK_ALL=true` in `.env` (or the shell) to unlock every published mission, including audience-specific content, later levels and final tests, for testing or a free-roam showroom. Alternatively, sign in as `dev` / `changeme` and use the **All games** switch in the header to toggle it at runtime. Draft and hidden missions stay unavailable, and meeting missions still require verification. Leave `APP_UNLOCK_ALL=false` for normal progression, personalization and the live demo route.
 - Test login: `leader` / `changeme`. All roles are listed under [Roles and test logins](#roles-and-test-logins).
 - Leaders land on a general journey when one is available. Its daily sprint shows up to three upcoming tasks, the daily goal and the streak. Start or continue the sprint to open the next task. Below it, the topic dashboard shows the ten leadership topics of the brief with progress; a topic lists its missions (locked ones still open in path order). **Show the whole path** switches to the level path. The journey list is available via Back.
 - Demo route and release smoke checklist: [docs/DEMO.md](docs/DEMO.md).

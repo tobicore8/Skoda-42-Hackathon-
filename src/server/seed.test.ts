@@ -19,11 +19,16 @@ describe('buildSeedUsers', () => {
 
   it('creates one login per role with hashed passwords', () => {
     const users = buildSeedUsers(env);
-    expect(users.map((u) => u.role)).toEqual(['leader', 'hr', 'manager', 'admin', 'leader', 'leader', 'leader']);
+    expect(users.map((u) => u.role)).toEqual(['leader', 'hr', 'manager', 'admin', 'leader', 'leader', 'leader', 'leader']);
     const hr = users.find((u) => u.role === 'hr')!;
     expect(hr.username).toBe('hr');
     expect(hr.passwordHash).not.toContain('p2');
     expect(verifyPassword('p2', hr.passwordHash)).toBe(true);
+    const dev = users.find((u) => u.id === 'user-dev')!;
+    expect(dev.username).toBe('dev');
+    expect(dev.canUnlockAll).toBe(true);
+    expect(dev.unlockAll).toBe(false);
+    expect(users.filter((u) => u.canUnlockAll).map((u) => u.id)).toEqual(['user-dev']);
   });
 
   it('names every missing variable', () => {
