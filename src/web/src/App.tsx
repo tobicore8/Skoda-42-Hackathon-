@@ -3,15 +3,22 @@ import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { AssistantPanel } from './assistant/AssistantChat';
 import { JourneyList } from './journey/JourneyList';
 import { roleHome } from './role';
 
 export function App() {
   return (
     <I18nProvider>
+      <SkipLink />
       <Screens />
     </I18nProvider>
   );
+}
+
+function SkipLink() {
+  const { t } = useT();
+  return <a className="skip" href="#main">{t('a11y.skip')}</a>;
 }
 
 function Screens() {
@@ -56,7 +63,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
 
   return (
     <div className="page">
-      <main className="card">
+      <main id="main" className="card">
         <h1 className="brand">{t('app.name')}</h1>
         <h2>{t('login.title')}</h2>
         <form onSubmit={submit} className="form">
@@ -102,7 +109,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
       {home === 'management-dashboard' && <RolePlaceholder title={t('dashboard.manager.title')} description={t('dashboard.manager.description')} />}
       {home === 'admin' && (
         adminOpen
-          ? <div className="page"><main className="card wide path-card"><AdminPage onBack={() => setAdminOpen(false)} /></main></div>
+          ? <div className="page"><main id="main" className="card wide path-card"><AdminPage onBack={() => setAdminOpen(false)} /></main></div>
           : <AdminHome onOpen={() => setAdminOpen(true)} />
       )}
     </div>
@@ -112,9 +119,10 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
 function JourneyScreen({ journeyId, onBack }: { journeyId: string; onBack: () => void }) {
   return (
     <div className="page">
-      <main className="card wide path-card">
+      <main id="main" className="card wide path-card">
         <JourneyList journeyId={journeyId} onBack={onBack} />
       </main>
+      <AssistantPanel />
     </div>
   );
 }
@@ -129,7 +137,7 @@ function LeaderHome({ onOpen }: { onOpen: (id: string) => void }) {
 
   return (
     <div className="page">
-      <main className="card">
+      <main id="main" className="card">
         <h1 className="brand">{t('app.name')}</h1>
         <h2>{t('home.journeys')}</h2>
         {journeys?.length === 0 && <p>{t('home.empty')}</p>}
@@ -142,6 +150,7 @@ function LeaderHome({ onOpen }: { onOpen: (id: string) => void }) {
           ))}
         </ul>
       </main>
+      <AssistantPanel />
     </div>
   );
 }
@@ -150,7 +159,7 @@ function AdminHome({ onOpen }: { onOpen: () => void }) {
   const { t } = useT();
   return (
     <div className="page">
-      <main className="card">
+      <main id="main" className="card">
         <h1 className="brand">{t('admin.title')}</h1>
         <button type="button" className="button" onClick={onOpen}>{t('home.admin')}</button>
       </main>
@@ -161,7 +170,7 @@ function AdminHome({ onOpen }: { onOpen: () => void }) {
 function RolePlaceholder({ title, description }: { title: string; description: string }) {
   return (
     <div className="page">
-      <main className="card">
+      <main id="main" className="card">
         <h1 className="brand">{title}</h1>
         <p>{description}</p>
       </main>
