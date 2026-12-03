@@ -484,5 +484,8 @@
   "dreamTeam.insight.misfit": "{name} měl(a) úkol v oblasti „{skill}“ s malou zkušeností. Přiřazujte úkoly podle silných stránek nebo naplánujte podporu.",
   "dreamTeam.takeaways": "Co si odnést",
   "dreamTeam.again": "Zkusit jiný tým",
-  "dreamTeam.finish": "Dokončit"
+  "dreamTeam.finish": "Dokončit",
+  "motion.loading": "Načítání…",
+  "motion.saving": "Ukládání…",
+  "motion.missionDone": "Mise splněna"
 }

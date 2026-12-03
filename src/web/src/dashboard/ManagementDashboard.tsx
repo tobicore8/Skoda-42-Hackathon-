@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Kpis, Management } from '../../../server/management';
 import { fetchManagement } from '../api';
 import { Illustration } from '../components/Illustration';
+import { Skeleton } from '../components/Motion';
 import { useT, type MessageKey } from '../i18n';
 
 const percent = (v: number | null) => (v === null ? '–' : `${Math.round(v * 100)} %`);
@@ -25,7 +26,7 @@ export function ManagementDashboard({ onBack }: { onBack?: () => void }) {
 
   useEffect(() => { fetchManagement().then(setData).catch(() => setFailed(true)); }, []);
   if (failed) return <p className="error" role="alert">{t('error.network')}</p>;
-  if (!data) return null;
+  if (!data) return <Skeleton lines={2} cards={3} />;
 
   const columns = [
     ...(data.overall ? [{ key: 'overall', name: t('mgmt.overall'), kpis: data.overall }] : []),

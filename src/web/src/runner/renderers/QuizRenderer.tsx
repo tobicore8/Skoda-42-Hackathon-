@@ -71,16 +71,16 @@ export function QuizRenderer({ mission, onComplete }: RendererProps<'quiz'>) {
             {t(helpOpen ? 'assistant.close' : 'quiz.help')}
           </button>
           {helpOpen && (
-            <>
+            <div className="expand-in">
               <p className="muted small">{t('quiz.helpHint')}</p>
               <AssistantChat key={index} starterPrompts={[question.q]} context={l10n(question.q)} onAnswered={logAsked} />
-            </>
+            </div>
           )}
         </div>
       )}
       {/* Status region stays mounted so screen readers announce the feedback. */}
       <div role="status">{answered && (
-        <div className="quiz-explain">
+        <div className="quiz-explain expand-in">
           <p className="quiz-verdict">{t(right ? 'quiz.correct' : 'quiz.wrong')}</p>
           <p>{l10n(question.explain)}</p>
           {last ? (

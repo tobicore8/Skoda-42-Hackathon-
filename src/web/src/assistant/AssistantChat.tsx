@@ -4,6 +4,7 @@ import type { AssistantAnswer } from '../../../server/assistant';
 import type { L10n } from '../../../shared/types';
 import { askAssistant } from '../api';
 import { Illustration } from '../components/Illustration';
+import { Typing } from '../components/Motion';
 import { useT, type MessageKey } from '../i18n';
 import { askBody } from './askBody';
 import { SourceList } from '../runner/SourceList';
@@ -65,10 +66,10 @@ export function AssistantChat({ starterPrompts = [], context, onAnswered }: Prop
         />
         <button type="submit" className="button small" disabled={loading || !question.trim()}>{t('assistant.send')}</button>
       </form>
-      {loading && <p className="muted" role="status">{t('assistant.thinking')}</p>}
+      {loading && <Typing label={t('assistant.thinking')} />}
       {error && <p className="error" role="alert">{t(error)}</p>}
       {answer && !loading && (
-        <div className={`answer ${answer.mode}`} aria-live="polite">
+        <div className={`answer ${answer.mode} expand-in`} aria-live="polite">
           <div className="answer-head">
             <span className="assistant-avatar" aria-hidden="true">✦</span>
             <span className="badge">{t(BADGE[answer.mode])}</span>
@@ -95,7 +96,7 @@ export function AssistantPanel() {
       <button type="button" className="button secondary small" aria-expanded={open} onClick={() => setOpen(!open)}>
         {t(open ? 'assistant.close' : 'assistant.open')}
       </button>
-      {open && <AssistantChat />}
+      {open && <div className="expand-in"><AssistantChat /></div>}
     </aside>
   );
 }

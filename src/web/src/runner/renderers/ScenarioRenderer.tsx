@@ -3,6 +3,7 @@
 // The Boot & Wasser game and its scenario texts load only when such a mission opens.
 import { lazy, Suspense, type ComponentType } from 'react';
 import { findPart } from '../../../../modules/boot-wasser/parts';
+import { LoadingBar, Skeleton } from '../../components/Motion';
 import { useT } from '../../i18n';
 import { LeadershipDilemma } from '../dilemma/LeadershipDilemma';
 import { DreamTeam } from '../dream-team/DreamTeam';
@@ -38,7 +39,7 @@ export function ScenarioRenderer(props: RendererProps<'scenario'>) {
     );
   }
   return (
-    <Suspense fallback={<p className="muted">{t('scenario.loading')}</p>}>
+    <Suspense fallback={<><LoadingBar label={t('scenario.loading')} /><Skeleton lines={3} cards={2} /></>}>
       <ScenarioPlayer key={locale} pack={packId} role={role} chapter={chapterId} locale={locale}
         disabled={saving} onFinish={(result) => onComplete({ score: result.score })} />
     </Suspense>

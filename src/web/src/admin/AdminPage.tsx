@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { JourneySchema } from '../../../shared/schemas';
 import type { Journey, Mission, MissionType } from '../../../shared/types';
 import { createJourney, fetchJourney, fetchJourneys, saveJourney } from '../api';
+import { LoadingBar, Skeleton, SuccessCheck } from '../components/Motion';
 import { useT } from '../i18n';
 import { MissionRunner } from '../runner/MissionRunner';
 import { AiDraftPanel } from './AiDraftPanel';
@@ -44,7 +45,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
   const changed = JSON.stringify(draft) !== JSON.stringify(original);
 
   if (loadFailed) return <p className="error" role="alert">{t('error.network')}</p>;
-  if (!draft) return null;
+  if (!draft) return <Skeleton lines={3} cards={4} />;
 
   const edit = (next: Journey) => { setDraft(next); setSaved('idle'); };
   const mission = (id: string) => draft.missions.find((m) => m.id === id);
@@ -202,7 +203,8 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
           </div>
         )}
         {problems.length === 0 && <p className="muted">{t('admin.valid')}</p>}
-        {saved === 'saved' && <p role="status">{t('admin.saved')}</p>}
+        {saved === 'saving' && <LoadingBar label={t('motion.saving')} />}
+        {saved === 'saved' && <p role="status"><SuccessCheck>{t('admin.saved')}</SuccessCheck></p>}
         {saved === 'failed' && <p className="error" role="alert">{t('admin.saveFailed')}</p>}
         <button type="button" className="button" disabled={problems.length > 0 || !changed || saved === 'saving'} onClick={save}>{t('admin.save')}</button>
       </div>

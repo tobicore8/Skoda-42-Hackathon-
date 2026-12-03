@@ -484,5 +484,8 @@
   "dreamTeam.insight.misfit": "{name} had a task in {skill} with little experience in it. Match tasks to strengths or plan support.",
   "dreamTeam.takeaways": "Take away",
   "dreamTeam.again": "Try another team",
-  "dreamTeam.finish": "Finish"
+  "dreamTeam.finish": "Finish",
+  "motion.loading": "Loading…",
+  "motion.saving": "Saving…",
+  "motion.missionDone": "Mission complete"
 }

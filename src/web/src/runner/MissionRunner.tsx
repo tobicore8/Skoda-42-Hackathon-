@@ -4,6 +4,7 @@ import type { CompletionResult } from '../../../engine/progress';
 import type { Mission } from '../../../shared/types';
 import { useT, type MessageKey } from '../i18n';
 import { JourneyIdContext } from './context';
+import { LoadingBar } from '../components/Motion';
 import { pickRenderer, type RendererResult } from './pick';
 import { renderers } from './registry';
 import { SourceList } from './SourceList';
@@ -44,6 +45,7 @@ export function MissionRunner({ mission, journeyId, onComplete, onClose }: Props
 
   return (
     <section className="runner" aria-busy={saving}>
+      {saving && <LoadingBar label={t('motion.saving')} />}
       <header className="runner-head">
         <button type="button" className="button secondary small" onClick={onClose}>{t('runner.close')}</button>
         <span className="muted">{meta}</span>

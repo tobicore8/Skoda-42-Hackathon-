@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { SuccessCheck, useShake } from '../../components/Motion';
 import { useT } from '../../i18n';
 import { HINT_SCORE, isAccepted } from '../discovery';
 import type { RendererProps } from '../pick';
@@ -13,6 +14,7 @@ export function DiscoveryRenderer({ mission, onComplete }: RendererProps<'discov
   const [hintUsed, setHintUsed] = useState(false);
   const [wrong, setWrong] = useState(false);
   const [correct, setCorrect] = useState(false);
+  const [shake, playShake] = useShake();
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -20,7 +22,10 @@ export function DiscoveryRenderer({ mission, onComplete }: RendererProps<'discov
     if (isAccepted(answer, accepted)) {
       setCorrect(true);
       setWrong(false);
-    } else setWrong(true);
+    } else {
+      setWrong(true);
+      playShake();
+    }
   }
 
   return (
@@ -29,7 +34,8 @@ export function DiscoveryRenderer({ mission, onComplete }: RendererProps<'discov
       {link && SAFE_LINK.test(link) && <a href={link} target="_blank" rel="noreferrer">{t('discovery.link')}</a>}
       <label>
         {t('discovery.answer')}
-        <input value={answer} onChange={(e) => setAnswer(e.target.value)} disabled={correct} autoComplete="off" />
+        <input className={shake} value={answer} onChange={(e) => { setAnswer(e.target.value); setWrong(false); }} disabled={correct}
+          autoComplete="off" aria-invalid={wrong} />
       </label>
       {!hintUsed && !correct && (
         <button type="button" className="button secondary small" onClick={() => setHintUsed(true)}>{t('discovery.hintButton')}</button>
@@ -39,7 +45,7 @@ export function DiscoveryRenderer({ mission, onComplete }: RendererProps<'discov
       {correct
         ? (
           <>
-            <p className="notice" role="status">{t(hintUsed ? 'discovery.correctHint' : 'discovery.correct')}</p>
+            <p className="notice" role="status"><SuccessCheck>{t(hintUsed ? 'discovery.correctHint' : 'discovery.correct')}</SuccessCheck></p>
             <button type="button" className="button" onClick={() => onComplete({ score: hintUsed ? HINT_SCORE : 1 })}>{t('action.done')}</button>
           </>
         )
