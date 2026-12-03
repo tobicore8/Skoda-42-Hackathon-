@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run once inside the cloned repo after `gh auth login`: bash scripts/create_issues.sh
+# ALREADY RUN on 3 Dec 2026 (issues #3-#36). Do not run again, it would create duplicates.
+# Kept as a record. The scaffold issue (#1) was skipped because the work was already on main.
 set -u
 
 for l in area:platform area:missions area:scenario area:admin area:content area:ai area:analytics area:docs size:S size:M size:L prio:must prio:should prio:could contract; do gh label create "$l" --force >/dev/null 2>&1; done
@@ -42,7 +43,7 @@ One shared contract so all areas can work in parallel against mocks. See docs/KI
 
 > Blocks nearly everything. Target: 30 minutes.
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #2`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #3`.
 EOF_BODY
 gh issue create --title "i18n infrastructure (CS/EN) and language switch" --label "area:platform,size:S,prio:must" --milestone "M1 Skeleton (13:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -55,7 +56,7 @@ Czech and English are mandatory (slide 5). All UI strings via keys, all content 
 
 **Depends on:** #1
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #3`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #4`.
 EOF_BODY
 gh issue create --title "README: fill the template sections + reproducible test logins" --label "area:docs,size:S,prio:must" --milestone "M1 Skeleton (13:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -65,11 +66,11 @@ Judges must run it without asking us (golden rule). Keep the template's headings
 - [ ] Team, Prerequisites, Setup, Run pipeline, Run app (URL + test login), Architecture, Known limitations all filled
 - [ ] Test logins come from `.env.example` (`APP_ADMIN_*`, `APP_LEADER_*`) and are created by `make setup`
 - [ ] No absolute paths anywhere
-- [ ] Mention that Boot & Wasser existed before the event (see #5)
+- [ ] Mention that Boot & Wasser existed before the event (see #6)
 
 **Depends on:** #1
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #4`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #5`.
 EOF_BODY
 gh issue create --title "Import Boot & Wasser as module src/modules/boot-wasser" --label "area:scenario,size:M,prio:must" --milestone "M1 Skeleton (13:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -85,7 +86,7 @@ Bring the existing scenario game in as a self-contained module. State clearly in
 
 > Ask the organizers whether pre-built material is allowed. Do this in the first break.
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #5`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #6`.
 EOF_BODY
 gh issue create --title "Journey path view (levels, locked/unlocked/done, XP bar)" --label "area:platform,size:L,prio:must" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -97,9 +98,9 @@ The Duolingo-style path. This is the main lever for the criterion 'Gamification 
 - [ ] Shows XP, level, streak
 - [ ] Reads journey from API, works against sample.json mock
 
-**Depends on:** #2
+**Depends on:** #3
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #6`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #7`.
 EOF_BODY
 gh issue create --title "Mission runner shell + completion + unlock logic" --label "area:platform,size:M,prio:must" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -111,9 +112,9 @@ Opens a mission by type, records completion, unlocks the next ones.
 - [ ] Unlock logic as pure function with unit tests (requires, level gates)
 - [ ] Unknown type shows a clear error card, not a crash
 
-**Depends on:** #2
+**Depends on:** #3
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #7`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #8`.
 EOF_BODY
 gh issue create --title "Progress, XP, badges and streak engine (pure functions + tests)" --label "area:platform,size:M,prio:must" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -124,9 +125,9 @@ Game rules separate from the UI so they can be tested and changed.
 - [ ] XP per mission, level-up thresholds, at least 5 badges (e.g. first mission, first level, all types, 3-day streak, scenario survived)
 - [ ] Unit tests for each rule
 
-**Depends on:** #2
+**Depends on:** #3
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #8`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #9`.
 EOF_BODY
 gh issue create --title "Quiz renderer" --label "area:missions,size:S,prio:must" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -138,9 +139,9 @@ Multiple choice with explanation after answer.
 - [ ] Score returned to runner
 - [ ] CS/EN
 
-**Depends on:** #2
+**Depends on:** #3
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #9`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #11`.
 EOF_BODY
 gh issue create --title "Article/text renderer and video/podcast embed renderer" --label "area:missions,size:S,prio:must" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -151,9 +152,9 @@ Reading content and media content.
 - [ ] Video via `<video>` or embed URL, podcast via `<audio>`, both with transcript toggle
 - [ ] Marks done after scroll end or play end, plus manual 'Mark as done'
 
-**Depends on:** #2
+**Depends on:** #3
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #10`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #12`.
 EOF_BODY
 gh issue create --title "Reflect and Real-life action renderers" --label "area:missions,size:S,prio:must" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -164,9 +165,9 @@ Bridges learning and practice (slide 4: 'Meet your HRBP', 'Write your 3 learning
 - [ ] Action: instruction + checkbox or short note as proof, optional due hint
 - [ ] Both emit completion
 
-**Depends on:** #2
+**Depends on:** #3
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #11`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #13`.
 EOF_BODY
 gh issue create --title "Discovery task renderer" --label "area:missions,size:S,prio:should" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -177,9 +178,9 @@ gh issue create --title "Discovery task renderer" --label "area:missions,size:S,
 - [ ] Answer check against list of accepted keywords or a pick list
 - [ ] Hint costs XP
 
-**Depends on:** #2
+**Depends on:** #3
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #12`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #14`.
 EOF_BODY
 gh issue create --title "Scenario mission adapter" --label "area:scenario,size:M,prio:must" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -191,9 +192,9 @@ Connect a mission of type `scenario` to the Boot & Wasser module.
 - [ ] Capsizing does not block the journey: retry allowed, XP reduced
 - [ ] Shop and office roles both selectable via config
 
-**Depends on:** #5, #7
+**Depends on:** #6, #8
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #13`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #15`.
 EOF_BODY
 gh issue create --title "Admin API: auth, GET/PUT journey, validation" --label "area:admin,size:M,prio:must" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -205,9 +206,9 @@ Persistence for the admin view. Files in `config/journeys/*.json` are the source
 - [ ] Atomic file write, last version kept as `.bak`
 - [ ] Create new journey (`POST /api/journeys`)
 
-**Depends on:** #2
+**Depends on:** #3
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #14`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #16`.
 EOF_BODY
 gh issue create --title "Seed journey 1: 'First 90 days' (synthetic, CS + EN)" --label "area:content,size:L,prio:must" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -219,11 +220,11 @@ Content that shows every mission type on slide 3 topics. Synthetic only, no real
 - [ ] Each mission has `audience` tags for personalization
 - [ ] Validates against schema
 
-**Depends on:** #2
+**Depends on:** #3
 
 > Split by level across two people. Czech by a native speaker if available.
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #15`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #17`.
 EOF_BODY
 gh issue create --title "Admin UI: add, replace, move, hide missions; reorder levels" --label "area:admin,size:L,prio:must" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -236,9 +237,9 @@ Slide 5: 'Admin view to add, replace or move content'.
 - [ ] Live validation, preview button opens the mission in runner
 - [ ] Save writes via API; changes visible to a leader immediately
 
-**Depends on:** #14, #7
+**Depends on:** #16, #8
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #16`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #18`.
 EOF_BODY
 gh issue create --title "Personalization: onboarding questions filter the path" --label "area:platform,size:M,prio:should" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -249,9 +250,9 @@ First-time vs experienced leader, and office vs production (Teamsprecher/Meister
 - [ ] Missions are filtered or reordered by `audience` tags
 - [ ] Profile editable later, path updates
 
-**Depends on:** #6, #15
+**Depends on:** #7, #17
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #17`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #19`.
 EOF_BODY
 gh issue create --title "Slack ingest pipeline (pipelines/) -> data/processed/knowledge.json" --label "area:ai,size:M,prio:must" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -267,7 +268,7 @@ Required by the IT guidelines: raw files unchanged in data/raw, pipeline generat
 
 > Look at the actual Slack files first and report format and content to the team.
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #18`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #20`.
 EOF_BODY
 gh issue create --title "AI assistant: chat panel + assistant mission" --label "area:ai,size:L,prio:must" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -279,13 +280,13 @@ The 'AI / digital assistant interaction' format. Must work for judges without ou
 - [ ] Assistant mission type: task is to ask the assistant something and act on it (e.g. find the right contact)
 - [ ] Rate limit and 'no answer' behaviour; never invents policies
 
-**Depends on:** #18
+**Depends on:** #20
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #19`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #21`.
 EOF_BODY
 gh issue create --title "Event log + synthetic cohort seed" --label "area:analytics,size:M,prio:must" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
-Data basis for both dashboards (HR #33, management #34). Slide 2: 'Measurable: completion, time and leader feedback'.
+Data basis for both dashboards (HR #35, management #36). Slide 2: 'Measurable: completion, time and leader feedback'.
 
 ## Acceptance criteria
 - [ ] Events: login, mission_started/completed, level_passed/failed, meeting_verified, rating (thumbs + optional comment)
@@ -293,9 +294,9 @@ Data basis for both dashboards (HR #33, management #34). Slide 2: 'Measurable: c
 - [ ] `make setup` seeds a synthetic cohort of about 40 leaders over 3 units and 8 weeks, so dashboards are never empty
 - [ ] Seed is deterministic (fixed random seed) and uses invented names only
 
-**Depends on:** #7
+**Depends on:** #8
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #20`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #22`.
 EOF_BODY
 gh issue create --title "Second journey: 'Production leader' (Teamsprecher/Meister)" --label "area:content,size:M,prio:should" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -306,9 +307,9 @@ Proves 'Option to create another journey later' and our shopfloor differentiator
 - [ ] Uses the shop scenario chapters
 - [ ] Journey selector at login
 
-**Depends on:** #14, #13
+**Depends on:** #16, #15
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #21`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #23`.
 EOF_BODY
 gh issue create --title "Mobile/responsive and accessibility pass" --label "area:platform,size:M,prio:should" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -319,9 +320,9 @@ Slide 5: PC/Mobile.
 - [ ] Keyboard navigation and visible focus
 - [ ] Contrast check
 
-**Depends on:** #6
+**Depends on:** #7
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #22`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #24`.
 EOF_BODY
 gh issue create --title "Mock assets for video and podcast" --label "area:missions,size:S,prio:could" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -333,7 +334,7 @@ Short placeholder media so the demo does not show empty players.
 
 **Depends on:** -
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #23`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #25`.
 EOF_BODY
 gh issue create --title "README final + clean-clone test" --label "area:docs,size:S,prio:must" --milestone "M4 Polish & submit (Fri 08:00 freeze)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -346,7 +347,7 @@ Slide 7: 'clone your repo into an empty folder and run it following only the REA
 
 **Depends on:** all must
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #24`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #26`.
 EOF_BODY
 gh issue create --title "Smoke test: Safari + mobile + offline + demo route" --label "area:platform,size:S,prio:must" --milestone "M4 Polish & submit (Fri 08:00 freeze)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -359,7 +360,7 @@ No surprises on stage.
 
 **Depends on:** -
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #25`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #27`.
 EOF_BODY
 gh issue create --title "Pitch: 3-minute script + slides mapped to the 5 criteria" --label "area:docs,size:M,prio:must" --milestone "M4 Polish & submit (Fri 08:00 freeze)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -373,7 +374,7 @@ Presentations 11:00-12:30 on Fri.
 
 **Depends on:** -
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #26`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #28`.
 EOF_BODY
 gh issue create --title "Freeze 08:00, tag, repo visibility and collaborators" --label "area:platform,size:S,prio:must" --milestone "M4 Polish & submit (Fri 08:00 freeze)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -387,7 +388,7 @@ Submission Fri 10:30, last commit before counts.
 
 **Depends on:** -
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #27`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #29`.
 EOF_BODY
 gh issue create --title "Level final test: pass/fail, retry and review of weak topics" --label "area:platform,size:M,prio:must" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -400,9 +401,9 @@ Each level ends with a test (Level.finalTest). Duolingo-style: short tasks, then
 - [ ] Unit tests for scoring and unlock of next level
 - [ ] Scenario mission can be part of a finalTest (boss level)
 
-**Depends on:** #7, #9
+**Depends on:** #8, #11
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #28`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #30`.
 EOF_BODY
 gh issue create --title "Daily sprint home: today's session, daily goal, streak" --label "area:platform,size:M,prio:should" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -414,9 +415,9 @@ Short sprints like Duolingo: 'Today: 3 tasks, about 8 min'.
 - [ ] Session end shows XP summary and a small celebration
 - [ ] Uses Progress.dailyGoalMinutes and todayMinutes
 
-**Depends on:** #6, #8
+**Depends on:** #7, #9
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #29`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #31`.
 EOF_BODY
 gh issue create --title "Roles and seeded logins: leader, hr, manager, admin" --label "area:platform,size:M,prio:must" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -430,7 +431,7 @@ Four roles with role-based routing. Leaders see the journey, HR and managers see
 
 **Depends on:** #1
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #30`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #32`.
 EOF_BODY
 gh issue create --title "Meeting mission with QR verification" --label "area:missions,size:L,prio:must" --milestone "M2 Vertical slice (18:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -445,11 +446,11 @@ Real-life meeting that is proven by scanning the other person's QR code (HRBP, m
 - [ ] Seeded HRBP and mentor users so the demo works alone
 - [ ] Libraries pinned (a QR generator and a scanner such as html5-qrcode)
 
-**Depends on:** #7, #30
+**Depends on:** #8, #32
 
 > Test on a real phone before the pitch. If the camera fails on stage, use the code fallback.
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #31`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #33`.
 EOF_BODY
 gh issue create --title "Mini-game mission type (match and sort)" --label "area:missions,size:M,prio:should" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -461,9 +462,9 @@ Short game tasks between lessons: match contacts to roles, tools to purposes (va
 - [ ] Immediate right/wrong feedback, score returned to runner
 - [ ] Two example games in the seed journey (e.g. 'Who do I call?' and 'Sort your first week')
 
-**Depends on:** #2
+**Depends on:** #3
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #32`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #34`.
 EOF_BODY
 gh issue create --title "HR dashboard" --label "area:analytics,size:L,prio:must" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -476,9 +477,9 @@ For the HR role: where are my new leaders, who is stuck, which content works.
 - [ ] Filter by unit and journey
 - [ ] Individual leader detail view (HR only)
 
-**Depends on:** #20, #30
+**Depends on:** #22, #32
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #33`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #35`.
 EOF_BODY
 gh issue create --title "Management dashboard (aggregated, privacy-safe)" --label "area:analytics,size:M,prio:must" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
@@ -491,9 +492,9 @@ For managers: is onboarding working, without exposing individuals. Jury includes
 - [ ] Topic gaps: topics with the lowest quiz scores
 - [ ] Trend over the 8 seeded weeks
 
-**Depends on:** #20, #30
+**Depends on:** #22, #32
 
 > Explain the privacy design in one sentence in the pitch.
 
-Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #34`.
+Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #36`.
 EOF_BODY

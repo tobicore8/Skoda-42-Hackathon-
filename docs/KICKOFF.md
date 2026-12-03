@@ -12,17 +12,17 @@ What the brief demands (slides 5 and 8), and where we cover it:
 
 | Requirement | Our answer | Issues |
 |---|---|---|
-| Levels, missions, challenges, unlock | Journey path, unlock logic | #6, #7, #8 |
-| Mixed content types | 11 mission types incl. minigame and meeting | #9-#13, #19, #23, #31, #32 |
-| Real-life actions | Action, Reflect and Meeting missions (QR scan of the other person) | #11, #31 |
-| AI assistant | Assistant over Slack knowledge, works without key | #18, #19 |
-| Configurable content, admin view, another journey later | JSON journeys, admin UI, second journey | #14, #16, #21 |
-| CS and EN | i18n and `{en, cs}` content | #3 |
-| Personalization | Experience x environment | #17 |
-| Measurable | Events, HR dashboard, management dashboard (aggregated, k-anonymity) | #20, #33, #34 |
-| Differentiator | Shopfloor (Teamsprecher, Meister) and the scenario engine | #5, #13, #21 |
+| Levels, missions, challenges, unlock | Journey path, unlock logic | #7, #8, #9 |
+| Mixed content types | 11 mission types incl. minigame and meeting | #11-#15, #21, #25, #33, #34 |
+| Real-life actions | Action, Reflect and Meeting missions (QR scan of the other person) | #13, #33 |
+| AI assistant | Assistant over Slack knowledge, works without key | #20, #21 |
+| Configurable content, admin view, another journey later | JSON journeys, admin UI, second journey | #16, #18, #23 |
+| CS and EN | i18n and `{en, cs}` content | #4 |
+| Personalization | Experience x environment | #19 |
+| Measurable | Events, HR dashboard, management dashboard (aggregated, k-anonymity) | #22, #35, #36 |
+| Differentiator | Shopfloor (Teamsprecher, Meister) and the scenario engine | #6, #15, #23 |
 
-Evaluation (5 criteria, 25 points): Relevance, Innovation, Feasibility and technical quality, Presentation, Gamification and UX. The pitch (#26) maps one proof point to each.
+Evaluation (5 criteria, 25 points): Relevance, Innovation, Feasibility and technical quality, Presentation, Gamification and UX. The pitch (#28) maps one proof point to each.
 
 ## 2. Hard rules from the organizers (do not break)
 
@@ -68,7 +68,7 @@ docs/          KICKOFF.md, DEMO.md, ISSUES.md
 
 Config content is committed. Runtime data (users' progress) is not.
 
-## 4. Contract (lead writes this in issue #2, everyone codes against it)
+## 4. Contract (lead writes this in issue #3, everyone codes against it)
 
 ```ts
 export type L10n = { en: string; cs: string };
@@ -186,7 +186,7 @@ POST /api/assistant                   { question, locale } -> { answer, sources[
 
 ## 5. Workflow with git issues
 
-1. Lead creates the repo from the template and pushes the scaffold (#1, #2). **Nobody else pushes before that.**
+1. Lead creates the repo from the template and pushes the scaffold (#1, #3). **Nobody else pushes before that.**
 2. Lead runs `bash scripts/create_issues.sh` once (needs `gh auth login`). 34 issues, 4 milestones.
 3. Everyone assigns themselves one issue and sets it to "in progress" by commenting. One issue per person at a time.
 4. Branch `area/short-name` from `main`. Small PRs, at least one review (quick look is enough), squash merge.
@@ -208,7 +208,7 @@ Cut order if time runs out (cut from the bottom): mock media, accessibility pass
 
 | People | Split |
 |---|---|
-| 3 | A: platform, runner, engine (#1-3, #6-8, #13). B: admin API and UI, content (#14, #15, #16, #21). C: missions, assistant, pipeline, docs (#9-12, #18, #19, #4, #24) |
+| 3 | A: platform, runner, engine (#1, #3, #4, #7-9, #15). B: admin API and UI, content (#16, #17, #18, #23). C: missions, assistant, pipeline, docs (#11-14, #20, #21, #5, #26) |
 | 4 | A: platform and runner. B: admin. C: missions and content. D: AI pipeline, assistant, analytics |
 | 5-6 | add: E content and Czech copy, F pitch, README, QA, demo |
 
@@ -216,19 +216,19 @@ Rule of thumb: the lead should not own the most issues. The lead owns contract a
 
 ## 7. Assistant and Slack data
 
-- First step for whoever owns #18: open the Slack files, and tell the team what format and content they have (channels, FAQs, documents?). The assistant and some discovery tasks depend on it.
+- First step for whoever owns #20: open the Slack files, and tell the team what format and content they have (channels, FAQs, documents?). The assistant and some discovery tasks depend on it.
 - Retrieval first. No API key needed to run: chunks, keyword or embedding-free scoring, answer with the best passages and source labels.
 - If `LLM_API_KEY` is set, use the model with `config/prompts/assistant.md` and the retrieved chunks. The prompt forbids inventing policies and says to answer "I don't know, ask your HRBP" when no chunk fits.
 - Raw Slack text must not end up in committed files, screenshots in the pitch, or the README.
 
 ## 8. Prompts for Claude Code
 
-**Lead, first session (scaffold, issues #1 and #2):**
+**Lead, first session (scaffold, issues #1 and #3):**
 
 ```
 Read AGENTS.md, README.md, Makefile, .env.example, .gitignore and docs/KICKOFF.md completely.
 Extend the template, do not replace it. Keep the README headings and fill them in.
-Do issues #1 and #2 ONLY (see docs/ISSUES.md). No features.
+Do issues #1 and #3 ONLY (see docs/ISSUES.md). No features.
 Implement the Makefile targets (setup, ingest stub, run, test, build), the TypeScript scaffold
 (src/web React+Vite, src/server Express, src/shared), the contract exactly as in section 4,
 zod schemas, config/journeys/sample.json (2 missions of each of the 11 types, EN and CS, plus a

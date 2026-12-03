@@ -1,6 +1,6 @@
 # Issue plan: Škoda hackathon repo
 
-Numbers match the creation order of `scripts/create_issues.sh`. Labels: `area:*`, `size:S/M/L`, `prio:must/should/could`.
+Numbers are the GitHub issue numbers. #1 (scaffold) was done directly on main, so it has no issue; GitHub gave number 1 to the scaffold fix PR. #2 and #10 are PRs too. Labels: `area:*`, `size:S/M/L`, `prio:must/should/could`.
 
 
 ## M1 Skeleton (13:00)
@@ -21,7 +21,7 @@ Working skeleton everybody can pull in 20 minutes. Template already has Makefile
 
 _Note: Lead does this FIRST, alone, then everyone pulls._
 
-### #2 Freeze the data contract: src/shared/types.ts + zod schemas + sample journey.json
+### #3 Freeze the data contract: src/shared/types.ts + zod schemas + sample journey.json
 `area:platform` `size:S` `prio:must` · depends on: #1
 
 One shared contract so all areas can work in parallel against mocks. See docs/KICKOFF.md section 'Contract'.
@@ -33,7 +33,7 @@ One shared contract so all areas can work in parallel against mocks. See docs/KI
 
 _Note: Blocks nearly everything. Target: 30 minutes._
 
-### #3 i18n infrastructure (CS/EN) and language switch
+### #4 i18n infrastructure (CS/EN) and language switch
 `area:platform` `size:S` `prio:must` · depends on: #1
 
 Czech and English are mandatory (slide 5). All UI strings via keys, all content fields as {en, cs}.
@@ -42,7 +42,7 @@ Czech and English are mandatory (slide 5). All UI strings via keys, all content 
 - [ ] Language switch in header, choice persisted
 - [ ] Missing key falls back to EN and logs a warning in dev
 
-### #4 README: fill the template sections + reproducible test logins
+### #5 README: fill the template sections + reproducible test logins
 `area:docs` `size:S` `prio:must` · depends on: #1
 
 Judges must run it without asking us (golden rule). Keep the template's headings.
@@ -50,9 +50,9 @@ Judges must run it without asking us (golden rule). Keep the template's headings
 - [ ] Team, Prerequisites, Setup, Run pipeline, Run app (URL + test login), Architecture, Known limitations all filled
 - [ ] Test logins come from `.env.example` (`APP_ADMIN_*`, `APP_LEADER_*`) and are created by `make setup`
 - [ ] No absolute paths anywhere
-- [ ] Mention that Boot & Wasser existed before the event (see #5)
+- [ ] Mention that Boot & Wasser existed before the event (see #6)
 
-### #5 Import Boot & Wasser as module src/modules/boot-wasser
+### #6 Import Boot & Wasser as module src/modules/boot-wasser
 `area:scenario` `size:M` `prio:must` · depends on: #1
 
 Bring the existing scenario game in as a self-contained module. State clearly in README that it is an existing base we built before the event (confirm with organizers).
@@ -67,8 +67,8 @@ _Note: Ask the organizers whether pre-built material is allowed. Do this in the 
 
 ## M2 Vertical slice (18:00)
 
-### #6 Journey path view (levels, locked/unlocked/done, XP bar)
-`area:platform` `size:L` `prio:must` · depends on: #2
+### #7 Journey path view (levels, locked/unlocked/done, XP bar)
+`area:platform` `size:L` `prio:must` · depends on: #3
 
 The Duolingo-style path. This is the main lever for the criterion 'Gamification & UX'.
 
@@ -77,8 +77,8 @@ The Duolingo-style path. This is the main lever for the criterion 'Gamification 
 - [ ] Shows XP, level, streak
 - [ ] Reads journey from API, works against sample.json mock
 
-### #7 Mission runner shell + completion + unlock logic
-`area:platform` `size:M` `prio:must` · depends on: #2
+### #8 Mission runner shell + completion + unlock logic
+`area:platform` `size:M` `prio:must` · depends on: #3
 
 Opens a mission by type, records completion, unlocks the next ones.
 
@@ -87,8 +87,8 @@ Opens a mission by type, records completion, unlocks the next ones.
 - [ ] Unlock logic as pure function with unit tests (requires, level gates)
 - [ ] Unknown type shows a clear error card, not a crash
 
-### #8 Progress, XP, badges and streak engine (pure functions + tests)
-`area:platform` `size:M` `prio:must` · depends on: #2
+### #9 Progress, XP, badges and streak engine (pure functions + tests)
+`area:platform` `size:M` `prio:must` · depends on: #3
 
 Game rules separate from the UI so they can be tested and changed.
 
@@ -96,8 +96,8 @@ Game rules separate from the UI so they can be tested and changed.
 - [ ] XP per mission, level-up thresholds, at least 5 badges (e.g. first mission, first level, all types, 3-day streak, scenario survived)
 - [ ] Unit tests for each rule
 
-### #9 Quiz renderer
-`area:missions` `size:S` `prio:must` · depends on: #2
+### #11 Quiz renderer
+`area:missions` `size:S` `prio:must` · depends on: #3
 
 Multiple choice with explanation after answer.
 
@@ -106,8 +106,8 @@ Multiple choice with explanation after answer.
 - [ ] Score returned to runner
 - [ ] CS/EN
 
-### #10 Article/text renderer and video/podcast embed renderer
-`area:missions` `size:S` `prio:must` · depends on: #2
+### #12 Article/text renderer and video/podcast embed renderer
+`area:missions` `size:S` `prio:must` · depends on: #3
 
 Reading content and media content.
 
@@ -115,8 +115,8 @@ Reading content and media content.
 - [ ] Video via `<video>` or embed URL, podcast via `<audio>`, both with transcript toggle
 - [ ] Marks done after scroll end or play end, plus manual 'Mark as done'
 
-### #11 Reflect and Real-life action renderers
-`area:missions` `size:S` `prio:must` · depends on: #2
+### #13 Reflect and Real-life action renderers
+`area:missions` `size:S` `prio:must` · depends on: #3
 
 Bridges learning and practice (slide 4: 'Meet your HRBP', 'Write your 3 learnings').
 
@@ -124,8 +124,8 @@ Bridges learning and practice (slide 4: 'Meet your HRBP', 'Write your 3 learning
 - [ ] Action: instruction + checkbox or short note as proof, optional due hint
 - [ ] Both emit completion
 
-### #12 Discovery task renderer
-`area:missions` `size:S` `prio:should` · depends on: #2
+### #14 Discovery task renderer
+`area:missions` `size:S` `prio:should` · depends on: #3
 
 'Find the right policy, tool or contact' (slide 4).
 
@@ -133,8 +133,8 @@ Bridges learning and practice (slide 4: 'Meet your HRBP', 'Write your 3 learning
 - [ ] Answer check against list of accepted keywords or a pick list
 - [ ] Hint costs XP
 
-### #13 Scenario mission adapter
-`area:scenario` `size:M` `prio:must` · depends on: #5, #7
+### #15 Scenario mission adapter
+`area:scenario` `size:M` `prio:must` · depends on: #6, #8
 
 Connect a mission of type `scenario` to the Boot & Wasser module.
 
@@ -143,8 +143,8 @@ Connect a mission of type `scenario` to the Boot & Wasser module.
 - [ ] Capsizing does not block the journey: retry allowed, XP reduced
 - [ ] Shop and office roles both selectable via config
 
-### #14 Admin API: auth, GET/PUT journey, validation
-`area:admin` `size:M` `prio:must` · depends on: #2
+### #16 Admin API: auth, GET/PUT journey, validation
+`area:admin` `size:M` `prio:must` · depends on: #3
 
 Persistence for the admin view. Files in `config/journeys/*.json` are the source of truth.
 
@@ -153,8 +153,8 @@ Persistence for the admin view. Files in `config/journeys/*.json` are the source
 - [ ] Atomic file write, last version kept as `.bak`
 - [ ] Create new journey (`POST /api/journeys`)
 
-### #15 Seed journey 1: 'First 90 days' (synthetic, CS + EN)
-`area:content` `size:L` `prio:must` · depends on: #2
+### #17 Seed journey 1: 'First 90 days' (synthetic, CS + EN)
+`area:content` `size:L` `prio:must` · depends on: #3
 
 Content that shows every mission type on slide 3 topics. Synthetic only, no real Škoda or personal data.
 
@@ -165,8 +165,8 @@ Content that shows every mission type on slide 3 topics. Synthetic only, no real
 
 _Note: Split by level across two people. Czech by a native speaker if available._
 
-### #28 Level final test: pass/fail, retry and review of weak topics
-`area:platform` `size:M` `prio:must` · depends on: #7, #9
+### #30 Level final test: pass/fail, retry and review of weak topics
+`area:platform` `size:M` `prio:must` · depends on: #8, #11
 
 Each level ends with a test (Level.finalTest). Duolingo-style: short tasks, then a check.
 
@@ -176,7 +176,7 @@ Each level ends with a test (Level.finalTest). Duolingo-style: short tasks, then
 - [ ] Unit tests for scoring and unlock of next level
 - [ ] Scenario mission can be part of a finalTest (boss level)
 
-### #30 Roles and seeded logins: leader, hr, manager, admin
+### #32 Roles and seeded logins: leader, hr, manager, admin
 `area:platform` `size:M` `prio:must` · depends on: #1
 
 Four roles with role-based routing. Leaders see the journey, HR and managers see their dashboards, admin edits content.
@@ -186,8 +186,8 @@ Four roles with role-based routing. Leaders see the journey, HR and managers see
 - [ ] Login redirects by role; API enforces role on every protected route
 - [ ] Header shows role and language switch
 
-### #31 Meeting mission with QR verification
-`area:missions` `size:L` `prio:must` · depends on: #7, #30
+### #33 Meeting mission with QR verification
+`area:missions` `size:L` `prio:must` · depends on: #8, #32
 
 Real-life meeting that is proven by scanning the other person's QR code (HRBP, mentor, manager, peer). Slide 4: 'Meet your HR Business Partner'.
 
@@ -204,8 +204,8 @@ _Note: Test on a real phone before the pitch. If the camera fails on stage, use 
 
 ## M3 Feature complete (23:00)
 
-### #16 Admin UI: add, replace, move, hide missions; reorder levels
-`area:admin` `size:L` `prio:must` · depends on: #14, #7
+### #18 Admin UI: add, replace, move, hide missions; reorder levels
+`area:admin` `size:L` `prio:must` · depends on: #16, #8
 
 Slide 5: 'Admin view to add, replace or move content'.
 
@@ -215,8 +215,8 @@ Slide 5: 'Admin view to add, replace or move content'.
 - [ ] Live validation, preview button opens the mission in runner
 - [ ] Save writes via API; changes visible to a leader immediately
 
-### #17 Personalization: onboarding questions filter the path
-`area:platform` `size:M` `prio:should` · depends on: #6, #15
+### #19 Personalization: onboarding questions filter the path
+`area:platform` `size:M` `prio:should` · depends on: #7, #17
 
 First-time vs experienced leader, and office vs production (Teamsprecher/Meister).
 
@@ -224,7 +224,7 @@ First-time vs experienced leader, and office vs production (Teamsprecher/Meister
 - [ ] Missions are filtered or reordered by `audience` tags
 - [ ] Profile editable later, path updates
 
-### #18 Slack ingest pipeline (pipelines/) -> data/processed/knowledge.json
+### #20 Slack ingest pipeline (pipelines/) -> data/processed/knowledge.json
 `area:ai` `size:M` `prio:must` · depends on: -
 
 Required by the IT guidelines: raw files unchanged in data/raw, pipeline generates processed data.
@@ -236,8 +236,8 @@ Required by the IT guidelines: raw files unchanged in data/raw, pipeline generat
 
 _Note: Look at the actual Slack files first and report format and content to the team._
 
-### #19 AI assistant: chat panel + assistant mission
-`area:ai` `size:L` `prio:must` · depends on: #18
+### #21 AI assistant: chat panel + assistant mission
+`area:ai` `size:L` `prio:must` · depends on: #20
 
 The 'AI / digital assistant interaction' format. Must work for judges without our keys.
 
@@ -246,18 +246,18 @@ The 'AI / digital assistant interaction' format. Must work for judges without ou
 - [ ] Assistant mission type: task is to ask the assistant something and act on it (e.g. find the right contact)
 - [ ] Rate limit and 'no answer' behaviour; never invents policies
 
-### #20 Event log + synthetic cohort seed
-`area:analytics` `size:M` `prio:must` · depends on: #7
+### #22 Event log + synthetic cohort seed
+`area:analytics` `size:M` `prio:must` · depends on: #8
 
-Data basis for both dashboards (HR #33, management #34). Slide 2: 'Measurable: completion, time and leader feedback'.
+Data basis for both dashboards (HR #35, management #36). Slide 2: 'Measurable: completion, time and leader feedback'.
 
 - [ ] Events: login, mission_started/completed, level_passed/failed, meeting_verified, rating (thumbs + optional comment)
 - [ ] `POST /api/events`, stored in data/runtime
 - [ ] `make setup` seeds a synthetic cohort of about 40 leaders over 3 units and 8 weeks, so dashboards are never empty
 - [ ] Seed is deterministic (fixed random seed) and uses invented names only
 
-### #21 Second journey: 'Production leader' (Teamsprecher/Meister)
-`area:content` `size:M` `prio:should` · depends on: #14, #13
+### #23 Second journey: 'Production leader' (Teamsprecher/Meister)
+`area:content` `size:M` `prio:should` · depends on: #16, #15
 
 Proves 'Option to create another journey later' and our shopfloor differentiator.
 
@@ -265,8 +265,8 @@ Proves 'Option to create another journey later' and our shopfloor differentiator
 - [ ] Uses the shop scenario chapters
 - [ ] Journey selector at login
 
-### #22 Mobile/responsive and accessibility pass
-`area:platform` `size:M` `prio:should` · depends on: #6
+### #24 Mobile/responsive and accessibility pass
+`area:platform` `size:M` `prio:should` · depends on: #7
 
 Slide 5: PC/Mobile.
 
@@ -274,7 +274,7 @@ Slide 5: PC/Mobile.
 - [ ] Keyboard navigation and visible focus
 - [ ] Contrast check
 
-### #23 Mock assets for video and podcast
+### #25 Mock assets for video and podcast
 `area:missions` `size:S` `prio:could` · depends on: -
 
 Short placeholder media so the demo does not show empty players.
@@ -282,8 +282,8 @@ Short placeholder media so the demo does not show empty players.
 - [ ] One short video, one audio file, in `public/media`, no real people or Škoda material
 - [ ] Licensed or self-made, noted in README
 
-### #29 Daily sprint home: today's session, daily goal, streak
-`area:platform` `size:M` `prio:should` · depends on: #6, #8
+### #31 Daily sprint home: today's session, daily goal, streak
+`area:platform` `size:M` `prio:should` · depends on: #7, #9
 
 Short sprints like Duolingo: 'Today: 3 tasks, about 8 min'.
 
@@ -292,8 +292,8 @@ Short sprints like Duolingo: 'Today: 3 tasks, about 8 min'.
 - [ ] Session end shows XP summary and a small celebration
 - [ ] Uses Progress.dailyGoalMinutes and todayMinutes
 
-### #32 Mini-game mission type (match and sort)
-`area:missions` `size:M` `prio:should` · depends on: #2
+### #34 Mini-game mission type (match and sort)
+`area:missions` `size:M` `prio:should` · depends on: #3
 
 Short game tasks between lessons: match contacts to roles, tools to purposes (variant `match`), or sort priorities (variant `sort`).
 
@@ -302,8 +302,8 @@ Short game tasks between lessons: match contacts to roles, tools to purposes (va
 - [ ] Immediate right/wrong feedback, score returned to runner
 - [ ] Two example games in the seed journey (e.g. 'Who do I call?' and 'Sort your first week')
 
-### #33 HR dashboard
-`area:analytics` `size:L` `prio:must` · depends on: #20, #30
+### #35 HR dashboard
+`area:analytics` `size:L` `prio:must` · depends on: #22, #32
 
 For the HR role: where are my new leaders, who is stuck, which content works.
 
@@ -313,8 +313,8 @@ For the HR role: where are my new leaders, who is stuck, which content works.
 - [ ] Filter by unit and journey
 - [ ] Individual leader detail view (HR only)
 
-### #34 Management dashboard (aggregated, privacy-safe)
-`area:analytics` `size:M` `prio:must` · depends on: #20, #30
+### #36 Management dashboard (aggregated, privacy-safe)
+`area:analytics` `size:M` `prio:must` · depends on: #22, #32
 
 For managers: is onboarding working, without exposing individuals. Jury includes IT security and GDPR, so this matters.
 
@@ -329,7 +329,7 @@ _Note: Explain the privacy design in one sentence in the pitch._
 
 ## M4 Polish & submit (Fri 08:00 freeze)
 
-### #24 README final + clean-clone test
+### #26 README final + clean-clone test
 `area:docs` `size:S` `prio:must` · depends on: all must
 
 Slide 7: 'clone your repo into an empty folder and run it following only the README'.
@@ -338,7 +338,7 @@ Slide 7: 'clone your repo into an empty folder and run it following only the REA
 - [ ] Test logins, prerequisites, known limitations listed
 - [ ] `.env.example` complete
 
-### #25 Smoke test: Safari + mobile + offline + demo route
+### #27 Smoke test: Safari + mobile + offline + demo route
 `area:platform` `size:S` `prio:must` · depends on: -
 
 No surprises on stage.
@@ -347,7 +347,7 @@ No surprises on stage.
 - [ ] Demo route written in docs/DEMO.md with expected screen per step
 - [ ] Fallback: screen recording of the full route stored outside the repo
 
-### #26 Pitch: 3-minute script + slides mapped to the 5 criteria
+### #28 Pitch: 3-minute script + slides mapped to the 5 criteria
 `area:docs` `size:M` `prio:must` · depends on: -
 
 Presentations 11:00-12:30 on Fri.
@@ -357,7 +357,7 @@ Presentations 11:00-12:30 on Fri.
 - [ ] Roles: who speaks, who clicks
 - [ ] Rehearsed twice with timer
 
-### #27 Freeze 08:00, tag, repo visibility and collaborators
+### #29 Freeze 08:00, tag, repo visibility and collaborators
 `area:platform` `size:S` `prio:must` · depends on: -
 
 Submission Fri 10:30, last commit before counts.
