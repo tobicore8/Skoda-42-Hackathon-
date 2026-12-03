@@ -1,5 +1,5 @@
 // Admin view: tree of levels and missions, mission form, live validation, preview and save.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { JourneySchema } from '../../../shared/schemas';
 import type { Journey, Mission, MissionType, L10n } from '../../../shared/types';
 import { createJourney, fetchJourney, fetchJourneys, saveJourney } from '../api';
@@ -26,6 +26,17 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
   const [newWhere, setNewWhere] = useState('0:lessons');
   const [saved, setSaved] = useState<Saved>('idle');
   const [loadFailed, setLoadFailed] = useState(false);
+  const editorRef = useRef<HTMLDivElement>(null);
+
+  const revealEditor = () => {
+    requestAnimationFrame(() => {
+      const el = editorRef.current;
+      if (!el) return;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      el.focus({ preventScroll: true });
+    });
+  };
 
   const open = (id: string) => {
     setSelected(null);
@@ -158,6 +169,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
                 edit(addMission(draft, templateFor(newType, id), places.find((p) => p.key === newWhere)!.where));
                 setSelected(id);
                 setPreviewing(false);
+                revealEditor();
               }}
             >{t('admin.add')}</button>
           </div>
@@ -167,11 +179,12 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
               edit(addMission(draft, { ...m, id }, places.find((p) => p.key === newWhere)!.where));
               setSelected(id);
               setPreviewing(false);
+              revealEditor();
             }}
           />
         </div>
 
-        <div>
+        <div ref={editorRef} tabIndex={-1}>
           {current && !previewing && (
             <>
               <div className="row">

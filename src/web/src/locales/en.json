@@ -307,6 +307,7 @@
   "admin.aiFailed": "Could not create a draft. Are you signed in as admin or HR?",
   "admin.aiNoSources": "No source material yet. Run make ingest.",
   "admin.aiReview": "AI draft: check the facts against the source and have a native speaker check the Czech, then publish and save.",
+  "admin.mockReview": "Draft built without AI: rewrite in your own words and translate the Czech fields, then publish and save.",
   "admin.draftNote": "Draft: leaders do not see it until you publish and save.",
   "admin.draft": "draft",
   "admin.publish": "Publish",

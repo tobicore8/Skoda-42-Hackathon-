@@ -13,6 +13,8 @@ export type DraftType = (typeof DRAFT_TYPES)[number];
 
 /** Stays in the Czech summary until HR removes it, so an unchecked translation is visible even after publishing. */
 export const CS_REVIEW_MARK = '[AI: ke kontrole rodilým mluvčím]';
+/** Marks untranslated text in mock (non-AI) Czech fields so it never pretends to be finished Czech (#136). */
+export const CS_TRANSLATE_MARK = '[K překladu]';
 
 export interface DraftRequest { chunk: KnowledgeChunk; type: DraftType; sentenceIndex?: number; fact?: string }
 
@@ -55,22 +57,22 @@ export async function buildDraft(request: DraftRequest, llm: LlmConfig, system: 
   return mockDraft(base, fact, chunk.title);
 }
 
-// The fact stays in its source language in both fields: HR rewrites and translates before publishing.
+// Without an AI key, mark every Czech field clearly for translation so it never pretends to be Czech (#136).
 function mockDraft(base: Omit<Mission, 'type' | 'topic' | 'title' | 'summary' | 'config'> & { type: DraftType }, fact: string, title: string): Mission {
-  const both = (s: string) => ({ en: s, cs: s });
-  const common = { ...base, topic: 'leadership' as const, title: both(title) };
+  const toTranslate = (s: string) => ({ en: s, cs: `${CS_TRANSLATE_MARK} ${s}` });
+  const common = { ...base, topic: 'leadership' as const, title: toTranslate(title) };
   if (base.type === 'action') {
     return {
       ...common, type: 'action',
       summary: { en: 'Draft built without AI. Rewrite before publishing.', cs: 'Koncept vytvořený bez AI. Před zveřejněním přepište.' },
-      config: { instruction: { en: `Put this into practice this week: ${fact}`, cs: `Vyzkoušejte to tento týden v praxi: ${fact}` }, proof: 'note' },
+      config: { instruction: { en: `Put this into practice this week: ${fact}`, cs: `${CS_TRANSLATE_MARK} Vyzkoušejte to tento týden v praxi: ${fact}` }, proof: 'note' },
     };
   }
   if (base.type === 'article') {
     return {
       ...common, type: 'article',
       summary: { en: 'Draft built without AI. Rewrite before publishing.', cs: 'Koncept vytvořený bez AI. Před zveřejněním přepište.' },
-      config: { body: both(fact) },
+      config: { body: toTranslate(fact) },
     };
   }
   return {
@@ -78,10 +80,10 @@ function mockDraft(base: Omit<Mission, 'type' | 'topic' | 'title' | 'summary' | 
     summary: { en: 'Draft built without AI. Rewrite before publishing.', cs: 'Koncept vytvořený bez AI. Před zveřejněním přepište.' },
     config: {
       questions: [{
-        q: { en: `Is this correct? "${fact}"`, cs: `Je to pravda? „${fact}“` },
+        q: { en: `Is this correct? "${fact}"`, cs: `${CS_TRANSLATE_MARK} Je to pravda? „${fact}“` },
         options: [{ en: 'Yes', cs: 'Ano' }, { en: 'No', cs: 'Ne' }],
         correct: 0,
-        explain: both(fact),
+        explain: toTranslate(fact),
       }],
     },
   };

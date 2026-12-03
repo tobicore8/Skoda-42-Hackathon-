@@ -307,6 +307,7 @@
   "admin.aiFailed": "Návrh se nepodařilo vytvořit. Jste přihlášeni jako admin nebo HR?",
   "admin.aiNoSources": "Zatím žádné zdrojové materiály. Spusťte make ingest.",
   "admin.aiReview": "Návrh od AI: ověřte fakta podle zdroje a nechte češtinu zkontrolovat rodilým mluvčím, pak zveřejněte a uložte.",
+  "admin.mockReview": "Koncept vytvořený bez AI: přepište vlastními slovy a přeložte česká pole, pak zveřejněte a uložte.",
   "admin.draftNote": "Koncept: lídři ho neuvidí, dokud ho nezveřejníte a neuložíte.",
   "admin.draft": "koncept",
   "admin.publish": "Zveřejnit",

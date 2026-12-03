@@ -8,6 +8,20 @@ import { useT } from '../i18n';
 const DRAFT_TYPES = ['quiz', 'article', 'action'] as const;
 type DraftType = (typeof DRAFT_TYPES)[number];
 
+/** Prefers the first full statement over a short heading fragment when picking a default key sentence (#136). */
+export function defaultSentenceIndex(sentences: string[]): number {
+  const full = sentences.findIndex((s) => {
+    const trimmed = s.trim();
+    return /[.!]$/.test(trimmed) && !/[?:]$/.test(trimmed) && trimmed.split(/\s+/).length >= 5;
+  });
+  if (full >= 0) return full;
+  const long = sentences.findIndex((s) => {
+    const trimmed = s.trim();
+    return trimmed.split(/\s+/).length >= 5 && !/[?:]$/.test(trimmed);
+  });
+  return long >= 0 ? long : 0;
+}
+
 export function AiDraftPanel({ onDraft }: { onDraft: (mission: Mission) => void }) {
   const { t } = useT();
   const [sources, setSources] = useState<DraftSource[] | null>(null);
@@ -18,7 +32,11 @@ export function AiDraftPanel({ onDraft }: { onDraft: (mission: Mission) => void 
   const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'invalid' | 'limited'>('idle');
 
   useEffect(() => {
-    fetchSources().then((list) => { setSources(list); setSourceId(list[0]?.id ?? ''); }).catch(() => setState('failed'));
+    fetchSources().then((list) => {
+      setSources(list);
+      setSourceId(list[0]?.id ?? '');
+      setSentence(defaultSentenceIndex(list[0]?.sentences ?? []));
+    }).catch(() => setState('failed'));
   }, []);
 
   const source = sources?.find((s) => s.id === sourceId);
@@ -43,7 +61,12 @@ export function AiDraftPanel({ onDraft }: { onDraft: (mission: Mission) => void 
       {source && (
         <>
           <label className="line">{t('admin.aiSource')}
-            <select value={sourceId} onChange={(e) => { setSourceId(e.target.value); setSentence(0); }}>
+            <select value={sourceId} onChange={(e) => {
+              const nextId = e.target.value;
+              setSourceId(nextId);
+              const next = sources?.find((s) => s.id === nextId);
+              setSentence(defaultSentenceIndex(next?.sentences ?? []));
+            }}>
               {sources!.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
           </label>

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { KnowledgeChunk } from '../../pipelines/knowledge';
 import { MissionSchema } from '../shared/schemas';
-import { buildDraft, CS_REVIEW_MARK } from './drafts';
+import { buildDraft, CS_REVIEW_MARK, CS_TRANSLATE_MARK } from './drafts';
 import { MAX_EXCERPT_CHARS } from './llm';
 
 // Synthetic chunk written for the test. Not organizer material.
@@ -19,11 +19,18 @@ const geminiReply = (data: unknown) => ({
 const l = (s: string) => ({ en: s, cs: `${s} (cs)` });
 
 describe('buildDraft', () => {
-  it.each(['article', 'quiz', 'action'] as const)('builds a valid %s draft without a key (mock mode)', async (type) => {
+  it.each(['article', 'quiz', 'action'] as const)('builds a valid %s draft without a key (mock mode) and marks CS for translation', async (type) => {
     const draft = await buildDraft({ chunk, sentenceIndex: 0, type }, off, 'system');
     expect(MissionSchema.parse(draft)).toBeTruthy();
     expect(draft).toMatchObject({ type, status: 'draft', origin: 'ai', sources: ['vacation/slide-2'] });
     expect(JSON.stringify(draft)).toContain('Plan the team vacation in January.');
+    expect(draft.title.cs.startsWith(CS_TRANSLATE_MARK)).toBe(true);
+    if (draft.type === 'article') expect(draft.config.body.cs.startsWith(CS_TRANSLATE_MARK)).toBe(true);
+    if (draft.type === 'action') expect(draft.config.instruction.cs.startsWith(CS_TRANSLATE_MARK)).toBe(true);
+    if (draft.type === 'quiz') {
+      expect(draft.config.questions[0].q.cs.startsWith(CS_TRANSLATE_MARK)).toBe(true);
+      expect(draft.config.questions[0].explain.cs.startsWith(CS_TRANSLATE_MARK)).toBe(true);
+    }
   });
 
   it('is deterministic in mock mode', async () => {

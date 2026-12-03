@@ -9,6 +9,13 @@ const TOPICS = TopicSchema.options as Topic[];
 const toggle = <T extends string>(list: T[] | undefined, value: T): T[] =>
   list?.includes(value) ? list.filter((x) => x !== value) : [...(list ?? []), value];
 
+/** Returns which draft banner key matches how this draft was generated (#136). */
+export function draftReviewKey(mission: Mission): 'admin.mockReview' | 'admin.aiReview' | 'admin.draftNote' {
+  if (mission.origin !== 'ai') return 'admin.draftNote';
+  if (mission.summary.en.startsWith('Draft built without AI') || mission.summary.cs.includes('bez AI')) return 'admin.mockReview';
+  return 'admin.aiReview';
+}
+
 export function MissionForm({ mission, others, onChange }: { mission: Mission; others: Mission[]; onChange: (m: Mission) => void }) {
   const { t } = useT();
   const set = (patch: Record<string, unknown>) => onChange({ ...mission, ...patch } as Mission);
@@ -25,7 +32,7 @@ export function MissionForm({ mission, others, onChange }: { mission: Mission; o
       <p className="muted">{t('admin.type')}: <strong>{t(`missionType.${mission.type}`)}</strong></p>
       {mission.status === 'draft' && (
         <div className="notice row">
-          <span>{t(mission.origin === 'ai' ? 'admin.aiReview' : 'admin.draftNote')}</span>
+          <span>{t(draftReviewKey(mission))}</span>
           <button type="button" className="button small" onClick={() => set({ status: 'published' })}>{t('admin.publish')}</button>
         </div>
       )}
