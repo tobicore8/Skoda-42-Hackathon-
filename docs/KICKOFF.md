@@ -4,7 +4,9 @@ Read this before touching code. Also read `AGENTS.md` and `README.md` (template 
 
 ## 1. What we build
 
-A gamified onboarding platform for new leaders (PC and mobile, Czech and English). The existing scenario game "Boot & Wasser" is one mission type inside it, not the whole product.
+A gamified onboarding platform for new leaders (PC and mobile, Czech and English).
+
+**Target group (sponsors, 3 Dec):** only new direct supervisors, i.e. leaders with direct reports. No project managers, no "leading without authority". On the shop floor the target is the team lead (Meister or foreman). The team coordinator (Teamsprecher) is one level below the team lead and is not a user; they appear in content only as people the leader works with. The existing scenario game "Boot & Wasser" is one mission type inside it, not the whole product.
 
 Pitch in one line: *One guided journey instead of searching, with real practice: scenarios, real actions, and an AI assistant, configurable by HR without code.*
 
@@ -20,7 +22,7 @@ What the brief demands (slides 5 and 8), and where we cover it:
 | CS and EN | i18n and `{en, cs}` content | #4 |
 | Personalization | Experience x environment | #19 |
 | Measurable | Events, HR dashboard, management dashboard (aggregated, k-anonymity) | #22, #35, #36 |
-| Differentiator | Shopfloor (Teamsprecher, Meister) and the scenario engine | #6, #15, #23 |
+| Differentiator | Shop floor team leads (Meister, foreman) and the scenario engine | #6, #15, #23 |
 
 Evaluation (5 criteria, 25 points): Relevance, Innovation, Feasibility and technical quality, Presentation, Gamification and UX. The pitch (#28) maps one proof point to each.
 
@@ -258,7 +260,7 @@ Draft, 3 minutes:
 
 1. Login as new leader, answer 3 onboarding questions (first-time, production). Path appears, personalized.
 2. Do a short task, a mini-game ('Who do I call?') and a quiz. XP animation, level test, level unlock.
-3. Open the scenario mission (Teamsprecher): play three scenarios, show boat metrics and debrief.
+3. Open the scenario mission (Meister): play three scenarios, show boat metrics and debrief.
 4. Meeting mission: scan the HRBP's QR code (second device), mission completes. Say: real meetings become part of the journey.
 5. Ask the assistant a question, get an answer with a source.
 6. HR dashboard: who is stuck, which content works. Management dashboard: aggregates only, small units hidden.

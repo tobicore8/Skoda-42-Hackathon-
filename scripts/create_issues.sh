@@ -243,7 +243,7 @@ Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` wit
 EOF_BODY
 gh issue create --title "Personalization: onboarding questions filter the path" --label "area:platform,size:M,prio:should" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
-First-time vs experienced leader, and office vs production (Teamsprecher/Meister).
+First-time vs experienced leader, and office vs production (team lead: Meister or foreman). Target group is direct supervisors only; team coordinators (Teamsprecher) and project managers are not users.
 
 ## Acceptance criteria
 - [ ] 3 questions at first login: experience, environment, top priority topic
@@ -298,7 +298,7 @@ Data basis for both dashboards (HR #35, management #36). Slide 2: 'Measurable: c
 
 Before starting: read `docs/KICKOFF.md`. Do not change `src/shared/types.ts` without lead approval. Open a PR with `Closes #22`.
 EOF_BODY
-gh issue create --title "Second journey: 'Production leader' (Teamsprecher/Meister)" --label "area:content,size:M,prio:should" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
+gh issue create --title "Second journey: 'Production leader' (Meister/foreman)" --label "area:content,size:M,prio:should" --milestone "M3 Feature complete (23:00)" --body-file - <<'EOF_BODY'
 ## Goal
 Proves 'Option to create another journey later' and our shopfloor differentiator.
 

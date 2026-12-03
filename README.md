@@ -1,8 +1,10 @@
 # Hackathon project: New Leader Journey
 
-A gamified onboarding platform for new leaders at Škoda Auto. Built at the Škoda × 42 Prague hackathon, 3–4 December 2026.
+A gamified onboarding platform for new people leaders at Škoda Auto. Built at the Škoda × 42 Prague hackathon, 3–4 December 2026.
 
 ## Concept
+
+**Who it is for:** new direct supervisors, that is leaders with their own direct reports, in the office and on the shop floor. Project managers and roles that lead without formal authority are out of scope, as agreed with the sponsors. On the shop floor the target is the team lead (Meister or foreman). The team coordinator (Teamsprecher) is one level below the team lead and is not a user of the tool.
 
 New leaders get one guided journey instead of searching across systems and departments. The journey is a path of short Duolingo-style tasks of at most 5 minutes each. Every level ends with a test that unlocks the next level. Between lessons there are mini-games, such as matching situations to the right contact. A scenario game (Boot & Wasser) lets leaders practise real team situations. Real-life meetings, for example with the HR Business Partner, are confirmed by scanning the other person's QR code. An AI assistant answers questions from the provided onboarding material and names its sources. HR configures the content in an admin view without code. An HR dashboard shows who is stuck and which content works. A management dashboard shows aggregated results only.
 
@@ -11,7 +13,7 @@ New leaders get one guided journey instead of searching across systems and depar
 Example journeys we plan to ship. Another journey is one JSON file in `config/journeys/`.
 
 - **First 90 days** (office): role clarity, team, HR processes, digital tools, key contacts.
-- **Production leader** (shop floor, Teamsprecher and Meister): shift teams, safety, and the Boot & Wasser scenario game.
+- **Production leader** (shop floor, team lead: Meister or foreman): shift teams, working with the team coordinators, safety, and the Boot & Wasser scenario game.
 
 Today only `config/journeys/sample.json` exists. It holds one mission of every type for development.
 

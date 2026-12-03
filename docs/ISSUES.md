@@ -218,7 +218,7 @@ Slide 5: 'Admin view to add, replace or move content'.
 ### #19 Personalization: onboarding questions filter the path
 `area:platform` `size:M` `prio:should` · depends on: #7, #17
 
-First-time vs experienced leader, and office vs production (Teamsprecher/Meister).
+First-time vs experienced leader, and office vs production (team lead: Meister or foreman). Target group is direct supervisors only; team coordinators (Teamsprecher) and project managers are not users.
 
 - [ ] 3 questions at first login: experience, environment, top priority topic
 - [ ] Missions are filtered or reordered by `audience` tags
@@ -256,7 +256,7 @@ Data basis for both dashboards (HR #35, management #36). Slide 2: 'Measurable: c
 - [ ] `make setup` seeds a synthetic cohort of about 40 leaders over 3 units and 8 weeks, so dashboards are never empty
 - [ ] Seed is deterministic (fixed random seed) and uses invented names only
 
-### #23 Second journey: 'Production leader' (Teamsprecher/Meister)
+### #23 Second journey: 'Production leader' (Meister/foreman)
 `area:content` `size:M` `prio:should` · depends on: #16, #15
 
 Proves 'Option to create another journey later' and our shopfloor differentiator.
