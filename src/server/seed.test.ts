@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { verifyPassword } from './auth';
-import { buildSeedUsers } from './seed';
+import { buildCohort } from './cohort';
+import { buildSeedUsers, SEED_ACCOUNTS } from './seed';
+import { readJourney } from './storage';
 
 const env = {
   APP_LEADER_USER: 'leader', APP_LEADER_PASSWORD: 'p1',
@@ -38,5 +40,19 @@ describe('buildSeedUsers', () => {
 
   it('rejects two roles with the same username', () => {
     expect(() => buildSeedUsers({ ...env, APP_HR_USER: 'leader' })).toThrow(/own username/);
+  });
+});
+
+describe('seeded display names (#131)', () => {
+  const names = SEED_ACCOUNTS.map((a) => a.displayName);
+
+  it('are realistic, invented names: unique and no placeholders like "Test Leader"', () => {
+    expect(new Set(names).size).toBe(names.length);
+    for (const name of names) expect(name).not.toMatch(/^(Test|Demo|Dev) /);
+  });
+
+  it('do not share a first name with the synthetic cohort', () => {
+    const cohortFirst = new Set(buildCohort(readJourney('config/journeys', 'sample')!).users.map((u) => u.displayName.split(' ')[0]));
+    for (const name of names) expect(cohortFirst.has(name.split(' ')[0]), name).toBe(false);
   });
 });
