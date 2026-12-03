@@ -43,3 +43,8 @@ export const fetchNote = (journeyId: string, missionId: string) =>
   request<{ text: string }>(`/api/notes/${encodeURIComponent(journeyId)}/${encodeURIComponent(missionId)}`);
 export const saveNote = (journeyId: string, missionId: string, text: string) =>
   request<{ ok: true }>(`/api/notes/${encodeURIComponent(journeyId)}/${encodeURIComponent(missionId)}`, { method: 'PUT', body: JSON.stringify({ text }) });
+
+export const saveJourney = (journey: Journey) =>
+  request<Journey>(`/api/journeys/${encodeURIComponent(journey.id)}`, { method: 'PUT', body: JSON.stringify(journey) });
+export const createJourney = (journey: Journey) =>
+  request<Journey>('/api/journeys', { method: 'POST', body: JSON.stringify(journey) });

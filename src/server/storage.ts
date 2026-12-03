@@ -1,12 +1,13 @@
 // JSON file storage. Journeys are committed config, users are generated runtime data.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { JourneySchema, ProgressSchema } from '../shared/schemas';
-import type { Journey, Progress, User } from '../shared/types';
+import type { AppEvent, Journey, Progress, User } from '../shared/types';
 
 export const JOURNEYS_DIR = 'config/journeys';
 export const USERS_FILE = 'data/runtime/users.json';
 export const PROGRESS_FILE = 'data/runtime/progress.json';
+export const EVENTS_FILE = 'data/runtime/events.jsonl';
 
 /** A user as stored on disk. The password hash never leaves the server. */
 export interface StoredUser extends User { username: string; passwordHash: string }
@@ -87,6 +88,17 @@ export function writeProgress(file: string, progress: Progress): void {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(`${file}.tmp`, JSON.stringify(all, null, 2));
   renameSync(`${file}.tmp`, file);
+}
+
+// Analytics events, one JSON object per line. Appending is cheap and a crash loses at most one line.
+export function appendEvent(file: string, event: AppEvent): void {
+  mkdirSync(dirname(file), { recursive: true });
+  appendFileSync(file, JSON.stringify(event) + '\n');
+}
+
+export function readEvents(file: string): AppEvent[] {
+  if (!existsSync(file)) return [];
+  return readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line) as AppEvent);
 }
 
 // Private notes (reflections and action proofs), keyed by "<userId>/<journeyId>/<missionId>". Only the owner reads them back.

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
+import { AdminPage } from './admin/AdminPage';
 import { JourneyList } from './journey/JourneyList';
 
 export function App() {
@@ -72,10 +73,21 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const { t, l10n } = useT();
   const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
   const [openJourney, setOpenJourney] = useState<string | null>(null);
+  const [adminOpen, setAdminOpen] = useState(false);
 
   useEffect(() => {
     fetchJourneys().then(setJourneys).catch(() => setJourneys([]));
   }, []);
+
+  if (adminOpen) {
+    return (
+      <div className="page">
+        <main className="card wide path-card">
+          <AdminPage onBack={() => setAdminOpen(false)} />
+        </main>
+      </div>
+    );
+  }
 
   if (openJourney) {
     return (
@@ -104,6 +116,9 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
             </li>
           ))}
         </ul>
+        {user.role === 'admin' && (
+          <button type="button" className="button" onClick={() => setAdminOpen(true)}>{t('home.admin')}</button>
+        )}{' '}
         <button type="button" className="button secondary" onClick={onLogout}>{t('home.logout')}</button>
       </main>
     </div>
