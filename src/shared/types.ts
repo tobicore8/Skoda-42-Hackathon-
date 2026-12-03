@@ -55,7 +55,8 @@ export interface User { id: string; role: Role; displayName: string; unit?: stri
 export interface AppEvent {
   type: 'login' | 'mission_started' | 'mission_completed' | 'level_passed' | 'level_failed'
       | 'meeting_verified' | 'rating' | 'reminder_sent'
-      | 'assistant_asked';         // payload: { missionId, questionIndex }, never free text
+      | 'assistant_asked'          // payload: { missionId, questionIndex }, never free text
+      | 'assistant_no_answer';     // payload: { topic }, the question normalized (no stop words, max 60 chars)
   userId: string; missionId?: string; levelId?: string; at: string;
   payload?: Record<string, unknown>;
 }

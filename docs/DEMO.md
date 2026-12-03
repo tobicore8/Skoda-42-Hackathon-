@@ -21,7 +21,7 @@ is not part of the baseline until it is merged and the route is rechecked.
 
 | Time | Step | Expected screen | Status |
 |---|---|---|---|
-| 0:00-0:15 | Sign in as `leader` / `changeme`, then open **Sample journey**. | Login closes. Journey list appears, followed by the gamified path, XP rank and streak. | Ready |
+| 0:00-0:15 | Sign in as `leader` / `changeme`. The app opens **Your first 90 days**; choose **Back**, then open **Sample journey** and answer the 3 onboarding questions. | Login closes. Onboarding questions, then the daily sprint (goal ring, streak) above the gamified path with XP rank. | Ready |
 | 0:15-0:35 | Open the first mission, **Welcome to your new role**. Read it and choose **Mark as done**. | Article screen closes. The first node is done, XP increases and the next node unlocks. | Ready |
 | 0:35-0:55 | Skip forward to an available **Who do I call?** after finishing earlier required missions. Match every situation and finish. | Mini-game gives immediate feedback, then returns to the path with the node complete. | Ready |
 | 0:55-1:20 | Finish **Quick check: team basics**. | Each answer shows an explanation; the result returns a score and closes the quiz. | Ready |
@@ -32,7 +32,9 @@ is not part of the baseline until it is merged and the route is rechecked.
 | 2:20-2:30 | Sign back in as `leader` and show the path again. | The leader sees the published journey and the saved progress. | Ready |
 
 Do not use a hidden, draft, scenario, meeting, dashboard or AI drafting step
-unless its issue and pull request have been merged. The issue links in
+unless its issue and pull request have been merged. On 3 Dec meeting (#33),
+management dashboard (#36), quiz help (#42), sources (#43) and AI drafting (#41)
+were merged; add them as rows only after the route is rechecked. The issue links in
 `docs/PITCH.md` are the source of truth for that freeze-time decision.
 
 ## Browser, device and offline matrix
