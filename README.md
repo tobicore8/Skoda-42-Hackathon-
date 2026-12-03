@@ -1,8 +1,10 @@
 # Hackathon project: New Leader Journey
 
-A gamified onboarding platform for new leaders at Škoda Auto. Built at the Škoda × 42 Prague hackathon, 3–4 December 2026.
+A gamified onboarding platform for new people leaders at Škoda Auto. Built at the Škoda × 42 Prague hackathon, 3–4 December 2026.
 
 ## Concept
+
+**Who it is for:** new direct supervisors, that is leaders with their own direct reports, in the office and on the shop floor. Project managers and roles that lead without formal authority are out of scope, as agreed with the sponsors. On the shop floor the target is the team lead (Meister or foreman). The team coordinator (Teamsprecher) is one level below the team lead and is not a user of the tool.
 
 New leaders get one guided journey instead of searching across systems and departments. The journey is a path of short Duolingo-style tasks of at most 5 minutes each. Every level ends with a test that unlocks the next level. Between lessons there are mini-games, such as matching situations to the right contact. A scenario game (Boot & Wasser) lets leaders practise real team situations. Real-life meetings, for example with the HR Business Partner, are confirmed by scanning the other person's QR code. An AI assistant answers questions from the provided onboarding material and names its sources. HR configures the content in an admin view without code. An HR dashboard shows who is stuck and which content works. A management dashboard shows aggregated results only.
 
@@ -11,7 +13,7 @@ New leaders get one guided journey instead of searching across systems and depar
 Example journeys we plan to ship. Another journey is one JSON file in `config/journeys/`.
 
 - **First 90 days** (office): role clarity, team, HR processes, digital tools, key contacts.
-- **Production leader** (shop floor, Teamsprecher and Meister): shift teams, safety, and the Boot & Wasser scenario game.
+- **Production leader** (shop floor, team lead: Meister or foreman): shift teams, working with the team coordinators, safety, and the Boot & Wasser scenario game.
 
 Today only `config/journeys/sample.json` exists. It holds one mission of every type for development.
 
@@ -26,7 +28,7 @@ Today only `config/journeys/sample.json` exists. It holds one mission of every t
 | manager | Management dashboard, aggregates only | `manager` | `changeme` |
 | admin | Edits journeys and missions | `admin` | `changeme` |
 
-These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Today every role signs in to the same start page. Role-based views come with issue #30.
+These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Today every role signs in to the same start page. Role-based views come with issue #32.
 
 ## Status
 
@@ -35,34 +37,39 @@ Only features that work today are marked Done. Each PR updates its row.
 | Feature | Status | Issue |
 |---|---|---|
 | Scaffold: `make setup / ingest / run / test / build` | Done | #1 |
-| Data contract, zod schemas, sample journey with all 11 mission types | Done | #2 |
-| Login with seeded test users for the 4 roles | Done | #30 |
-| Role-based views and API role checks | Planned | #30 |
-| CS/EN language switch (UI text uses EN/CS keys already) | Planned | #3 |
-| Boot & Wasser module | Planned | #5 |
-| Journey path view with levels, locks and XP bar | Planned | #6 |
-| Mission runner, completion and unlock logic | Planned | #7 |
-| XP, badges and streak engine | Planned | #8 |
-| Quiz renderer | Planned | #9 |
-| Article, video and podcast renderers | Planned | #10 |
-| Reflect and real-life action renderers | Planned | #11 |
-| Discovery task renderer | Planned | #12 |
-| Scenario mission adapter | Planned | #13 |
-| Level final test with retry and review | Planned | #28 |
-| Mini-games (match and sort) | Planned | #32 |
-| Meeting mission with QR verification | Planned | #31 |
-| Admin API | Planned | #14 |
-| Admin UI | Planned | #16 |
-| Journey 'First 90 days' | Planned | #15 |
-| Journey 'Production leader' | Planned | #21 |
-| Personalization (first-time or experienced, office or production) | Planned | #17 |
-| Ingest pipeline (today a stub that writes an empty knowledge base) | Planned | #18 |
-| AI assistant with sources | Planned | #19 |
-| Event log and synthetic cohort | Planned | #20 |
-| HR dashboard | Planned | #33 |
-| Management dashboard (aggregated, small units hidden) | Planned | #34 |
-| Daily sprint home | Planned | #29 |
-| Mobile and accessibility pass | Planned | #22 |
+| Data contract, zod schemas, sample journey with all 11 mission types | Done | #3 |
+| Login with seeded test users for the 4 roles | Done | #32 |
+| Role-based views and API role checks | Planned | #32 |
+| CS/EN language switch (UI text uses EN/CS keys already) | Planned | #4 |
+| Boot & Wasser module | Planned | #6 |
+| Journey path view with levels, locks and XP bar | Planned | #7 |
+| Mission runner, completion and unlock logic | Planned | #8 |
+| XP, badges and streak engine | Planned | #9 |
+| Quiz renderer | Planned | #11 |
+| Article, video and podcast renderers | Planned | #12 |
+| Reflect and real-life action renderers | Planned | #13 |
+| Discovery task renderer | Planned | #14 |
+| Scenario mission adapter | Planned | #15 |
+| Level final test with retry and review | Planned | #30 |
+| Mini-games (match and sort) | Planned | #34 |
+| Meeting mission with QR verification | Planned | #33 |
+| Admin API | Planned | #16 |
+| Admin UI | Planned | #18 |
+| Journey 'First 90 days' | Planned | #17 |
+| Journey 'Production leader' | Planned | #23 |
+| Personalization (first-time or experienced, office or production) | Planned | #19 |
+| Ingest pipeline (today a stub that writes an empty knowledge base) | Planned | #20 |
+| Gemini client with timeout and mock fallback | Planned | #39 |
+| AI assistant with sources (Gemini, retrieval fallback) | Planned | #21 |
+| Contract fields for sources, drafts and AI origin | Planned | #40 |
+| AI mission builder for HR (Gemini drafts EN/CS, HR publishes) | Planned | #41 |
+| Quiz help: 'Not sure? Ask the assistant' | Planned | #42 |
+| Sources shown under missions | Planned | #43 |
+| Event log and synthetic cohort | Planned | #22 |
+| HR dashboard | Planned | #35 |
+| Management dashboard (aggregated, small units hidden) | Planned | #36 |
+| Daily sprint home | Planned | #31 |
+| Mobile and accessibility pass | Planned | #24 |
 
 ## Team & members
 
@@ -71,7 +78,7 @@ Only features that work today are marked Done. Each PR updates its row.
 
 ## Prerequisites
 
-- Node.js 22 or newer (includes npm). Tested with Node 24.
+- Node.js 22.12 or newer (includes npm). Tested with Node 24.
 - make
 - Nothing else. There is no database and no Docker. All data is stored in JSON files.
 
@@ -83,7 +90,7 @@ Only features that work today are marked Done. Each PR updates its row.
    ```sh
    make setup
    ```
-4. Optional: edit `.env`, for example to set `LLM_API_KEY` or other passwords, then run `make setup` again.
+4. Optional: edit `.env`, for example to set `LLM_API_KEY` (a Google Gemini API key) or other passwords, then run `make setup` again. Without a key the AI features run in mock mode.
 
 Use synthetic or mock data only. Do not use real Skoda or personal data. Keep secrets in `.env`, never in Git. Document every required variable with a dummy value in `.env.example`.
 
@@ -93,7 +100,7 @@ Use synthetic or mock data only. Do not use real Skoda or personal data. Keep se
 make ingest
 ```
 
-Reads the files in `data/raw/` and writes `data/processed/`. Today it is a stub that writes an empty `data/processed/knowledge.json`. The real pipeline is issue #18. See `docs/DATA_NOTES.md` for what the source files contain. The pipeline generates `data/processed/`. Do not edit generated data by hand.
+Reads the files in `data/raw/` and writes `data/processed/`. Today it is a stub that writes an empty `data/processed/knowledge.json`. The real pipeline is issue #20. See `docs/DATA_NOTES.md` for what the source files contain. The pipeline generates `data/processed/`. Do not edit generated data by hand.
 
 ## Run app
 
@@ -137,16 +144,16 @@ Data flow: journeys are loaded from `config/journeys/*.json` and validated with 
 
 ## Boot & Wasser
 
-Boot & Wasser is a scenario game that existed before the hackathon. It will be integrated as a self-contained module in `src/modules/boot-wasser` (issue #5) and is one mission type inside the platform, not the whole product. Everything else was built during the event.
+Boot & Wasser is a scenario game that existed before the hackathon. It will be integrated as a self-contained module in `src/modules/boot-wasser` (issue #6) and is one mission type inside the platform, not the whole product. Everything else was built during the event.
 
 ## Known limitations
 
 - Most features are still planned. See [Status](#status).
-- All roles see the same start page after sign-in. Role-based views come with #30.
+- All roles see the same start page after sign-in. Role-based views come with #32.
 - `make ingest` is a stub and the AI assistant does not exist yet.
-- Video and podcast sources in the sample journey point to placeholder paths. There are no media files yet (#23).
+- Video and podcast sources in the sample journey point to placeholder paths. There are no media files yet (#25).
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
-- The language follows the browser setting until the language switch (#3) exists.
+- The language follows the browser setting until the language switch (#4) exists.
 
 ## Working with Git
 

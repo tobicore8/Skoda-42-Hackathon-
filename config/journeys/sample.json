@@ -14,7 +14,7 @@
         "discovery-intranet",
         "assistant-ask-hr",
         "reflect-first-month",
-        "scenario-teamsprecher",
+        "scenario-meister",
         "action-team-manual",
         "meeting-hrbp"
       ],
@@ -175,15 +175,15 @@
       }
     },
     {
-      "id": "scenario-teamsprecher",
+      "id": "scenario-meister",
       "type": "scenario",
       "topic": "leadership",
-      "title": { "en": "Boot & Wasser: first shift as team speaker", "cs": "Boot & Wasser: první směna mluvčího týmu" },
+      "title": { "en": "Boot & Wasser: your first shift as team lead", "cs": "Boot & Wasser: vaše první směna ve vedení týmu" },
       "summary": { "en": "Keep the boat afloat through three situations.", "cs": "Udržte loď nad vodou ve třech situacích." },
       "xp": 30,
       "estMinutes": 5,
       "audience": { "environment": ["production"] },
-      "config": { "packId": "boot-wasser", "role": "teamsprecher", "chapterId": "chapter-1" }
+      "config": { "packId": "boot-wasser", "role": "meister", "chapterId": "chapter-1" }
     },
     {
       "id": "action-team-manual",
