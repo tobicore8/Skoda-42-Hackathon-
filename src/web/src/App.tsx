@@ -3,6 +3,7 @@ import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { MissingTopicsPanel } from './hr/MissingTopicsPanel';
 import { AssistantPanel } from './assistant/AssistantChat';
 import { JourneyList } from './journey/JourneyList';
 
@@ -124,6 +125,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
             </li>
           ))}
         </ul>
+        {(user.role === 'hr' || user.role === 'admin') && <MissingTopicsPanel />}
         {user.role === 'admin' && (
           <button type="button" className="button" onClick={() => setAdminOpen(true)}>{t('home.admin')}</button>
         )}{' '}

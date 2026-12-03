@@ -129,7 +129,8 @@ export interface User { id: string; role: Role; displayName: string; unit?: stri
 export interface AppEvent {
   type: 'login' | 'mission_started' | 'mission_completed' | 'level_passed' | 'level_failed'
       | 'meeting_verified' | 'rating' | 'reminder_sent'
-      | 'assistant_asked';         // payload: { missionId, questionIndex }, never free text
+      | 'assistant_asked'          // payload: { missionId, questionIndex }, never free text
+      | 'assistant_no_answer';     // payload: { topic }, the question normalized (no stop words, max 60 chars)
   userId: string; missionId?: string; levelId?: string; at: string;
   payload?: Record<string, unknown>;
 }
@@ -173,6 +174,8 @@ Rules of the learning design: every mission is at most 5 minutes (`estMinutes <=
 
 Contract change #40 (`contract` PR): `sources`, `status`, `origin` on missions and the event `'assistant_asked'`. The unlock logic treats drafts like hidden missions.
 
+Contract change #79 (`contract` PR): the event `'assistant_no_answer'` with `payload: { topic }`. The server logs it when the assistant finds no answer; HR sees topics that at least 2 different leaders asked (`GET /api/hr/missing-topics`).
+
 Every area works against `config/journeys/sample.json` until real content arrives. Contract changes only by PR with label `contract` and lead approval, because they break everybody else.
 
 API surface (the server person owns it, others mock it until it exists):
@@ -190,6 +193,7 @@ POST /api/events                      analytics events
 GET  /api/meeting/token               own QR payload and 6-digit code
 POST /api/meeting/verify              { missionId, scanned } -> completes the meeting mission
 GET  /api/dashboard/hr    (hr)        cohort, stuck leaders, content quality
+GET  /api/hr/missing-topics (hr, admin) unanswered assistant topics asked by >= 2 leaders -> { topic, count, lastAsked }[]
 GET  /api/dashboard/management (manager)  aggregates only, k >= 5
 POST /api/assistant                   { question, locale, context? } -> { answer, sources[], mode: 'llm' | 'retrieval' }
 POST /api/admin/drafts    (admin, hr) { sourceId, sentenceIndex | fact, type } -> Mission (status 'draft', origin 'ai')

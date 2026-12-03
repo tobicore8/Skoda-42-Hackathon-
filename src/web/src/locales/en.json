@@ -115,5 +115,11 @@
   "quiz.next": "Next question",
   "quiz.finish": "Finish quiz",
   "quiz.tagCorrect": "Right answer",
-  "quiz.tagYours": "Your answer"
+  "quiz.tagYours": "Your answer",
+  "missingTopics.title": "Missing topics",
+  "missingTopics.intro": "Questions the assistant could not answer. A topic shows up once at least 2 leaders asked it.",
+  "missingTopics.empty": "No missing topics yet.",
+  "missingTopics.failed": "Missing topics could not be loaded.",
+  "missingTopics.asked": "Asked {n} times, last on {date}",
+  "missingTopics.create": "Create mission"
 }

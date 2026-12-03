@@ -1,5 +1,6 @@
 import type { CompletionResult } from '../../engine/progress';
 import type { AssistantAnswer, AssistantQuestion } from '../../server/assistant';
+import type { MissingTopic } from '../../server/missingTopics';
 import type { JourneyState } from '../../engine/unlock';
 import type { Journey, Progress, User } from '../../shared/types';
 
@@ -52,3 +53,5 @@ export const createJourney = (journey: Journey) =>
 
 export const askAssistant = (body: AssistantQuestion) =>
   request<AssistantAnswer>('/api/assistant', { method: 'POST', body: JSON.stringify(body) });
+
+export const fetchMissingTopics = () => request<MissingTopic[]>('/api/hr/missing-topics');

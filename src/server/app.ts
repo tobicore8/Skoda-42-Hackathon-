@@ -11,9 +11,10 @@ import type { AppEvent, Role } from '../shared/types';
 import { answerQuestion, RateLimiter } from './assistant';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
 import type { LlmConfig } from './llm';
+import { missingTopics, normalizeTopic } from './missingTopics';
 import { buildIndex, loadKnowledge, type KnowledgeIndex } from './retrieval';
 import {
-  appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
+  appendEvent, journeyPath, listJourneys, readEvents, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
 } from './storage';
 
 export interface AssistantOptions {
@@ -215,12 +216,21 @@ export function createApp({
   const limit = assistant.rateLimit ?? { max: 10, windowMs: 60_000 };
   const limiter = new RateLimiter(limit.max, limit.windowMs);
 
-  // The question is never logged or stored here: it can contain personal details.
+  // The question itself is never logged: it can contain personal details. Only when there is no answer,
+  // its normalized topic (no stop words, max 60 characters) is logged, so HR can see what the material misses (#79).
   app.post('/api/assistant', auth(), async (req: AuthedRequest, res) => {
     const body = AskBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     if (!limiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
-    res.json(await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system }));
+    const answer = await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system });
+    const topic = answer.mode === 'none' ? normalizeTopic(body.data.question) : '';
+    if (topic) log({ type: 'assistant_no_answer', userId: req.auth!.sub, payload: { topic } });
+    res.json(answer);
+  });
+
+  // Topics the assistant could not answer, asked by at least 2 different leaders. No user ids.
+  app.get('/api/hr/missing-topics', auth('hr', 'admin'), (_req, res) => {
+    res.json(missingTopics(readEvents(eventsFile)));
   });
 
   // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.
