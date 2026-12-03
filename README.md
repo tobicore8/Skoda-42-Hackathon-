@@ -15,7 +15,7 @@ Example journeys we plan to ship. Another journey is one JSON file in `config/jo
 - **First 90 days** (office): role clarity, team, HR processes, digital tools, key contacts.
 - **Production leader** (shop floor, team lead: Meister or foreman): shift teams, working with the team coordinators, safety, and the Boot & Wasser scenario game.
 
-Today only `config/journeys/sample.json` exists. It holds one mission of every type for development.
+Today only `config/journeys/sample.json` exists. It covers every mission type, including both mini-game variants.
 
 ## Roles and test logins
 
@@ -51,7 +51,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Discovery task renderer | Planned | #14 |
 | Scenario mission adapter | Planned | #15 |
 | Level final test with retry and review | Planned | #30 |
-| Mini-games (match and sort) | Planned | #34 |
+| Mini-games (match and sort) | Done | #34 |
 | Meeting mission with QR verification | Planned | #33 |
 | Admin API: create and replace journeys (zod-validated, atomic write, `.bak`) | Done | #16 |
 | Admin UI: move, hide, add (form per type), remove missions, reorder levels, EN/CS side by side, live validation, preview | Done | #18 |
@@ -155,7 +155,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - All roles see the same start page after sign-in. Role-based views come with #32.
 - The AI assistant does not exist yet (#21). `make ingest` builds its knowledge base already.
 - The vacation video is not transcribed, so it is not in the knowledge base.
-- No mission type has its own player yet (#11-#15, #21, #33, #34). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
+- Mission types without a player offer 'Mark as done', so the unlock flow can be tried.
 - A level is passed only once the level test is scored (#30). Until then the next level stays locked.
 - The path view has no daily-goal ring yet (#31).
 - Video and podcast sources in the sample journey point to placeholder paths. There are no media files yet (#25).
