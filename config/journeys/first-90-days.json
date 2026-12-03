@@ -702,7 +702,7 @@
         ]
       },
       "config": {
-        "src": "/media/sample-podcast.mp3",
+        "src": "/media/sample-podcast.m4a",
         "transcript": {
           "en": "The summer company-wide holiday gives most people their two-week break, so plan early. In spring, check that everyone has enough leave left and decide who stays on call for technical or logistics emergencies. In the last week before the shutdown, leave the workplace tidy and safe: switch off what is not needed, lock away sensitive papers and hand over open tasks with their status and contacts. Set an out-of-office reply that names your deputy. When the team comes back, the first few days are a ramp-up, so keep big meetings out of them. On day one, hold a short morning check-in: is everyone back, did anything happen during the shutdown, and what comes first now.",
           "cs": "Letní celozávodní dovolená znamená pro většinu lidí jejich dvoutýdenní volno v kuse, proto plánujte včas. Na jaře zkontrolujte, jestli má každý dostatek zbývající dovolené, a domluvte se, kdo zůstane na pohotovosti pro případ technických nebo logistických potíží. V posledním týdnu před odstávkou zanechte pracoviště uklizené a bezpečné: vypněte vše, co není potřeba, zamkněte citlivé dokumenty a předejte rozpracované úkoly včetně jejich aktuálního stavu a kontaktů. Nastavte si automatickou odpověď v nepřítomnosti se jménem vašeho zástupce. Když se tým vrátí, prvních pár dní slouží k rozjezdu, takže do nich neplánujte velké porady. První den udělejte krátké ranní setkání: jsou všichni zpátky, stalo se něco během dovolené a co je teď potřeba vyřešit jako první."
