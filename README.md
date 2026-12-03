@@ -62,7 +62,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
 | AI assistant with sources (Gemini, retrieval fallback) | Planned | #21 |
 | Contract fields for sources, drafts and AI origin | Done | #40 |
-| AI mission builder for HR (Gemini drafts EN/CS, HR publishes) | Planned | #41 |
+| AI mission builder: in the admin view pick a source sentence (or type a fact), Gemini drafts a quiz or article in EN and CS, HR reviews, publishes and saves. Without a key a plain draft is built from the sentence | Done | #41 |
 | Quiz help: 'Not sure? Ask the assistant' | Planned | #42 |
 | Sources shown under missions | Planned | #43 |
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
@@ -154,6 +154,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - Most features are still planned. See [Status](#status).
 - All roles see the same start page after sign-in. Role-based views come with #32.
 - The AI assistant does not exist yet (#21). `make ingest` builds its knowledge base already.
+- The AI mission builder drafts quiz and article missions only. Drafts appear in the admin view after `make ingest`. Saving needs the admin login (HR can draft but not save yet). Gemini's Czech needs a native check before publishing.
 - The vacation video is not transcribed, so it is not in the knowledge base.
 - No mission type has its own player yet (#11-#15, #21, #33, #34). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
 - A level is passed only once the level test is scored (#30). Until then the next level stays locked.

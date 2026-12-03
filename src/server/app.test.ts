@@ -20,7 +20,14 @@ const progressFile = join(mkdtempSync(join(tmpdir(), 'progress-')), 'progress.js
 // Copy of the sample journey only, so admin writes in tests never touch config/ and other journeys cannot collide.
 const journeysDir = mkdtempSync(join(tmpdir(), 'journeys-'));
 copyFileSync('config/journeys/sample.json', join(journeysDir, 'sample.json'));
-const server = createApp({ journeysDir, usersFile, progressFile, eventsFile, secret: 'test-secret' }).listen(0);
+// Synthetic knowledge written for the test, not organizer material.
+const knowledgeFile = join(mkdtempSync(join(tmpdir(), 'knowledge-')), 'knowledge.json');
+writeFileSync(knowledgeFile, JSON.stringify({ version: 1, units: [], skipped: [], redactions: 0, chunks: [
+  { id: 'vacation/slide-2', unit: 'vacation', kind: 'slide', label: 'Vacation, slide 2', title: 'Planning vacation', text: '', sentences: ['Plan the team vacation in January.'] },
+] }));
+const server = createApp({
+  journeysDir, usersFile, progressFile, eventsFile, knowledgeFile, llm: { models: ['m'] }, secret: 'test-secret',
+}).listen(0);
 let base = '';
 beforeAll(() => { base = `http://localhost:${(server.address() as AddressInfo).port}`; });
 afterAll(() => { server.close(); });
@@ -221,5 +228,31 @@ describe('admin journey API', () => {
       expect((await post(token, { type: 'rating', payload: { rating: 5 } })).status).toBe(400);
       expect((await post('bad', { type: 'mission_started' })).status).toBe(401);
     });
+  });
+});
+
+describe('AI mission builder API', () => {
+  const as = async (role: string) => ({ authorization: `Bearer ${(await (await login(role, 'pw')).json()).token}`, 'content-type': 'application/json' });
+  const draft = async (role: string, body: unknown) =>
+    fetch(`${base}/api/admin/drafts`, { method: 'POST', headers: await as(role), body: JSON.stringify(body) });
+
+  it('lists source sentences for admin and hr only', async () => {
+    const res = await fetch(`${base}/api/admin/sources`, { headers: await as('hr') });
+    expect(await res.json()).toEqual([{ id: 'vacation/slide-2', label: 'Vacation, slide 2', sentences: ['Plan the team vacation in January.'] }]);
+    expect((await fetch(`${base}/api/admin/sources`, { headers: await as('leader') })).status).toBe(403);
+  });
+
+  it('drafts a mission without saving it, and refuses leaders and bad input', async () => {
+    const before = readFileSync(join(journeysDir, 'sample.json'), 'utf8');
+    const res = await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'quiz' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ type: 'quiz', status: 'draft', origin: 'ai', sources: ['vacation/slide-2'] });
+    expect(readFileSync(join(journeysDir, 'sample.json'), 'utf8')).toBe(before);
+    expect((await draft('hr', { sourceId: 'vacation/slide-2', fact: 'Leaders meet their HRBP in week one.', type: 'article' })).status).toBe(200);
+    expect((await draft('leader', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'quiz' })).status).toBe(403);
+    expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 5, type: 'quiz' })).status).toBe(404);
+    expect((await draft('admin', { sourceId: 'nope', sentenceIndex: 0, type: 'quiz' })).status).toBe(404);
+    expect((await draft('admin', { sourceId: 'vacation/slide-2', type: 'quiz' })).status).toBe(400);
+    expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'meeting' })).status).toBe(400);
   });
 });

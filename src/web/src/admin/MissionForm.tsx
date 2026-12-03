@@ -22,6 +22,13 @@ export function MissionForm({ mission, others, onChange }: { mission: Mission; o
   return (
     <div className="mission-form">
       <p className="muted">{t('admin.type')}: <strong>{mission.type}</strong></p>
+      {mission.status === 'draft' && (
+        <div className="notice row">
+          <span>{t(mission.origin === 'ai' ? 'admin.aiReview' : 'admin.draftNote')}</span>
+          <button type="button" className="button small" onClick={() => set({ status: 'published' })}>{t('admin.publish')}</button>
+        </div>
+      )}
+      {mission.sources?.length ? <p className="muted">{t('admin.sources')}: {mission.sources.join(', ')}</p> : null}
       <label className="line">id<input value={mission.id} onChange={(e) => set({ id: e.target.value })} /></label>
       {(['title', 'summary'] as const).map((key) => (
         <fieldset key={key} className="l10n">

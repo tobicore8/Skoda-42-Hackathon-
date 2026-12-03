@@ -84,5 +84,18 @@
   "a11y.skip": "Skip to content",
   "stats.xp": "XP",
   "lang.label": "Language",
-  "error.network": "The server is not reachable. Is make run running?"
+  "error.network": "The server is not reachable. Is make run running?",
+  "admin.aiTitle": "Draft with AI",
+  "admin.aiSource": "Source",
+  "admin.aiSentence": "Key sentence",
+  "admin.aiFact": "Or type a fact in your own words",
+  "admin.aiDraft": "Draft with AI",
+  "admin.aiDrafting": "Drafting…",
+  "admin.aiFailed": "Could not create a draft. Are you signed in as admin or HR?",
+  "admin.aiNoSources": "No source material yet. Run make ingest.",
+  "admin.aiReview": "AI draft: check the facts against the source and have a native speaker check the Czech, then publish and save.",
+  "admin.draftNote": "Draft: leaders do not see it until you publish and save.",
+  "admin.draft": "draft",
+  "admin.publish": "Publish",
+  "admin.sources": "Sources"
 }

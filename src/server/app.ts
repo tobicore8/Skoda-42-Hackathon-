@@ -2,19 +2,23 @@
 // journeys (admin can create and replace) and progress. Other routes come with their issues.
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
 import type { AppEvent, Role } from '../shared/types';
+import type { Knowledge } from '../../pipelines/knowledge';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
+import { buildDraft, DRAFT_TYPES, PROMPT_FILE } from './drafts';
+import { llmConfigFromEnv, type LlmConfig } from './llm';
 import {
   appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
 } from './storage';
 
 export interface AppOptions {
   journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string;
+  knowledgeFile?: string; llm?: LlmConfig;
 }
 
 const CompleteBody = z.object({
@@ -48,6 +52,13 @@ export const requireAuth = (secret: string, ...roles: Role[]) =>
     next();
   };
 
+const DraftBody = z.object({
+  sourceId: z.string().min(1),
+  type: z.enum(DRAFT_TYPES),
+  sentenceIndex: z.number().int().min(0).optional(),
+  fact: z.string().trim().min(10).max(300).optional(),
+}).refine((b) => (b.sentenceIndex === undefined) !== (b.fact === undefined), 'Give sentenceIndex or fact, not both.');
+
 const MAX_NOTE_CHARS = 5000;
 const ACTION_NOTE_MIN_CHARS = 10;
 
@@ -55,6 +66,7 @@ export function createApp({
   journeysDir, usersFile, progressFile, secret,
   notesFile = join(dirname(progressFile), 'notes.json'),
   eventsFile = join(dirname(progressFile), 'events.jsonl'),
+  knowledgeFile = 'data/processed/knowledge.json', llm = llmConfigFromEnv(),
 }: AppOptions) {
   const app = express();
   app.use(express.json({ limit: '1mb' })); // journeys are larger than the 100 kB default
@@ -186,6 +198,22 @@ export function createApp({
     if (text.length < minChars || text.length > MAX_NOTE_CHARS) return void res.status(400).json({ error: 'invalid_text' });
     writeNote(notesFile, req.auth!.sub, journeyId, missionId, text);
     res.json({ ok: true });
+  });
+
+  // AI mission builder (#41). Source sentences stay on this server; Gemini gets one sentence per request.
+  const chunks = (): Knowledge['chunks'] =>
+    existsSync(knowledgeFile) ? (JSON.parse(readFileSync(knowledgeFile, 'utf8')) as Knowledge).chunks : [];
+
+  app.get('/api/admin/sources', auth('admin', 'hr'), (_req, res) => {
+    res.json(chunks().map(({ id, label, sentences }) => ({ id, label, sentences })));
+  });
+
+  app.post('/api/admin/drafts', auth('admin', 'hr'), async (req, res) => {
+    const body = DraftBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', message: z.prettifyError(body.error) });
+    const chunk = chunks().find((c) => c.id === body.data.sourceId);
+    if (!chunk || (body.data.sentenceIndex ?? -1) >= chunk.sentences.length) return void res.status(404).json({ error: 'not_found' });
+    res.json(await buildDraft({ chunk, ...body.data }, llm, readFileSync(PROMPT_FILE, 'utf8')));
   });
 
   // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.

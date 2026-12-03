@@ -84,5 +84,18 @@
   "a11y.skip": "Přeskočit na obsah",
   "stats.xp": "XP",
   "lang.label": "Jazyk",
-  "error.network": "Server není dostupný. Běží make run?"
+  "error.network": "Server není dostupný. Běží make run?",
+  "admin.aiTitle": "Návrh s AI",
+  "admin.aiSource": "Zdroj",
+  "admin.aiSentence": "Klíčová věta",
+  "admin.aiFact": "Nebo napište fakt vlastními slovy",
+  "admin.aiDraft": "Navrhnout s AI",
+  "admin.aiDrafting": "Připravuji návrh…",
+  "admin.aiFailed": "Návrh se nepodařilo vytvořit. Jste přihlášeni jako admin nebo HR?",
+  "admin.aiNoSources": "Zatím žádné zdrojové materiály. Spusťte make ingest.",
+  "admin.aiReview": "Návrh od AI: ověřte fakta podle zdroje a nechte češtinu zkontrolovat rodilým mluvčím, pak zveřejněte a uložte.",
+  "admin.draftNote": "Koncept: lídři ho neuvidí, dokud ho nezveřejníte a neuložíte.",
+  "admin.draft": "koncept",
+  "admin.publish": "Zveřejnit",
+  "admin.sources": "Zdroje"
 }
