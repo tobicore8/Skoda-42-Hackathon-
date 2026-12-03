@@ -228,10 +228,10 @@
   "hr.attempts": "Pokusy",
   "hr.completed": "Dokončené mise",
   "hr.actionFailed": "To se nepovedlo. Zkontrolujte, že jste stále přihlášeni, a zkuste to znovu.",
-  "hr.kpiLeaders": "lídrů",
-  "hr.kpiFinished": "dokončilo",
-  "hr.kpiStuck": "potřebuje postrčit",
-  "hr.kpiMeetings": "otevřených schůzek",
+  "hr.kpiLeaders": "Lídři",
+  "hr.kpiFinished": "Dokončili",
+  "hr.kpiStuck": "Potřebují postrčit",
+  "hr.kpiMeetings": "Otevřené schůzky",
   "hr.missionsDone": "misí splněno",
   "hr.overPlan": "nad plán",
   "hr.nav.operations": "Provoz",
@@ -404,5 +404,7 @@
   "hazard.better": "Silnější reakce",
   "hazard.takeaways": "Co si odnést",
   "hazard.again": "Projít znovu",
-  "hazard.finish": "Dokončit"
+  "hazard.finish": "Dokončit",
+  "hr.showAll": "Zobrazit vše",
+  "hr.showFewer": "Zobrazit méně"
 }

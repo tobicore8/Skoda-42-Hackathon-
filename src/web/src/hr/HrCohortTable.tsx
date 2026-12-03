@@ -10,6 +10,7 @@ import {
   type HrCohortTableProps,
   type HrLeaderRow,
   type LeaderStatus,
+  unitLabel,
 } from './hrTypes';
 
 type SortKey = 'leader' | 'progress' | 'levelsPassed' | 'pendingMeetings' | 'lastActive';
@@ -362,7 +363,7 @@ export function HrCohortTable({
                       </th>
                       <td>
                         {leader.unit
-                          ? <span className="hr-unit-chip">{leader.unit}</span>
+                          ? <span className="hr-unit-chip">{unitLabel(leader.unit, t('hr.unit'))}</span>
                           : <span className="hr-muted-note">–</span>}
                       </td>
                       <td className="hr-col-num">

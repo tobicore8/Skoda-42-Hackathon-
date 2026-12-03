@@ -16,6 +16,11 @@ export type HrContentQuality = HrOverview['content'];
 export type HrJourneyOption = Pick<Journey, 'id' | 'title'>;
 
 /** Consistent locale date formatter across all HR views (including MissingTopicsPanel). */
+// shortcut: seeded units are named "Unit X", so only the word is translated; real unit names would come localized from HR data.
+export function unitLabel(unit: string, unitWord: string): string {
+  return unit.replace(/^Unit\b/, unitWord);
+}
+
 export function formatHrDate(iso: string | null, locale: 'en' | 'cs', neverLabel: string): string {
   if (!iso) return neverLabel;
   const parsed = new Date(iso);

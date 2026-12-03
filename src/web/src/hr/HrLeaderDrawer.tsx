@@ -9,6 +9,7 @@ import {
   getLeaderStatus,
   type HrLeaderDrawerProps,
   type LeaderStatus,
+  unitLabel,
 } from './hrTypes';
 import { ProfileForm } from './ProfileForm';
 
@@ -149,7 +150,7 @@ export function HrLeaderDrawer({
                   className="hr-drawer-sub"
                   style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}
                 >
-                  {displayUnit && <span className="hr-unit-chip">{displayUnit}</span>}
+                  {displayUnit && <span className="hr-unit-chip">{unitLabel(displayUnit, t('hr.unit'))}</span>}
                   {statusMeta && (
                     <span className={`hr-status-pill ${statusMeta.className}`}>
                       <span className="hr-status-dot" aria-hidden="true" />

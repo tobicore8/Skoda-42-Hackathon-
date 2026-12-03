@@ -228,10 +228,10 @@
   "hr.attempts": "Attempts",
   "hr.completed": "Completed missions",
   "hr.actionFailed": "That did not work. Check that you are still signed in and try again.",
-  "hr.kpiLeaders": "leaders",
-  "hr.kpiFinished": "finished",
-  "hr.kpiStuck": "need a nudge",
-  "hr.kpiMeetings": "open meetings",
+  "hr.kpiLeaders": "Leaders",
+  "hr.kpiFinished": "Finished",
+  "hr.kpiStuck": "Need a nudge",
+  "hr.kpiMeetings": "Open meetings",
   "hr.missionsDone": "of missions done",
   "hr.overPlan": "over plan",
   "hr.nav.operations": "Operations",
@@ -404,5 +404,7 @@
   "hazard.better": "Stronger response",
   "hazard.takeaways": "Key takeaways",
   "hazard.again": "Walk again",
-  "hazard.finish": "Finish"
+  "hazard.finish": "Finish",
+  "hr.showAll": "Show all",
+  "hr.showFewer": "Show fewer"
 }

@@ -1,7 +1,10 @@
 // Actionable "Needs Attention" triage rail for leaders needing a supportive nudge.
+import { useState } from 'react';
 import { useT } from '../i18n';
 import { staggerStyle } from './hrMotion';
-import { formatHrDate, getInitials, type HrTriageRailProps } from './hrTypes';
+import { formatHrDate, getInitials, unitLabel, type HrTriageRailProps } from './hrTypes';
+
+const TRIAGE_PREVIEW = 5;
 
 export function HrTriageRail({
   leaders,
@@ -13,7 +16,9 @@ export function HrTriageRail({
 }: HrTriageRailProps) {
   const { t, locale } = useT();
 
+  const [showAll, setShowAll] = useState(false);
   const hasStuck = leaders.length > 0;
+  const visible = showAll ? leaders : leaders.slice(0, TRIAGE_PREVIEW);
 
   return (
     <section
@@ -70,8 +75,9 @@ export function HrTriageRail({
           <span>{t('hr.nobodyStuck')}</span>
         </div>
       ) : (
+        <>
         <ul className="hr-triage-list">
-          {leaders.map((leader) => {
+          {visible.map((leader) => {
             const isReminded = remindedIds.has(leader.id);
             const lastActiveLabel = formatHrDate(leader.lastActive, locale, t('hr.never'));
 
@@ -104,7 +110,7 @@ export function HrTriageRail({
                     )}
 
                     <div className="hr-triage-meta">
-                      {leader.unit && <span className="hr-unit-chip">{leader.unit}</span>}
+                      {leader.unit && <span className="hr-unit-chip">{unitLabel(leader.unit, t('hr.unit'))}</span>}
                       <span>
                         {t('hr.lastActive')}:{' '}
                         <span className="hr-mono-date">{lastActiveLabel}</span>
@@ -149,6 +155,18 @@ export function HrTriageRail({
             );
           })}
         </ul>
+        {leaders.length > TRIAGE_PREVIEW && (
+          <button
+            type="button"
+            className="hr-btn-ghost"
+            aria-expanded={showAll}
+            onClick={() => setShowAll((open) => !open)}
+            style={{ marginTop: '12px' }}
+          >
+            {showAll ? t('hr.showFewer') : `${t('hr.showAll')} (${leaders.length})`}
+          </button>
+        )}
+        </>
       )}
     </section>
   );

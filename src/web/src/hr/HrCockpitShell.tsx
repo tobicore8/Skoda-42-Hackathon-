@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { useT, type MessageKey } from '../i18n';
 import { AmbientDotField } from './AmbientDotField';
-import { getInitials, type HrCockpitShellProps, type HrSectionId } from './hrTypes';
+import { getInitials, unitLabel, type HrCockpitShellProps, type HrSectionId } from './hrTypes';
 
 interface NavItemConfig {
   id: HrSectionId;
@@ -370,7 +370,7 @@ export function HrCockpitShell({
           <option value="">{t('hr.allUnits')}</option>
           {units.map((u) => (
             <option key={u} value={u}>
-              {u}
+              {unitLabel(u, t('hr.unit'))}
             </option>
           ))}
         </select>
