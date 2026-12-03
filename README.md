@@ -48,7 +48,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Quiz renderer | Planned | #11 |
 | Article, video and podcast renderers | Done | #12 |
 | Reflect and real-life action renderers (private notes in `data/runtime/notes.json`) | Done | #13 |
-| Discovery task renderer | Planned | #14 |
+| Discovery task renderer (hint lowers the XP to 60%) | Done | #14 |
 | Scenario mission adapter | Planned | #15 |
 | Level final test with retry and review | Planned | #30 |
 | Mini-games (match and sort) | Planned | #34 |

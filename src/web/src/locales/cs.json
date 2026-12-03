@@ -47,6 +47,13 @@
   "action.noteLabel": "Co jste udělali? Napište krátkou poznámku jako důkaz.",
   "action.checkbox": "Udělal(a) jsem to",
   "action.done": "Dokončit",
+  "discovery.answer": "Vaše odpověď",
+  "discovery.check": "Zkontrolovat",
+  "discovery.hintButton": "Zobrazit nápovědu (stojí 40 % XP)",
+  "discovery.wrong": "Ještě ne. Zkuste to znovu nebo použijte nápovědu.",
+  "discovery.correct": "Správně!",
+  "discovery.correctHint": "Správně! Použili jste nápovědu, takže získáte méně XP.",
+  "discovery.link": "Otevřít výchozí místo",
   "lang.label": "Jazyk",
   "error.network": "Server není dostupný. Běží make run?"
 }
