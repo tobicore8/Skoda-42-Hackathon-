@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-hidden="true">
+  <!-- Flat rubber duck mascot (palette: yellow, orange, emerald, white) -->
+  <rect x="6" y="48" width="52" height="8" fill="#0E3A2F"/>
+  <path d="M14 48 C14 34 22 30 34 30 C44 30 50 36 50 48 Z" fill="#FAEB67"/>
+  <polygon points="10,36 18,32 18,44" fill="#FAEB67"/>
+  <circle cx="40" cy="24" r="12" fill="#FAEB67"/>
+  <polygon points="50,22 60,25 50,29" fill="#F7B046"/>
+  <circle cx="44" cy="21" r="2.6" fill="#0E3A2F"/>
+  <circle cx="44.8" cy="20.2" r="0.9" fill="#FFFFFF"/>
+  <path d="M24 38 C28 34 38 34 40 42 C34 44 26 44 24 38 Z" fill="#F7B046"/>
+</svg>

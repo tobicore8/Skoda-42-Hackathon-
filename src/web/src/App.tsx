@@ -8,6 +8,7 @@ import { ManagementDashboard } from './dashboard/ManagementDashboard';
 import { MyCode } from './meeting/MyCode';
 import { AssistantPanel } from './assistant/AssistantChat';
 import { HrDashboard } from './hr/HrDashboard';
+import { Illustration } from './components/Illustration';
 import { JourneyList } from './journey/JourneyList';
 import { roleHome } from './role';
 
@@ -69,6 +70,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
     <div className="page">
       <main id="main" className="card">
         <h1 className="brand">{t('app.name')}</h1>
+        <Illustration name="login-hero" className="illustration illustration-hero" />
         <h2>{t('login.title')}</h2>
         <form onSubmit={submit} className="form">
           <label>
@@ -83,7 +85,10 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
           <button type="submit" className="button">{t('login.submit')}</button>
         </form>
       </main>
-      <footer className="footer">{t('login.footer')}</footer>
+      <footer className="footer footer-duck">
+        <Illustration name="duck" className="illustration illustration-duck" />
+        <span>{t('login.footer')}</span>
+      </footer>
     </div>
   );
 }
@@ -158,7 +163,12 @@ function LeaderHome({ onOpen, autoOpen }: { onOpen: (id: string) => void; autoOp
       <main id="main" className="card">
         <h1 className="brand">{t('app.name')}</h1>
         <h2>{t('home.journeys')}</h2>
-        {journeys?.length === 0 && <p>{t('home.empty')}</p>}
+        {journeys?.length === 0 && (
+          <div className="empty-state">
+            <Illustration name="empty-journeys" className="illustration illustration-empty" />
+            <p>{t('home.empty')}</p>
+          </div>
+        )}
         <ul>
           {journeys?.map((j) => (
             <li key={j.id}>
