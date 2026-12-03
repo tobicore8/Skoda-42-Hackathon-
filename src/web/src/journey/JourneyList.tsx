@@ -7,7 +7,9 @@ import { completeMission, fetchJourney, fetchProgress, postEvent } from '../api'
 import { Skeleton, Toast, View } from '../components/Motion';
 import { useT } from '../i18n';
 import { MissionRunner } from '../runner/MissionRunner';
+import { isJourneyComplete } from './completion';
 import { DailySprint } from './DailySprint';
+import { JourneyComplete } from './JourneyComplete';
 import { LevelResult } from './LevelResult';
 import { PathView } from './PathView';
 import { planSprint, recordSprintTask, type SprintSession } from './sprint';
@@ -86,16 +88,18 @@ export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyI
   const homeId = showPath ? 'path' : topic ? `topic-${topic}` : 'topics';
   return show(homeId, showPath || topic ? 1 : 0, (
     <>
-      <DailySprint
-        tasks={tasks}
-        progress={progress}
-        session={session}
-        onContinue={() => {
-          if (!tasks.length) return;
-          if (!session?.pending.length) setSession({ pending: tasks, xp: 0 });
-          setOpen(tasks[0]);
-        }}
-      />
+      {isJourneyComplete(state) ? <JourneyComplete journey={journey} progress={progress} /> : (
+        <DailySprint
+          tasks={tasks}
+          progress={progress}
+          session={session}
+          onContinue={() => {
+            if (!tasks.length) return;
+            if (!session?.pending.length) setSession({ pending: tasks, xp: 0 });
+            setOpen(tasks[0]);
+          }}
+        />
+      )}
       {showPath ? (
         <>
           <p><button type="button" className="button secondary small" onClick={() => setShowPath(false)}>{t('topics.showTopics')}</button></p>

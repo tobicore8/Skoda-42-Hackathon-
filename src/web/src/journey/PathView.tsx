@@ -3,7 +3,8 @@ import { rankFor } from '../../../engine/rules';
 import type { JourneyState, MissionStatus } from '../../../engine/unlock';
 import type { Journey, Mission, Progress } from '../../../shared/types';
 import { Illustration } from '../components/Illustration';
-import { useT, type MessageKey } from '../i18n';
+import { badgeLabel } from './badges';
+import { useT } from '../i18n';
 
 interface Props {
   journey: Journey;
@@ -13,18 +14,11 @@ interface Props {
   onBack: () => void;
 }
 
-const BADGE_KEYS: Partial<Record<MessageKey, true>> = {
-  'badge.first-mission': true, 'badge.first-level': true, 'badge.all-types': true,
-  'badge.streak-3': true, 'badge.scenario-survived': true, 'badge.real-meeting': true,
-};
-
 export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
   const { t, l10n } = useT();
   const byId = new Map(journey.missions.map((m) => [m.id, m]));
   const { rank, xpInRank, xpForNext } = rankFor(progress.xp);
 
-  /** Badge ids come from the server. An id without a translation is shown as it is. */
-  const badgeLabel = (id: string) => (`badge.${id}` in BADGE_KEYS ? t(`badge.${id}` as MessageKey) : id);
 
   const node = (id: string, status: MissionStatus, kind: 'lesson' | 'test', position: number, review = false) => {
     const mission = byId.get(id)!;
@@ -80,7 +74,7 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
         </p>
         {progress.badges.length > 0 && (
           <ul className="badges" aria-label={t('stats.badges')}>
-            {progress.badges.map((b) => <li key={b}>{badgeLabel(b)}</li>)}
+            {progress.badges.map((b) => <li key={b}>{badgeLabel(b, t)}</li>)}
           </ul>
         )}
       </aside>
