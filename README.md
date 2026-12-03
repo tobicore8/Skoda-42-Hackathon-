@@ -155,6 +155,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 
 - Most features are still planned. See [Status](#status).
 - All roles see the same start page after sign-in. Role-based views come with #32.
+- HR dashboard: "Most often left unfinished" needs the `mission_started` event, which only the synthetic cohort writes so far; the web client does not send it yet. Reminders are a mock: they are only logged, not sent or deduplicated.
 - The AI assistant sees one sentence of the material per question (organizer rule). Answers can be short or partial; the source label shows where to read more. The material is English, so without a key Czech questions work only for common words and the passage is shown in English.
 - Gemini models are sometimes busy (503); the next model in `LLM_MODEL` is tried, so an answer can take several seconds.
 - The vacation video is not transcribed, so it is not in the knowledge base.

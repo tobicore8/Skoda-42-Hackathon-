@@ -153,5 +153,6 @@
   "hr.passed": "Splněno",
   "hr.notPassed": "Nesplněno",
   "hr.attempts": "Pokusy",
-  "hr.completed": "Dokončené mise"
+  "hr.completed": "Dokončené mise",
+  "hr.actionFailed": "To se nepovedlo. Zkontrolujte, že jste stále přihlášeni, a zkuste to znovu."
 }

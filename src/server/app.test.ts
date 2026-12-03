@@ -293,7 +293,9 @@ describe('HR dashboard API', () => {
     expect((await remind('hr', { userId: 'user-leader' })).status).toBe(201);
     expect(readEvents(eventsFile).at(-1)).toMatchObject({ type: 'reminder_sent', userId: 'user-leader', payload: { by: 'user-hr' } });
     expect((await remind('hr', { userId: 'user-admin' })).status).toBe(404);
-    expect((await remind('hr', {})).status).toBe(404);
+    expect((await remind('hr', {})).status).toBe(400);
+    expect((await remind('admin', { userId: 'user-leader' })).status).toBe(201);
+    expect((await fetch(`${base}/api/hr/overview`)).status).toBe(401);
     expect((await remind('leader', { userId: 'user-leader' })).status).toBe(403);
   });
 });

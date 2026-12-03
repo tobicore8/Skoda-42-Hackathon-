@@ -210,7 +210,8 @@ export function createApp({
 
   // Mock reminder: nothing is sent, the event shows up in the log.
   app.post('/api/hr/reminders', auth('hr', 'admin'), (req: AuthedRequest, res) => {
-    const user = typeof req.body?.userId === 'string' ? leaderById(req.body.userId) : undefined;
+    if (typeof req.body?.userId !== 'string') return void res.status(400).json({ error: 'invalid_body' });
+    const user = leaderById(req.body.userId);
     if (!user) return void res.status(404).json({ error: 'not_found' });
     log({ type: 'reminder_sent', userId: user.id, payload: { by: req.auth!.sub } });
     res.status(201).json({ ok: true });

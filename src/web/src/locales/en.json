@@ -153,5 +153,6 @@
   "hr.passed": "Passed",
   "hr.notPassed": "Not passed",
   "hr.attempts": "Attempts",
-  "hr.completed": "Completed missions"
+  "hr.completed": "Completed missions",
+  "hr.actionFailed": "That did not work. Check that you are still signed in and try again."
 }

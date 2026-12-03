@@ -14,6 +14,7 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack: () => void }
   const [unit, setUnit] = useState('');
   const [data, setData] = useState<HrOverview | null>(null);
   const [failed, setFailed] = useState(false);
+  const [actionFailed, setActionFailed] = useState(false);
   const [reminded, setReminded] = useState<Set<string>>(new Set());
   const [detail, setDetail] = useState<LeaderDetail | null>(null);
 
@@ -29,7 +30,7 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack: () => void }
   }, [journeyId, unit]);
 
   const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale === 'cs' ? 'cs-CZ' : 'en-GB') : t('hr.never'));
-  const remind = (id: string) => sendReminder(id).then(() => setReminded((s) => new Set(s).add(id))).catch(() => setFailed(true));
+  const remind = (id: string) => sendReminder(id).then(() => setReminded((s) => new Set(s).add(id))).catch(() => setActionFailed(true));
 
   if (detail) {
     return (
@@ -86,6 +87,7 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack: () => void }
       </div>
 
       {failed && <p className="error" role="alert">{t('hr.loadFailed')}</p>}
+      {actionFailed && <p className="error" role="alert">{t('hr.actionFailed')}</p>}
       {!data && !failed && <p className="muted">{t('hr.loading')}</p>}
 
       {data && (
@@ -156,7 +158,7 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack: () => void }
                   <tr key={l.id} className={l.stuck ? 'is-stuck' : undefined}>
                     <th scope="row">
                       {role === 'hr'
-                        ? <button type="button" className="link" onClick={() => fetchLeaderDetail(data.journeyId, l.id).then(setDetail).catch(() => setFailed(true))}>{l.displayName}</button>
+                        ? <button type="button" className="link" onClick={() => fetchLeaderDetail(data.journeyId, l.id).then(setDetail).catch(() => setActionFailed(true))}>{l.displayName}</button>
                         : l.displayName}
                     </th>
                     <td>{l.unit}</td>
