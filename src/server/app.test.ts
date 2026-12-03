@@ -8,12 +8,17 @@ import { buildSeedUsers } from './seed';
 import { readEvents } from './storage';
 
 const usersFile = join(mkdtempSync(join(tmpdir(), 'users-')), 'users.json');
-writeFileSync(usersFile, JSON.stringify(buildSeedUsers({
+const seededUsers = buildSeedUsers({
   APP_LEADER_USER: 'leader', APP_LEADER_PASSWORD: 'pw',
   APP_HR_USER: 'hr', APP_HR_PASSWORD: 'pw',
   APP_MANAGER_USER: 'manager', APP_MANAGER_PASSWORD: 'pw',
   APP_ADMIN_USER: 'admin', APP_ADMIN_PASSWORD: 'pw',
-})));
+});
+const leader = seededUsers.find((user) => user.role === 'leader')!;
+writeFileSync(usersFile, JSON.stringify([
+  ...seededUsers,
+  { ...leader, id: 'user-leader-2', username: 'leader2', displayName: 'Second Test Leader' },
+]));
 
 const eventsFile = join(mkdtempSync(join(tmpdir(), 'events-')), 'events.jsonl');
 const progressFile = join(mkdtempSync(join(tmpdir(), 'progress-')), 'progress.json');
@@ -27,6 +32,9 @@ afterAll(() => { server.close(); });
 
 const login = (username: string, password: string) =>
   fetch(`${base}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password }) });
+const tokenFor = async (user: string) => (await (await login(user, 'pw')).json()).token as string;
+const authGet = async (path: string, user: string) =>
+  fetch(`${base}${path}`, { headers: { authorization: `Bearer ${await tokenFor(user)}` } });
 
 describe('API', () => {
   it.each(['leader', 'hr', 'manager', 'admin'])('logs in %s and returns the role without the hash', async (role) => {
@@ -48,22 +56,25 @@ describe('API', () => {
     expect((await fetch(`${base}/api/me`)).status).toBe(401);
   });
 
-  it('serves the sample journey and 404s unknown or unsafe ids', async () => {
-    const res = await fetch(`${base}/api/journeys/sample`);
+  it('requires login to serve the sample journey and 404s unknown or unsafe ids', async () => {
+    expect((await fetch(`${base}/api/journeys/sample`)).status).toBe(401);
+    const res = await authGet('/api/journeys/sample', 'leader');
     expect(res.status).toBe(200);
     expect((await res.json()).missions.length).toBeGreaterThan(10);
-    expect((await fetch(`${base}/api/journeys/nope`)).status).toBe(404);
-    expect((await fetch(`${base}/api/journeys/..%2F.env`)).status).toBe(404);
+    expect((await authGet('/api/journeys/nope', 'leader')).status).toBe(404);
+    expect((await authGet('/api/journeys/..%2F.env', 'leader')).status).toBe(404);
   });
 
-  it('lists journeys', async () => {
-    const list = await (await fetch(`${base}/api/journeys`)).json();
-    expect(list.map((j: { id: string }) => j.id)).toContain('sample');
+  it('lists journeys for every signed-in role', async () => {
+    for (const role of ['leader', 'hr', 'manager', 'admin']) {
+      const list = await (await authGet('/api/journeys', role)).json();
+      expect(list.map((j: { id: string }) => j.id)).toContain('sample');
+    }
+    expect((await fetch(`${base}/api/journeys`)).status).toBe(401);
   });
 });
 
 describe('progress API', () => {
-  const tokenFor = async (user: string) => (await (await login(user, 'pw')).json()).token as string;
   const get = (path: string, token?: string) =>
     fetch(`${base}${path}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
   const complete = (token: string, body: unknown) =>
@@ -78,9 +89,14 @@ describe('progress API', () => {
     expect((await get('/api/progress/nope', await tokenFor('leader'))).status).toBe(404);
   });
 
+  it.each(['hr', 'manager', 'admin'])('forbids progress for %s', async (role) => {
+    expect((await get('/api/progress/sample', await tokenFor(role))).status).toBe(403);
+    expect((await complete(await tokenFor(role), { journeyId: 'sample', missionId: 'article-welcome', seconds: 30 })).status).toBe(403);
+  });
+
   it('starts with empty progress and the first mission as next', async () => {
-    const body = await (await get('/api/progress/sample', await tokenFor('manager'))).json();
-    expect(body.progress).toMatchObject({ userId: 'user-manager', journeyId: 'sample', completed: {} });
+    const body = await (await get('/api/progress/sample', await tokenFor('leader'))).json();
+    expect(body.progress).toMatchObject({ userId: 'user-leader', journeyId: 'sample', completed: {} });
     expect(body.state.next).toBe('article-welcome');
   });
 
@@ -99,19 +115,19 @@ describe('progress API', () => {
   });
 
   it('keeps progress per user', async () => {
-    const body = await (await get('/api/progress/sample', await tokenFor('hr'))).json();
+    const body = await (await get('/api/progress/sample', await tokenFor('leader2'))).json();
     expect(body.progress.completed).toEqual({});
   });
 
   it('rejects a locked mission with 409 and an unknown one with 404', async () => {
-    const token = await tokenFor('admin');
+    const token = await tokenFor('leader');
     expect((await complete(token, { journeyId: 'sample', missionId: 'meeting-hrbp', seconds: 5 })).status).toBe(409);
     expect((await complete(token, { journeyId: 'sample', missionId: 'nope', seconds: 5 })).status).toBe(404);
     expect((await complete(token, { journeyId: 'nope', missionId: 'article-welcome', seconds: 5 })).status).toBe(404);
   });
 
   it('rejects a malformed body with 400', async () => {
-    const token = await tokenFor('admin');
+    const token = await tokenFor('leader');
     expect((await complete(token, { journeyId: 'sample', missionId: 'article-welcome', seconds: -1 })).status).toBe(400);
     expect((await complete(token, { journeyId: 'sample', missionId: 'article-welcome', seconds: 5, score: 2 })).status).toBe(400);
   });
@@ -128,7 +144,8 @@ describe('progress API', () => {
       expect((await put(leader, 'reflect-first-month', 'short')).status).toBe(400);
       expect((await put(leader, 'reflect-first-month', 'x'.repeat(80))).status).toBe(200);
       expect((await get(leader, 'reflect-first-month')).text).toHaveLength(80);
-      expect((await get(await tokenOf('hr'), 'reflect-first-month')).text).toBe('');
+      expect((await get(await tokenOf('leader2'), 'reflect-first-month')).text).toBe('');
+      expect((await fetch(`${base}/api/notes/sample/reflect-first-month`, { headers: { authorization: `Bearer ${await tokenOf('hr')}` } })).status).toBe(403);
     });
 
     it('only accepts notes for reflect and action missions', async () => {
@@ -158,7 +175,7 @@ describe('admin journey API', () => {
     const res = await send('PUT', '/api/journeys/sample', changed, await tokenFor('admin'));
     expect(res.status).toBe(200);
     expect((await res.json()).title.en).toBe('Changed');
-    expect((await (await fetch(`${base}/api/journeys/sample`)).json()).title.en).toBe('Changed');
+    expect((await (await authGet('/api/journeys/sample', 'admin')).json()).title.en).toBe('Changed');
     expect(existsSync(join(journeysDir, 'sample.json.bak'))).toBe(true);
   });
 
@@ -182,7 +199,7 @@ describe('admin journey API', () => {
     const token = await tokenFor('admin');
     const res = await send('POST', '/api/journeys', { ...sample, id: 'test-journey' }, token);
     expect(res.status).toBe(201);
-    expect((await fetch(`${base}/api/journeys/test-journey`)).status).toBe(200);
+    expect((await authGet('/api/journeys/test-journey', 'admin')).status).toBe(200);
     expect((await send('POST', '/api/journeys', { ...sample, id: 'test-journey' }, token)).status).toBe(409);
     expect((await send('POST', '/api/journeys', { ...sample, id: '../evil' }, token)).status).toBe(400);
   });
@@ -215,10 +232,11 @@ describe('admin journey API', () => {
       expect(last).toMatchObject({ type: 'rating', userId: user.id, missionId: 'quiz-team-basics' });
     });
 
-    it('rejects events the client may not send, bad ratings and missing tokens', async () => {
+    it('rejects events the client may not send, bad ratings, wrong roles and missing tokens', async () => {
       const { token } = await (await login('leader', 'pw')).json();
       expect((await post(token, { type: 'level_passed', levelId: 'x' })).status).toBe(400);
       expect((await post(token, { type: 'rating', payload: { rating: 5 } })).status).toBe(400);
+      expect((await post(await tokenFor('hr'), { type: 'mission_started' })).status).toBe(403);
       expect((await post('bad', { type: 'mission_started' })).status).toBe(401);
     });
   });

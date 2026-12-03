@@ -82,12 +82,12 @@ export function createApp({
     res.json(toPublicUser(user));
   });
 
-  app.get('/api/journeys', (_req, res) => {
+  app.get('/api/journeys', auth(), (_req, res) => {
     res.json(listJourneys(journeysDir).map(({ id, title, audience }) => ({ id, title, audience })));
   });
 
-  app.get('/api/journeys/:id', (req, res) => {
-    const journey = readJourney(journeysDir, req.params.id);
+  app.get('/api/journeys/:id', auth(), (req, res) => {
+    const journey = readJourney(journeysDir, String(req.params.id));
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     res.json(journey);
   });
@@ -128,14 +128,14 @@ export function createApp({
     readProgress(progressFile, userId, journeyId) ?? emptyProgress(userId, journeyId);
 
   // Progress of the signed-in user, plus the computed unlock state so the client does not repeat the rules.
-  app.get('/api/progress/:journeyId', auth(), (req: AuthedRequest, res) => {
+  app.get('/api/progress/:journeyId', auth('leader'), (req: AuthedRequest, res) => {
     const journey = readJourney(journeysDir, String(req.params.journeyId));
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     const progress = progressOf(req.auth!.sub, journey.id);
     res.json({ progress, state: journeyState(journey, progress) });
   });
 
-  app.post('/api/progress/complete', auth(), (req: AuthedRequest, res) => {
+  app.post('/api/progress/complete', auth('leader'), (req: AuthedRequest, res) => {
     const body = CompleteBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     const { journeyId, missionId, ...result } = body.data;
@@ -155,7 +155,7 @@ export function createApp({
   });
 
   // Analytics events from the web app. The user id and time always come from the server.
-  app.post('/api/events', auth(), (req: AuthedRequest, res) => {
+  app.post('/api/events', auth('leader'), (req: AuthedRequest, res) => {
     const body = EventBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     const event = { ...body.data, userId: req.auth!.sub, at: new Date().toISOString() };
@@ -172,12 +172,12 @@ export function createApp({
     return mission?.type === 'reflect' || mission?.type === 'action' ? mission : null;
   };
 
-  app.get('/api/notes/:journeyId/:missionId', auth(), (req: AuthedRequest, res) => {
+  app.get('/api/notes/:journeyId/:missionId', auth('leader'), (req: AuthedRequest, res) => {
     const { journeyId, missionId } = req.params as Record<string, string>;
     res.json({ text: readNote(notesFile, req.auth!.sub, journeyId, missionId) ?? '' });
   });
 
-  app.put('/api/notes/:journeyId/:missionId', auth(), (req: AuthedRequest, res) => {
+  app.put('/api/notes/:journeyId/:missionId', auth('leader'), (req: AuthedRequest, res) => {
     const { journeyId, missionId } = req.params as Record<string, string>;
     const mission = noteMission(journeyId, missionId);
     if (!mission) return void res.status(404).json({ error: 'not_found' });

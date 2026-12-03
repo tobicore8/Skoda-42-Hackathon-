@@ -78,6 +78,27 @@ h2 { font-size: 1.15rem; }
 .error { color: var(--color-error); margin: 0; }
 .footer { font-size: 0.8rem; color: var(--color-muted); text-align: center; }
 
+.app-shell { min-height: 100vh; }
+.app-shell > .page { min-height: calc(100vh - 76px); }
+.app-header {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+  padding: 0.75rem var(--space);
+  background: var(--color-surface);
+  box-shadow: 0 2px 8px rgb(14 58 47 / 0.1);
+}
+.header-brand { color: var(--color-emerald); }
+.header-user { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; }
+.role-badge { display: inline-block; margin-left: 0.25rem; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--color-electric); }
+@media (max-width: 600px) {
+  .app-header { align-items: flex-start; }
+  .header-user { flex: 1; }
+  .header-brand { max-width: 9rem; }
+}
+
 /* Journey list and mission runner (#8). The path view (#7) restyles the journey screen. */
 .card.wide { max-width: 640px; }
 .button.small { padding: 0.35rem 0.85rem; font-size: 0.9rem; }
