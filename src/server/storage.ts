@@ -12,11 +12,27 @@ export interface StoredUser extends User { username: string; passwordHash: strin
 
 const SAFE_ID = /^[a-z0-9-]+$/;
 
+/** Reads and validates one journey file. Broken JSON or a schema error is reported and gives null. */
+function loadJourney(file: string): Journey | null {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (error) {
+    console.error(`Skipping journey ${file}: not valid JSON.`, error);
+    return null;
+  }
+  const result = JourneySchema.safeParse(raw);
+  if (!result.success) {
+    console.error(`Skipping invalid journey ${file}:`, result.error.issues);
+    return null;
+  }
+  return result.data;
+}
+
 export function readJourney(dir: string, id: string): Journey | null {
   if (!SAFE_ID.test(id)) return null;
   const file = join(dir, `${id}.json`);
-  if (!existsSync(file)) return null;
-  return JourneySchema.parse(JSON.parse(readFileSync(file, 'utf8')));
+  return existsSync(file) ? loadJourney(file) : null;
 }
 
 /** Lists all valid journeys. Invalid files are skipped and reported, so one bad file cannot break the app. */
@@ -24,14 +40,7 @@ export function listJourneys(dir: string): Journey[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((f) => f.endsWith('.json'))
-    .flatMap((f) => {
-      const result = JourneySchema.safeParse(JSON.parse(readFileSync(join(dir, f), 'utf8')));
-      if (!result.success) {
-        console.error(`Skipping invalid journey ${f}:`, result.error.issues);
-        return [];
-      }
-      return [result.data];
-    });
+    .flatMap((f) => loadJourney(join(dir, f)) ?? []);
 }
 
 export function readUsers(file: string): StoredUser[] {
