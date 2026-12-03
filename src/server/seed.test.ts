@@ -12,7 +12,7 @@ const env = {
 describe('buildSeedUsers', () => {
   it('creates one login per role with hashed passwords', () => {
     const users = buildSeedUsers(env);
-    expect(users.map((u) => u.role)).toEqual(['leader', 'hr', 'manager', 'admin']);
+    expect(users.map((u) => u.role)).toEqual(['leader', 'hr', 'manager', 'admin', 'leader']);
     const hr = users.find((u) => u.role === 'hr')!;
     expect(hr.username).toBe('hr');
     expect(hr.passwordHash).not.toContain('p2');

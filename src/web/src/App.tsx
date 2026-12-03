@@ -3,6 +3,8 @@ import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { ManagementDashboard } from './dashboard/ManagementDashboard';
+import { MyCode } from './meeting/MyCode';
 import { AssistantPanel } from './assistant/AssistantChat';
 import { JourneyList } from './journey/JourneyList';
 import { roleHome } from './role';
@@ -89,6 +91,8 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const home = roleHome(user.role);
   const [adminOpen, setAdminOpen] = useState(home === 'admin');
   const [openJourney, setOpenJourney] = useState<string | null>(null);
+  const [choosingJourney, setChoosingJourney] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
 
   return (
     <div className="app-shell">
@@ -97,17 +101,21 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
         <div className="header-user">
           <span>{user.displayName} <span className="role-badge">{t(`role.${user.role}`)}</span></span>
           <LanguageSwitch />
+          <button type="button" className="button secondary small" aria-pressed={codeOpen} onClick={() => setCodeOpen((open) => !open)}>{t('meeting.myCode')}</button>
           <button type="button" className="button secondary small" onClick={onLogout}>{t('home.logout')}</button>
         </div>
       </header>
-      {home === 'journey' && (
-        openJourney
-          ? <JourneyScreen journeyId={openJourney} onBack={() => setOpenJourney(null)} />
-          : <LeaderHome onOpen={setOpenJourney} />
+      {codeOpen && (
+        <div className="page"><main id="main" className="card"><MyCode onBack={() => setCodeOpen(false)} /></main></div>
       )}
-      {home === 'hr-dashboard' && <RolePlaceholder title={t('dashboard.hr.title')} description={t('dashboard.hr.description')} />}
-      {home === 'management-dashboard' && <RolePlaceholder title={t('dashboard.manager.title')} description={t('dashboard.manager.description')} />}
-      {home === 'admin' && (
+      {!codeOpen && home === 'journey' && (
+        openJourney
+          ? <JourneyScreen journeyId={openJourney} onBack={() => { setOpenJourney(null); setChoosingJourney(true); }} />
+          : <LeaderHome onOpen={setOpenJourney} autoOpen={!choosingJourney} />
+      )}
+      {!codeOpen && home === 'hr-dashboard' && <RolePlaceholder title={t('dashboard.hr.title')} description={t('dashboard.hr.description')} />}
+      {!codeOpen && home === 'management-dashboard' && <div className="page"><main id="main" className="card wide"><ManagementDashboard /></main></div>}
+      {!codeOpen && home === 'admin' && (
         adminOpen
           ? <div className="page"><main id="main" className="card wide path-card"><AdminPage onBack={() => setAdminOpen(false)} /></main></div>
           : <AdminHome onOpen={() => setAdminOpen(true)} />
@@ -127,12 +135,17 @@ function JourneyScreen({ journeyId, onBack }: { journeyId: string; onBack: () =>
   );
 }
 
-function LeaderHome({ onOpen }: { onOpen: (id: string) => void }) {
+// Leaders land straight in their journey (daily sprint, #31). After 'Back' they see the list.
+function LeaderHome({ onOpen, autoOpen }: { onOpen: (id: string) => void; autoOpen: boolean }) {
   const { t, l10n } = useT();
-  const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
+  const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title' | 'audience'>[] | null>(null);
 
   useEffect(() => {
-    fetchJourneys().then(setJourneys).catch(() => setJourneys([]));
+    fetchJourneys().then((list) => {
+      setJourneys(list);
+      const preferred = list.find((journey) => !journey.audience) ?? list[0];
+      if (autoOpen && preferred) onOpen(preferred.id);
+    }).catch(() => setJourneys([]));
   }, []);
 
   return (
