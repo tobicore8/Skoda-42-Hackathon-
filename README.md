@@ -57,7 +57,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Admin UI: move, hide, add (form per type), remove missions, reorder levels, EN/CS side by side, live validation, preview | Done | #18 |
 | Journey 'First 90 days' | Planned | #17 |
 | Journey 'Production leader' | Planned | #23 |
-| Personalization (first-time or experienced, office or production) | Planned | #19 |
+| Personalization: 2 onboarding questions (experience, environment) filter the path by `audience`; the 'top priority topic' question needs a contract change | Done | #19 |
 | Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
 | Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
 | AI assistant with sources (Gemini, retrieval fallback) | Planned | #21 |

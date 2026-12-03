@@ -81,6 +81,16 @@
   "admin.saved": "Uloženo. Vedoucí změnu vidí hned.",
   "admin.saveFailed": "Uložení se nezdařilo. Jste přihlášeni jako admin?",
   "admin.save": "Uložit",
+  "onboarding.title": "Řekněte nám o sobě",
+  "onboarding.experience": "Vedli jste už někdy tým?",
+  "onboarding.first": "Ne, je to poprvé",
+  "onboarding.experienced": "Ano, tým jsem už vedl(a)",
+  "onboarding.environment": "Kde pracujete?",
+  "onboarding.office": "V kanceláři",
+  "onboarding.production": "Ve výrobě (dílna)",
+  "onboarding.save": "Zobrazit mou cestu",
+  "onboarding.edit": "Změnit odpovědi",
+  "onboarding.failed": "Odpovědi se neuložily. Zkuste to znovu.",
   "lang.label": "Jazyk",
   "error.network": "Server není dostupný. Běží make run?"
 }

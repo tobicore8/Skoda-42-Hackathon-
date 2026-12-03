@@ -222,4 +222,27 @@ describe('admin journey API', () => {
       expect((await post('bad', { type: 'mission_started' })).status).toBe(401);
     });
   });
+
+  describe('profile', () => {
+    it('stores the answers, filters the path and marks the profile as set', async () => {
+      const token = (await (await login('manager', 'pw')).json()).token as string;
+      const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+      const before = await (await fetch(`${base}/api/progress/sample`, { headers })).json();
+      expect(before.profileSet).toBe(false);
+      const ids = (b: { state: { levels: { missions: { id: string }[]; test: { id: string }[] }[] } }) =>
+        b.state.levels.flatMap((l) => [...l.missions, ...l.test]).map((m) => m.id);
+      expect(ids(before)).not.toContain('scenario-meister');
+      const res = await fetch(`${base}/api/profile/sample`, { method: 'PUT', headers, body: JSON.stringify({ experience: 'first', environment: 'production' }) });
+      const after = await res.json();
+      expect(after.profileSet).toBe(true);
+      expect(after.progress.profile.environment).toBe('production');
+      expect(ids(after).length).toBeGreaterThan(ids(before).length);
+    });
+
+    it('rejects an invalid profile', async () => {
+      const token = (await (await login('manager', 'pw')).json()).token as string;
+      const res = await fetch(`${base}/api/profile/sample`, { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ experience: 'x' }) });
+      expect(res.status).toBe(400);
+    });
+  });
 });

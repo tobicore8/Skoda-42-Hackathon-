@@ -1,6 +1,7 @@
 // Unlock rules for a journey. Pure functions, used by the server (to reject locked completions)
-// and by the web app (to draw the path). Personalization by audience is #19 and not applied here.
+// and by the web app (to draw the path). Missions whose audience does not match the profile are left out.
 import type { Journey, Level, Mission, Progress } from '../shared/types';
+import { matchesAudience } from './audience';
 
 /** Leaders never see hidden missions or drafts (status missing = published). */
 export const isShown = (m: Mission) => !m.hidden && m.status !== 'draft';
@@ -44,9 +45,12 @@ function computeLevel(journey: Journey, p: Progress, index: number): LevelState 
   const byId = new Map(journey.missions.map((m) => [m.id, m]));
   const unlocked = levelUnlocked(journey, p, index);
   const isDone = (id: string) => id in p.completed;
-  const visible = (id: string) => byId.has(id) && isShown(byId.get(id)!);
-  // A hidden or draft mission can never be done, so it must not block the missions that require it.
-  const requiresDone = (id: string) => (byId.get(id)?.requires ?? []).filter(visible).every(isDone);
+  const visible = (id: string) => {
+    const m = byId.get(id);
+    return m !== undefined && isShown(m) && matchesAudience(m.audience, p.profile);
+  };
+  // A mission that is not shown to this leader cannot block the ones that require it.
+  const requiresDone = (id: string) => (byId.get(id)?.requires ?? []).every((r) => isDone(r) || !visible(r));
 
   // Lessons run in fixed order: each one needs the previous visible lesson to be done.
   let previousDone = true;
@@ -78,7 +82,7 @@ export function missionStatus(journey: Journey, progress: Progress, missionId: s
   if (!mission) return 'unknown';
   const index = journey.levels.findIndex((l) => l.missionIds.includes(missionId) || l.finalTest.missionIds.includes(missionId));
   if (index < 0) return 'unknown';
-  if (!isShown(mission)) return 'hidden';
+  if (!isShown(mission) || !matchesAudience(mission.audience, progress.profile)) return 'hidden';
   const level = computeLevel(journey, progress, index);
   return [...level.missions, ...level.test].find((m) => m.id === missionId)!.status;
 }
