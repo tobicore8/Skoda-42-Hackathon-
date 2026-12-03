@@ -111,3 +111,34 @@ describe('dependency cycles', () => {
     expect(JourneySchema.safeParse(j).success).toBe(false);
   });
 });
+
+describe('sources, draft status and AI origin (#40)', () => {
+  it('accepts sources, status and origin on a mission', () => {
+    const m = { ...mission('article-welcome'), sources: ['vacation/slide-3'], status: 'draft', origin: 'ai' };
+    expect(MissionSchema.safeParse(m).success).toBe(true);
+  });
+
+  it('rejects an unknown status or origin', () => {
+    expect(MissionSchema.safeParse({ ...mission('article-welcome'), status: 'live' }).success).toBe(false);
+    expect(MissionSchema.safeParse({ ...mission('article-welcome'), origin: 'human' }).success).toBe(false);
+  });
+
+  it('rejects an empty source id', () => {
+    expect(MissionSchema.safeParse({ ...mission('article-welcome'), sources: [''] }).success).toBe(false);
+  });
+
+  it('accepts an assistant_asked event', () => {
+    const event = { type: 'assistant_asked', userId: 'u1', at: new Date().toISOString(),
+      payload: { missionId: 'quiz-team-basics', questionIndex: 0 } };
+    expect(AppEventSchema.safeParse(event).success).toBe(true);
+  });
+
+  it.each([
+    ['free text', { missionId: 'quiz-team-basics', questionIndex: 0, question: 'my own words' }],
+    ['no question index', { missionId: 'quiz-team-basics' }],
+    ['no payload', undefined],
+  ])('rejects an assistant_asked event with %s', (_, payload) => {
+    const event = { type: 'assistant_asked', userId: 'u1', at: new Date().toISOString(), payload };
+    expect(AppEventSchema.safeParse(event).success).toBe(false);
+  });
+});

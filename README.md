@@ -53,7 +53,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Level final test with retry and review | Planned | #30 |
 | Mini-games (match and sort) | Planned | #34 |
 | Meeting mission with QR verification | Planned | #33 |
-| Admin API | Planned | #16 |
+| Admin API: create and replace journeys (zod-validated, atomic write, `.bak`) | Done | #16 |
 | Admin UI | Planned | #18 |
 | Journey 'First 90 days' | Planned | #17 |
 | Journey 'Production leader' | Planned | #23 |
@@ -61,7 +61,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
 | Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
 | AI assistant with sources (Gemini, retrieval fallback) | Planned | #21 |
-| Contract fields for sources, drafts and AI origin | Planned | #40 |
+| Contract fields for sources, drafts and AI origin | Done | #40 |
 | AI mission builder for HR (Gemini drafts EN/CS, HR publishes) | Planned | #41 |
 | Quiz help: 'Not sure? Ask the assistant' | Planned | #42 |
 | Sources shown under missions | Planned | #43 |
@@ -73,8 +73,8 @@ Only features that work today are marked Done. Each PR updates its row.
 
 ## Team & members
 
-- Team: TODO
-- Members: TODO
+- Team: New Leader Journey
+- Members (GitHub): @erraii, @eduardotrj, @vasilevadiana, @jasuoh, @tobicore8
 
 ## Prerequisites
 
@@ -125,7 +125,7 @@ TypeScript everywhere, one npm package.
 ```
 src/shared/     Data contract: types.ts and zod schemas.ts. Changes need lead approval.
 src/engine/     Game rules as pure functions, used by server and web: unlock state, XP, ranks, streak, badges.
-src/server/     Express API: login, journeys, progress. Auth with node:crypto (scrypt, signed tokens).
+src/server/     Express API: login, journeys (admin create/replace), progress. Auth with node:crypto (scrypt, signed tokens).
 src/web/        React + Vite app: login, start page, the journey path and the mission runner.
 src/modules/    Self-contained modules, e.g. the Boot & Wasser scenario engine (planned).
 config/         Journeys as JSON (committed, edited by the admin UI later), prompts.
@@ -135,6 +135,8 @@ data/           raw/ (Slack files), processed/ (generated), runtime/ (users, pro
 ```
 
 Data flow: journeys are loaded from `config/journeys/*.json` and validated with the zod schema on every read. A journey that fails validation is skipped and logged, so one bad file cannot break the app. Users and progress are stored in `data/runtime/` (`users.json`, `progress.json`). The server checks the unlock rules before it saves a completion, so a locked mission cannot be completed.
+
+Admin API (role `admin`): `POST /api/journeys` creates a journey, `PUT /api/journeys/:id` replaces one. Both validate with the zod schema and answer 400 with a readable `message` on errors. Writes are atomic (temp file + rename) and keep the previous version as `config/journeys/<id>.json.bak` (gitignored). Journeys saved this way change committed files: commit them if you want to keep them.
 
 ## Team workflow
 
