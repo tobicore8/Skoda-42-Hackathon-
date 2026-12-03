@@ -91,4 +91,15 @@ describe('level test and personalization', () => {
     const failed = applyLevelTest(office(['a', 't1'], { t1: 0.2 }), journey, 't1');
     expect(journeyState(journey, failed.progress).levels[0].review).toEqual(['a']);
   });
+
+  it('scores and reviews all shown missions when unlockAll is enabled', () => {
+    expect(applyLevelTest(office(['a', 't1']), journey, 't1', { unlockAll: true }).result).toBeNull();
+    const passed = applyLevelTest(office(['a', 'p', 't1', 'tp'], { t1: 0.6, tp: 0.8 }), journey, 'tp', { unlockAll: true });
+    expect(passed.result).toMatchObject({ passed: true, score: 0.7 });
+
+    const failed = applyLevelTest(office(['a', 'p', 't1', 'tp'], { t1: 0.2, tp: 0.2 }), journey, 'tp', { unlockAll: true });
+    expect(failed.result).toMatchObject({ passed: false, score: 0.2 });
+    expect(Object.keys(failed.progress.completed)).toEqual([]);
+    expect(journeyState(journey, failed.progress, { unlockAll: true }).levels[0].review).toEqual(['a', 'p']);
+  });
 });
