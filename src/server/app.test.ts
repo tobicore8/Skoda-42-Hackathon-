@@ -286,6 +286,7 @@ describe('AI mission builder API', () => {
     expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 9, type: 'quiz' })).status).toBe(404);
     expect((await draft('admin', { sourceId: 'nope', sentenceIndex: 0, type: 'quiz' })).status).toBe(404);
     expect((await draft('admin', { sourceId: 'vacation/slide-2', type: 'quiz' })).status).toBe(400);
+    expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 0, fact: 'Leaders meet their HRBP.', type: 'quiz' })).status).toBe(400);
     expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'meeting' })).status).toBe(400);
   });
 

@@ -39,7 +39,8 @@ export async function buildDraft(request: DraftRequest, llm: LlmConfig, system: 
     id: `ai-${type}-${chunk.id.replace(/[^a-z0-9]+/g, '-')}`, type, xp: type === 'article' ? 10 : 15, estMinutes: 2,
     sources: [chunk.id], status: 'draft' as const, origin: 'ai' as const,
   };
-  const prompt = `${TASK[type]}\nTopic area: "${chunk.title}".`;
+  // Only TASK (our text) and one sentence: the slide title is organizer text too, so it is not sent.
+  const prompt = TASK[type];
   // A fact typed by HR is our own text and goes in the prompt; organizer text goes in `excerpt` (one sentence).
   const result = await generateJson(Shapes[type] as z.ZodType<z.infer<(typeof Shapes)[DraftType]>>,
     request.fact ? { system, prompt: `${prompt}\nFact: "${fact}"` } : { system, prompt, excerpt: fact }, llm);

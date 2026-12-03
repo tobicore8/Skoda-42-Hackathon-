@@ -65,6 +65,15 @@ describe('buildDraft', () => {
     expect(draft).toMatchObject({ type: 'action', config: { instruction: l('Draft the vacation plan with your team.'), proof: 'note' } });
   });
 
+  it('sends a typed fact in the prompt with no excerpt and no slide title', async () => {
+    const fetch = vi.fn(async () => geminiReply({ topic: 'hr', title: l('t'), summary: l('s'), body: l('b') }));
+    await buildDraft({ chunk, fact: 'Leaders meet their HRBP in week one.', type: 'article' }, { apiKey: 'k', models: ['m'], fetch }, 's');
+    const sent = JSON.parse((fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).input as string;
+    expect(sent).toContain('Fact: "Leaders meet their HRBP in week one."');
+    expect(sent).not.toContain('Source sentence');
+    expect(sent).not.toContain('Planning vacation');
+  });
+
   it('builds a quiz from Gemini output', async () => {
     const fetch = vi.fn(async () => geminiReply({
       topic: 'hr', title: l('Quiz'), summary: l('Check'),
@@ -80,7 +89,7 @@ describe('buildDraft', () => {
     const a = await buildDraft({ chunk, sentenceIndex: 0, type: 'quiz' }, { apiKey: 'k', models: ['m'], fetch: down, log: () => {} }, 's');
     expect(a).toEqual(await buildDraft({ chunk, sentenceIndex: 0, type: 'quiz' }, off, 's'));
     const bad = vi.fn(async () => geminiReply({ topic: 'hr', title: l('t'), summary: l('s'),
-      question: { q: l('q'), options: [l('a')], correct: 5, explain: l('e') } }));
+      question: { q: l('q'), options: [l('a'), l('b')], correct: 5, explain: l('e') } }));
     const b = await buildDraft({ chunk, sentenceIndex: 0, type: 'quiz' }, { apiKey: 'k', models: ['m'], fetch: bad, log: () => {} }, 's');
     expect(MissionSchema.parse(b)).toBeTruthy();
   });
