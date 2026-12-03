@@ -228,8 +228,8 @@
         "cs": "Najděte oficiální pravidla"
       },
       "summary": {
-        "en": "Discover where the company keeps official working-hours and vacation methodologies.",
-        "cs": "Zjistěte, kde firma ukládá oficiální metodiky k pracovní době a dovolené."
+        "en": "Find where the rules live, and what AI tools like ŠkoPilot can and cannot do.",
+        "cs": "Zjistěte, kde najít pravidla a co AI nástroje jako ŠkoPilot umí a co ne."
       },
       "xp": 15,
       "estMinutes": 3,
@@ -289,7 +289,12 @@
           "en": "People on your team work in different ways. One person answers messages at once, another blocks time to focus and replies later. If nobody knows this, small misunderstandings pile up. A team manual makes these habits visible. Each person writes a short page: when they have the most energy, which channel they want for urgent and for routine topics, how they like to get feedback, and what helps them. The aim is not to judge or change anyone. It is to agree how you work well together, and it helps you as a new leader learn your team much faster.",
           "cs": "Lidé ve vašem týmu pracují různě. Někdo odpovídá na zprávy hned, jiný si vyhradí čas na soustředění a odepisuje až později. Když o tom ostatní nevědí, hromadí se drobná nedorozumění. Týmový manuál tyto návyky zviditelní. Každý napíše krátkou stránku o tom, kdy má nejvíc energie, jaký kanál preferuje pro naléhavé a jaký pro běžné věci, jak rád dostává zpětnou vazbu a co mu v práci pomáhá. Cílem není nikoho soudit ani předělávat. Jde o to domluvit se, jak spolu dobře spolupracovat – a vám jako novému vedoucímu to pomůže mnohem rychleji poznat váš tým."
         }
-      }
+      },
+      "sources": [
+        "ws-team-manual/narration-1",
+        "ws-team-manual/narration-2",
+        "ws-team-manual/narration-3"
+      ]
     },
     {
       "id": "quiz-safety-basics",
@@ -323,16 +328,16 @@
             },
             "options": [
               {
-                "en": "Allow it once so the team meets the target.",
-                "cs": "Jednorázově to dovolíte, aby tým splnil cíl."
+                "en": "Allow it this once so the team can still meet its target",
+                "cs": "Výjimečně to povolit, aby tým stihl splnit cíl"
               },
               {
-                "en": "Insist on the safety check because safety always comes before output.",
-                "cs": "Trváte na bezpečnostní kontrole, protože bezpečnost má vždy přednost před výkonem."
+                "en": "Keep the safety check, safety comes first",
+                "cs": "Trvat na bezpečnostní kontrole, bezpečnost je na prvním místě"
               },
               {
-                "en": "Let the employee decide on their own.",
-                "cs": "Necháte rozhodnutí na samotném zaměstnanci."
+                "en": "Let the employee decide for themselves what is acceptable",
+                "cs": "Nechat na zaměstnanci, ať se sám rozhodne, co je přijatelné"
               }
             ],
             "correct": 1,
@@ -348,16 +353,16 @@
             },
             "options": [
               {
-                "en": "Ignore it because no injury happened.",
-                "cs": "Necháte to být, protože nedošlo k žádnému zranění."
+                "en": "Nothing, because nobody was hurt and work can go on",
+                "cs": "Nic, protože se nikomu nic nestalo a práce může pokračovat"
               },
               {
-                "en": "Wait to see if it happens again before telling anyone.",
-                "cs": "Počkáte, jestli se to stane znovu, než o tom někomu řeknete."
+                "en": "Wait to see whether it happens again before telling anyone",
+                "cs": "Počkat, jestli se to stane znovu, než o tom někomu řeknete"
               },
               {
-                "en": "Make sure the area is safe and report the near-miss so the cause can be fixed.",
-                "cs": "Zajistíte bezpečnost místa a nahlásíte skoronehodu, aby se dala odstranit příčina."
+                "en": "Secure the area and report the near-miss",
+                "cs": "Zajistit místo a nahlásit skoronehodu"
               }
             ],
             "correct": 2,
@@ -373,16 +378,16 @@
             },
             "options": [
               {
-                "en": "Make sure they complete the required local safety briefing before starting their tasks.",
-                "cs": "Zajistit, aby před zahájením práce absolvoval povinné školení BOZP na pracovišti."
+                "en": "Make sure they get the local safety briefing first",
+                "cs": "Nejprve zajistit místní bezpečnostní školení"
               },
               {
-                "en": "Assume general onboarding already covered every risk in your workplace.",
-                "cs": "Spolehnout se na to, že obecný nástupní proces už pokryl všechna rizika na vašem pracovišti."
+                "en": "Assume the general onboarding already covered every risk in your area",
+                "cs": "Spolehnout se na to, že obecné vstupní školení už pokrylo všechna rizika na vašem pracovišti"
               },
               {
-                "en": "Wait until they have settled into the team before covering safety rules.",
-                "cs": "Počkat, až se v týmu zaběhne, a bezpečnostní pravidla probrat až potom."
+                "en": "Wait until they have settled into the team before covering safety rules",
+                "cs": "Počkat, až se v týmu zabydlí, a teprve potom probrat bezpečnostní pravidla"
               }
             ],
             "correct": 0,
@@ -426,16 +431,16 @@
             },
             "options": [
               {
-                "en": "Leave it, everyone knows it is there",
-                "cs": "Necháte ho tam, všichni o něm vědí"
+                "en": "Leave it, everyone in the office already knows that it is there",
+                "cs": "Nechat to být, v kanceláři o tom už všichni vědí"
               },
               {
-                "en": "Make it safe or have it fixed, and report the hazard",
-                "cs": "Zajistíte ho nebo necháte odstranit a nahlásíte riziko"
+                "en": "Have it made safe and report it",
+                "cs": "Nechat to zabezpečit a nahlásit"
               },
               {
-                "en": "Put up a sign next week",
-                "cs": "Příští týden tam dáte upozornění"
+                "en": "Put up a warning sign next week when there is more time",
+                "cs": "Dát tam příští týden výstražnou cedulku, až bude víc času"
               }
             ],
             "correct": 1,
@@ -451,16 +456,16 @@
             },
             "options": [
               {
-                "en": "The escape route, the assembly point and who the first aiders are",
-                "cs": "Únikovou cestu, shromaždiště a kdo poskytuje první pomoc"
+                "en": "Escape route, assembly point, first aiders",
+                "cs": "Úniková cesta, shromaždiště, zdravotníci první pomoci"
               },
               {
-                "en": "Only their login details",
-                "cs": "Jen přihlašovací údaje"
+                "en": "Only their login details and where the coffee machine is",
+                "cs": "Jen přihlašovací údaje a kde je kávovar"
               },
               {
-                "en": "Nothing yet, safety can wait a month",
-                "cs": "Zatím nic, bezpečnost měsíc počká"
+                "en": "Nothing yet, safety topics can wait until their first month is over",
+                "cs": "Zatím nic, bezpečnostní témata počkají až po prvním měsíci"
               }
             ],
             "correct": 0,
@@ -525,27 +530,27 @@
         "questions": [
           {
             "q": {
-              "en": "What should you do with your own manager during your first weeks in a leadership role?",
-              "cs": "Co byste měli udělat se svým nadřízeným během prvních týdnů v roli vedoucího?"
+              "en": "What can an AI tool such as ŠkoPilot do for you?",
+              "cs": "S čím vám může pomoci AI nástroj, jako je ŠkoPilot?"
             },
             "options": [
               {
-                "en": "Agree on clear expectations and what success looks like at 30, 60, and 90 days.",
-                "cs": "Domluvit se na jasných očekáváních a na tom, jak vypadá úspěch po 30, 60 a 90 dnech."
+                "en": "Decide which rule applies",
+                "cs": "Rozhodnout, které pravidlo platí"
               },
               {
-                "en": "Avoid asking questions so you look completely independent right away.",
-                "cs": "Raději se na nic neptat, abyste hned působili zcela samostatně."
+                "en": "Help you draft a text",
+                "cs": "Pomoci vám s návrhem textu"
               },
               {
-                "en": "Change your team's processes first and discuss expectations later.",
-                "cs": "Nejdřív změnit procesy v týmu a očekávání probrat až později."
+                "en": "Approve vacation for your team",
+                "cs": "Schválit dovolenou vašemu týmu"
               }
             ],
-            "correct": 0,
+            "correct": 1,
             "explain": {
-              "en": "Aligning early with your manager on expectations and priorities helps you focus on the right things from the start.",
-              "cs": "Včasné sladění očekávání a priorit s nadřízeným vám pomůže soustředit se od začátku na správné věci."
+              "en": "AI tools help with drafts. Rules are always checked at their source, such as Škoda Space.",
+              "cs": "AI nástroje pomáhají s návrhy textů. Pravidla si vždy ověřujte u zdroje, například na Škoda Space."
             }
           },
           {
@@ -555,16 +560,16 @@
             },
             "options": [
               {
-                "en": "The IT service desk",
-                "cs": "Na IT podporu"
+                "en": "The IT service desk, because contracts are stored in the HR system",
+                "cs": "IT podpora, protože smlouvy jsou uložené v HR systému"
               },
               {
-                "en": "Your safety specialist",
-                "cs": "Na specialistu BOZP"
+                "en": "Your safety specialist, who knows the rules for your area",
+                "cs": "Váš bezpečnostní specialista, který zná pravidla pro vaše pracoviště"
               },
               {
                 "en": "Your HR Business Partner",
-                "cs": "Na svého HR Business Partnera"
+                "cs": "Váš HR Business Partner"
               }
             ],
             "correct": 2,
@@ -580,16 +585,16 @@
             },
             "options": [
               {
-                "en": "In an AI chat answer",
-                "cs": "V odpovědi z AI chatu"
+                "en": "In an answer from an AI chat tool such as ŠkoPilot",
+                "cs": "V odpovědi z AI chatu, jako je ŠkoPilot"
               },
               {
-                "en": "On Škoda Space, the company intranet",
-                "cs": "Na firemním intranetu Škoda Space"
+                "en": "On Škoda Space",
+                "cs": "Na Škoda Space"
               },
               {
-                "en": "Only in informal team notes",
-                "cs": "Jen v neformálních týmových poznámkách"
+                "en": "Only in informal notes your team keeps for itself",
+                "cs": "Jen v neformálních poznámkách, které si vede váš tým"
               }
             ],
             "correct": 1,
@@ -605,16 +610,16 @@
             },
             "options": [
               {
-                "en": "A mandatory rulebook written by the leader for the team to obey.",
-                "cs": "Závazný soubor pravidel, který sepíše vedoucí a tým se jím musí řídit."
+                "en": "A rulebook the leader writes and the whole team must follow",
+                "cs": "Soubor pravidel, který sepíše vedoucí a celý tým se jím musí řídit"
               },
               {
-                "en": "A legal safety checklist stored in the HR system.",
-                "cs": "Zákonný kontrolní seznam BOZP uložený v HR systému."
+                "en": "A safety checklist stored in the HR system for every team",
+                "cs": "Bezpečnostní kontrolní seznam uložený v HR systému pro každý tým"
               },
               {
-                "en": "One page per person on how they like to work, written voluntarily and not imposed as rules by the leader.",
-                "cs": "Jedna stránka za každého člena týmu o tom, jak se mu nejlépe pracuje – vzniká dobrovolně a vedoucí ji nenařizuje jako pravidla."
+                "en": "A voluntary page per person on how they like to work",
+                "cs": "Dobrovolná stránka každého člena týmu o tom, jak se mu nejlépe pracuje"
               }
             ],
             "correct": 2,
@@ -655,7 +660,14 @@
           "en": "## Rest is part of performance\n\nRested people concentrate better, make fewer mistakes and have fewer accidents. Treat vacation as something that keeps your team stable, not as a gap in the plan.\n\n## The basics\n\n- The collective agreement gives five weeks of vacation a year, counted in hours.\n- Vacation is usually taken in whole days.\n- Once a year, each person can take a two-week block. For most people this is the summer company-wide holiday.\n\n## Your job as a leader\n\n1. **January:** explain the rules to your team and collect their preferred dates in the absence app.\n2. **By the end of January:** check the dates against what the team must deliver, approve the plan and pass it on for union approval.\n3. **During the year:** keep an eye on who has taken leave and handle changes early.\n\nYour people propose dates, respect what the team needs and tell you early when a date has to move. Planning works best when both sides talk early.\n\n## And overtime?\n\nExtra hours are the other side of the same coin. Agree overtime before the work is done, not afterwards, and check the working-hours rules on Škoda Space or ask your HR Business Partner when you are unsure. If the same people work extra hours week after week, treat it as a warning sign: plan the work or the staffing differently before people get tired.",
           "cs": "## Odpočinek je součástí výkonu\n\nOdpočatí lidé se lépe soustředí, dělají méně chyb a mívají méně úrazů. Berte dovolenou jako něco, co udržuje váš tým stabilní, ne jako díru v plánu.\n\n## Základní pravidla\n\n- Podle kolektivní smlouvy mají zaměstnanci pět týdnů dovolené ročně, která se počítá v hodinách.\n- Dovolená se obvykle čerpá po celých dnech.\n- Jednou ročně má každý nárok na dvoutýdenní volno v kuse. Pro většinu lidí je to letní celozávodní dovolená.\n\n## Váš úkol jako vedoucího\n\n1. **Leden:** vysvětlete týmu pravidla a sesbírejte jejich návrhy termínů v aplikaci pro absence.\n2. **Do konce ledna:** zkontrolujte termíny s ohledem na to, co musí tým zajistit, schvalte plán a předejte ho ke schválení odborům.\n3. **Během roku:** hlídejte průběžné čerpání dovolené a případné změny řešte včas.\n\nČlenové vašeho týmu navrhují termíny, respektují potřeby týmu a dají vám včas vědět, když je potřeba termín posunout. Plánování funguje nejlépe, když obě strany mluví včas.\n\n## A co přesčasy?\n\nPráce přesčas je druhou stranou téže mince. Přesčasy domlouvejte vždy předem, ne až zpětně, a když si nejste jisti, podívejte se na pravidla pracovní doby na Škoda Space nebo se zeptejte svého HR Business Partnera. Pokud stejní lidé pracují přesčas týden co týden, berte to jako varovný signál: naplánujte práci nebo kapacity jinak, dřív než se lidé unaví."
         }
-      }
+      },
+      "sources": [
+        "vacation/slide-3",
+        "vacation/slide-4",
+        "vacation/narration-2",
+        "vacation/narration-3",
+        "vacation/narration-4"
+      ]
     },
     {
       "id": "podcast-company-holiday",
@@ -687,7 +699,11 @@
           "en": "The summer company-wide holiday gives most people their two-week break, so plan early. In spring, check that everyone has enough leave left and decide who stays on call for technical or logistics emergencies. In the last week before the shutdown, leave the workplace tidy and safe: switch off what is not needed, lock away sensitive papers and hand over open tasks with their status and contacts. Set an out-of-office reply that names your deputy. When the team comes back, the first few days are a ramp-up, so keep big meetings out of them. On day one, hold a short morning check-in: is everyone back, did anything happen during the shutdown, and what comes first now.",
           "cs": "Letní celozávodní dovolená znamená pro většinu lidí jejich dvoutýdenní volno v kuse, proto plánujte včas. Na jaře zkontrolujte, jestli má každý dostatek zbývající dovolené, a domluvte se, kdo zůstane na pohotovosti pro případ technických nebo logistických potíží. V posledním týdnu před odstávkou zanechte pracoviště uklizené a bezpečné: vypněte vše, co není potřeba, zamkněte citlivé dokumenty a předejte rozpracované úkoly včetně jejich aktuálního stavu a kontaktů. Nastavte si automatickou odpověď v nepřítomnosti se jménem vašeho zástupce. Když se tým vrátí, prvních pár dní slouží k rozjezdu, takže do nich neplánujte velké porady. První den udělejte krátké ranní setkání: jsou všichni zpátky, stalo se něco během dovolené a co je teď potřeba vyřešit jako první."
         }
-      }
+      },
+      "sources": [
+        "company-wide-holiday/narration-2",
+        "company-wide-holiday/narration-3"
+      ]
     },
     {
       "id": "minigame-sort-vacation-year",
@@ -757,7 +773,12 @@
             }
           }
         ]
-      }
+      },
+      "sources": [
+        "vacation/slide-4",
+        "company-wide-holiday/narration-2",
+        "company-wide-holiday/narration-3"
+      ]
     },
     {
       "id": "assistant-vacation-cases",
@@ -802,7 +823,11 @@
             "cs": "Kde najdu postup pro dovolenou v nestandardních případech?"
           }
         ]
-      }
+      },
+      "sources": [
+        "vacation/slide-5",
+        "vacation/narration-5"
+      ]
     },
     {
       "id": "article-appraisal",
@@ -868,16 +893,16 @@
             },
             "options": [
               {
-                "en": "In January, and you approve the plan by the end of the month",
-                "cs": "V lednu a do konce měsíce plán schválíte"
+                "en": "In January, approved by the end of the month",
+                "cs": "V lednu se schválením do konce měsíce"
               },
               {
-                "en": "Each person books it a week before they leave",
-                "cs": "Každý si ji nahlásí týden před odjezdem"
+                "en": "Each person books it about a week before they want to leave",
+                "cs": "Každý si ji nahlásí zhruba týden předem"
               },
               {
-                "en": "Only after the summer shutdown",
-                "cs": "Až po letní celozávodní dovolené"
+                "en": "Only after the summer shutdown, when the year is half over",
+                "cs": "Až po letní celozávodní dovolené, když je rok v polovině"
               }
             ],
             "correct": 0,
@@ -893,16 +918,16 @@
             },
             "options": [
               {
-                "en": "Hold a big strategy meeting",
-                "cs": "Svoláte velkou strategickou poradu"
+                "en": "Hold a big strategy meeting to set the goals for the rest of the year",
+                "cs": "Uspořádat velkou strategickou poradu a nastavit cíle na zbytek roku"
               },
               {
-                "en": "A short check-in: who is back, what happened, what comes first",
-                "cs": "Krátké ranní setkání: kdo je zpátky, co se stalo a co má teď přednost"
+                "en": "A short check-in on who is back and what comes first",
+                "cs": "Krátké setkání k tomu, kdo je zpátky a co má teď prioritu"
               },
               {
-                "en": "Nothing, everyone knows what to do",
-                "cs": "Nic, každý ví, co má dělat"
+                "en": "Nothing special, everyone already knows what to do after a break",
+                "cs": "Nic zvláštního, po volnu přece každý ví, co má dělat"
               }
             ],
             "correct": 1,
@@ -918,16 +943,16 @@
             },
             "options": [
               {
-                "en": "Say yes, extra hours always help",
-                "cs": "Souhlasíte, hodiny navíc se vždycky hodí"
+                "en": "Say yes, because extra hours always help the team to deliver",
+                "cs": "Souhlasit, protože hodiny navíc týmu vždy pomohou splnit úkoly"
               },
               {
-                "en": "Say no, overtime is never allowed",
-                "cs": "Odmítnete, přesčasy nejsou nikdy dovolené"
+                "en": "Say no, because overtime is never allowed under any circumstances",
+                "cs": "Odmítnout, protože přesčasy nejsou za žádných okolností povolené"
               },
               {
-                "en": "Check the working-hours rules or ask your HR Business Partner before you agree",
-                "cs": "Než budete souhlasit, ověřte si pravidla pracovní doby nebo se zeptejte svého HR Business Partnera"
+                "en": "Check the rules or ask your HRBP before agreeing",
+                "cs": "Ověřit si pravidla nebo se předem zeptat svého HRBP"
               }
             ],
             "correct": 2,
@@ -943,16 +968,16 @@
             },
             "options": [
               {
-                "en": "Examples from the whole year and no surprises",
-                "cs": "Příklady za celý rok a žádná překvapení"
+                "en": "Examples from the whole year, no surprises",
+                "cs": "Příklady z celého roku, žádná překvapení"
               },
               {
-                "en": "Focusing on the last month, it is freshest",
-                "cs": "Zaměření na poslední měsíc, ten máte v paměti nejčerstvější"
+                "en": "Focusing only on the last month, because that is what people remember best",
+                "cs": "Zaměřit se jen na poslední měsíc, protože ten si lidé pamatují nejlépe"
               },
               {
-                "en": "You speak first and set all the goals",
-                "cs": "Mluvíte jako první a všechny cíle stanovíte sami"
+                "en": "You speak first and set all the goals for the coming year yourself",
+                "cs": "Mluvíte jako první a všechny cíle na další rok stanovíte sami"
               }
             ],
             "correct": 0,
@@ -962,7 +987,11 @@
             }
           }
         ]
-      }
+      },
+      "sources": [
+        "vacation/narration-4",
+        "company-wide-holiday/narration-3"
+      ]
     },
     {
       "id": "article-new-hire",
@@ -990,10 +1019,16 @@
       },
       "config": {
         "body": {
-          "en": "## Ask the right question\n\nNot \"who can I hire fastest?\" but \"who does my team really need?\". A position left open too long means overload, more errors and the risk that others leave too.\n\n## Before you start\n\n- Talk to your own manager about the department's staffing targets.\n- Talk to your HR Business Partner or Recruitment about the current hiring approach.\n- Look inside the company first: rotation, trainees or vocational school graduates. External candidates and agency staff come next.\n- Every vacancy needs a requisition in the HR system.\n\n## Write a clear requisition\n\nDescribe the real tasks, the must-have and nice-to-have skills, place of work, shift pattern, start date and salary. Update old job descriptions instead of copying them, and avoid empty words like \"flexible\".\n\n## Choosing\n\nBe honest about the job and its prospects. Decide on criteria you set before the interviews, not on sympathy, and ask candidates for concrete examples.",
-          "cs": "## Položte si správnou otázku\n\nNeptejte se „koho dokážu nabrat nejrychleji?“, ale „koho můj tým skutečně potřebuje?“. Pozice, která zůstane dlouho neobsazená, znamená přetížení, více chyb a riziko, že odejdou i ostatní.\n\n## Než začnete\n\n- Promluvte si se svým nadřízeným o personálních cílech a plánu obsazenosti oddělení.\n- Poraďte se se svým HR Business Partnerem nebo s náborovým oddělením o aktuálním postupu náboru.\n- Nejdřív hledejte uvnitř firmy: interní rotace, trainee nebo absolventi učiliště. Externí uchazeči a agenturní zaměstnanci přicházejí na řadu až potom.\n- Na každé volné místo je potřeba založit požadavek v HR systému.\n\n## Napište jasný požadavek na nábor\n\nPopište skutečnou náplň práce, nezbytné i vítané dovednosti, místo výkonu práce, směnnost, termín nástupu a mzdové podmínky. Staré popisy pracovních míst aktualizujte místo pouhého kopírování a vyhněte se prázdným slovům jako „flexibilní“.\n\n## Výběr\n\nBuďte upřímní ohledně náplně práce i jejích perspektiv. Rozhodujte se podle kritérií, která si nastavíte před pohovory, ne podle sympatií, a ptejte se uchazečů na konkrétní příklady z praxe."
+          "en": "## Ask the right question\n\nNot \"who can I hire fastest?\" but \"who does my team really need?\". A position left open too long means overload, more errors and the risk that others leave too.\n\n## Before you start\n\n- Talk to your own manager about the department's staffing targets.\n- Talk to your HR Business Partner or Recruitment about the current hiring approach.\n- Look inside the company first: rotation, trainees or vocational school graduates. External candidates and agency staff come next.\n- Every vacancy needs a requisition in the HR system.\n\n## Write a clear requisition\n\nDescribe the real tasks, the must-have and nice-to-have skills, place of work, shift pattern, start date and salary. Update old job descriptions instead of copying them, and avoid empty words like \"flexible\".\n\n## Choosing\n\nBe honest about the job and its prospects. Decide on criteria you set before the interviews, not on sympathy, and ask candidates for concrete examples.\n\n## Before day one\n\nMake sure your new colleague gets the safety briefing for your area before they start working. Everything else can follow in the first days.",
+          "cs": "## Položte si správnou otázku\n\nNeptejte se „koho dokážu nabrat nejrychleji?“, ale „koho můj tým skutečně potřebuje?“. Pozice, která zůstane dlouho neobsazená, znamená přetížení, více chyb a riziko, že odejdou i ostatní.\n\n## Než začnete\n\n- Promluvte si se svým nadřízeným o personálních cílech a plánu obsazenosti oddělení.\n- Poraďte se se svým HR Business Partnerem nebo s náborovým oddělením o aktuálním postupu náboru.\n- Nejdřív hledejte uvnitř firmy: interní rotace, trainee nebo absolventi učiliště. Externí uchazeči a agenturní zaměstnanci přicházejí na řadu až potom.\n- Na každé volné místo je potřeba založit požadavek v HR systému.\n\n## Napište jasný požadavek na nábor\n\nPopište skutečnou náplň práce, nezbytné i vítané dovednosti, místo výkonu práce, směnnost, termín nástupu a mzdové podmínky. Staré popisy pracovních míst aktualizujte místo pouhého kopírování a vyhněte se prázdným slovům jako „flexibilní“.\n\n## Výběr\n\nBuďte upřímní ohledně náplně práce i jejích perspektiv. Rozhodujte se podle kritérií, která si nastavíte před pohovory, ne podle sympatií, a ptejte se uchazečů na konkrétní příklady z praxe.\n\n## Před prvním dnem\n\nZajistěte, aby nový kolega ještě před zahájením práce absolvoval bezpečnostní školení pro vaše pracoviště. Vše ostatní může počkat na první dny."
         }
-      }
+      },
+      "sources": [
+        "new-hire/narration-2",
+        "new-hire/narration-3",
+        "new-hire/narration-4",
+        "new-hire/narration-5"
+      ]
     },
     {
       "id": "action-team-manual",
@@ -1025,7 +1060,10 @@
           "cs": "Vyberte pět až sedm praktických otázek, například: Kdy jsem nejlépe k zastižení? Jaký kanál použít pro naléhavé věci? Jak preferuji zpětnou vazbu? Odpovězte na ně sami na jedné stránce, pak pošlete otázky i svou stránku týmu a dejte jim alespoň týden. Sdílení zůstává dobrovolné. Níže si zapište, kdy jste to poslali."
         },
         "proof": "note"
-      }
+      },
+      "sources": [
+        "ws-team-manual/narration-3"
+      ]
     },
     {
       "id": "reflect-conflict",
@@ -1053,23 +1091,27 @@
       },
       "config": {
         "prompt": {
-          "en": "Think of a recent problem or disagreement in your team. What did you actually see or hear, and what did you only assume? What would be a fair next step, and who would own it?",
-          "cs": "Vzpomeňte si na nedávný problém nebo neshodu ve vašem týmu. Co jste skutečně viděli nebo slyšeli a co jste se jen domnívali? Jaký by byl férový další krok a kdo by za něj nesl odpovědnost?"
+          "en": "Think of a recent problem or disagreement in your team. What did you actually see or hear, and what did you only assume? What would be a fair next step, and who would own it? If the problem is bigger than your team can solve, which department or person would you bring in?",
+          "cs": "Vzpomeňte si na nedávný problém nebo neshodu ve vašem týmu. Co jste skutečně viděli nebo slyšeli a co jste se jen domnívali? Jaký by byl férový další krok a kdo by za něj nesl odpovědnost? Pokud je problém větší, než dokáže vyřešit váš tým, které oddělení nebo koho byste přizvali?"
         },
         "minChars": 80
-      }
+      },
+      "sources": [
+        "problem-and-conflict-resolution-in-the-team/narration-3",
+        "problem-and-conflict-resolution-in-the-team/narration-4"
+      ]
     },
     {
       "id": "scenario-conflict-shift",
       "type": "scenario",
       "topic": "leadership",
       "title": {
-        "en": "Boot & Wasser: trouble on the shift",
-        "cs": "Boot & Wasser: potíže na směně"
+        "en": "Boot & Wasser: trouble in the team",
+        "cs": "Boot & Wasser: potíže v týmu"
       },
       "summary": {
         "en": "Keep the boat afloat when a problem turns into a conflict.",
-        "cs": "Udržte loď nad vodou, když se z problému stane konflikt."
+        "cs": "Udržte loď nad vodou, když problém přeroste v konflikt."
       },
       "xp": 30,
       "estMinutes": 4,
@@ -1079,6 +1121,7 @@
           "experienced"
         ],
         "environment": [
+          "office",
           "production"
         ]
       },
@@ -1086,7 +1129,10 @@
         "packId": "boot-wasser",
         "role": "meister",
         "chapterId": "chapter-1"
-      }
+      },
+      "sources": [
+        "problem-and-conflict-resolution-in-the-team/narration-2"
+      ]
     },
     {
       "id": "meeting-hrbp",
@@ -1172,16 +1218,16 @@
             },
             "options": [
               {
-                "en": "How quickly can I fill the seat?",
-                "cs": "Jak rychle mohu místo obsadit?"
+                "en": "How quickly can I fill the empty seat with anyone available?",
+                "cs": "Jak rychle mohu volné místo obsadit kýmkoli, kdo je zrovna k dispozici?"
               },
               {
-                "en": "What does my team actually need?",
-                "cs": "Co můj tým skutečně potřebuje?"
+                "en": "What does my team need?",
+                "cs": "Co můj tým potřebuje?"
               },
               {
-                "en": "Can I reuse last year's job ad?",
-                "cs": "Můžu znovu použít loňský inzerát?"
+                "en": "Can I simply reuse last year's job ad without changes?",
+                "cs": "Mohu prostě bez úprav znovu použít loňský inzerát?"
               }
             ],
             "correct": 1,
@@ -1197,16 +1243,16 @@
             },
             "options": [
               {
-                "en": "Decide quickly who is right",
-                "cs": "Rychle rozhodnete, kdo má pravdu"
+                "en": "Decide quickly who is right so the team can move on",
+                "cs": "Rychle rozhodnout, kdo má pravdu, aby se tým mohl posunout dál"
               },
               {
-                "en": "Wait, it usually sorts itself out",
-                "cs": "Počkáte, ono se to většinou vyřeší samo"
+                "en": "Wait, because these things usually sort themselves out after a while",
+                "cs": "Počkat, protože takové věci se časem obvykle vyřeší samy"
               },
               {
-                "en": "Hear both sides and separate facts from assumptions",
-                "cs": "Vyslechnete obě strany a oddělíte fakta od domněnek"
+                "en": "Hear both sides, separate facts from guesses",
+                "cs": "Vyslechnout obě strany a oddělit fakta od domněnek"
               }
             ],
             "correct": 2,
@@ -1222,16 +1268,16 @@
             },
             "options": [
               {
-                "en": "Bring in the right specialist department or your manager",
-                "cs": "Zapojíte příslušné odborné oddělení nebo svého nadřízeného"
+                "en": "Bring in the right department or your manager",
+                "cs": "Přizvat příslušné oddělení nebo svého nadřízeného"
               },
               {
-                "en": "Keep it in the team so nobody notices",
-                "cs": "Necháte si to v týmu, aby si toho nikdo nevšiml"
+                "en": "Keep it inside the team so that nobody outside notices the problem",
+                "cs": "Nechat to uvnitř týmu, aby si problému venku nikdo nevšiml"
               },
               {
-                "en": "Pause all work until it is solved",
-                "cs": "Zastavíte veškerou práci, dokud se to nevyřeší"
+                "en": "Pause all work in the team until the problem is fully solved",
+                "cs": "Pozastavit veškerou práci v týmu, dokud se problém úplně nevyřeší"
               }
             ],
             "correct": 0,
@@ -1247,16 +1293,16 @@
             },
             "options": [
               {
-                "en": "They read the team manual",
-                "cs": "Přečte si týmový manuál"
+                "en": "They read the team manual of every colleague first",
+                "cs": "Nejprve si přečte týmový manuál každého kolegy"
               },
               {
-                "en": "They get the required safety briefing",
-                "cs": "Absolvuje povinné školení BOZP"
+                "en": "They get the safety briefing",
+                "cs": "Absolvuje bezpečnostní školení"
               },
               {
-                "en": "They meet the whole department",
-                "cs": "Seznámí se s celým oddělením"
+                "en": "They meet the whole department in a welcome session",
+                "cs": "Seznámí se s celým oddělením na uvítacím setkání"
               }
             ],
             "correct": 1,
@@ -1266,7 +1312,12 @@
             }
           }
         ]
-      }
+      },
+      "sources": [
+        "new-hire/narration-2",
+        "problem-and-conflict-resolution-in-the-team/narration-3",
+        "problem-and-conflict-resolution-in-the-team/narration-4"
+      ]
     }
   ]
 }

@@ -6,6 +6,15 @@ import type { Journey } from '../shared/types';
 
 const journey: Journey = JSON.parse(readFileSync('config/journeys/first-90-days.json', 'utf8'));
 const byId = new Map(journey.missions.map((m) => [m.id, m]));
+const ALL_TYPES = ['article', 'video', 'podcast', 'quiz', 'scenario', 'reflect', 'action',
+  'discovery', 'assistant', 'minigame', 'meeting'];
+const PROFILES = (['first', 'experienced'] as const).flatMap((experience) =>
+  (['office', 'production'] as const).map((environment) => ({ experience, environment })));
+type Profile = (typeof PROFILES)[number];
+const visibleTo = (p: Profile) => (id: string) => {
+  const a = byId.get(id)!.audience;
+  return (a?.experience ?? [p.experience]).includes(p.experience) && (a?.environment ?? [p.environment]).includes(p.environment);
+};
 
 describe('first-90-days journey', () => {
   it('passes the journey schema', () => {
@@ -15,15 +24,10 @@ describe('first-90-days journey', () => {
   it('has 3 levels of 4 to 5 short tasks per leader profile and a final test', () => {
     expect(journey.levels).toHaveLength(3);
     for (const level of journey.levels) {
-      for (const experience of ['first', 'experienced'] as const) {
-        for (const environment of ['office', 'production'] as const) {
-          const visible = level.missionIds.filter((id) => {
-            const a = byId.get(id)!.audience;
-            return (a?.experience ?? [experience]).includes(experience) && (a?.environment ?? [environment]).includes(environment);
-          });
-          expect(visible.length, `${level.id} ${experience} ${environment}`).toBeGreaterThanOrEqual(4);
-          expect(visible.length, `${level.id} ${experience} ${environment}`).toBeLessThanOrEqual(5);
-        }
+      for (const p of PROFILES) {
+        const visible = level.missionIds.filter(visibleTo(p));
+        expect(visible.length, `${level.id} ${p.experience} ${p.environment}`).toBeGreaterThanOrEqual(4);
+        expect(visible.length, `${level.id} ${p.experience} ${p.environment}`).toBeLessThanOrEqual(5);
       }
       expect(level.finalTest.missionIds.length, level.id).toBeGreaterThan(0);
       for (const id of level.missionIds) {
@@ -35,29 +39,32 @@ describe('first-90-days journey', () => {
     }
   });
 
-  it('uses every mission type and tags every mission with an audience', () => {
-    const types = new Set(journey.missions.map((m) => m.type));
-    for (const t of ['article', 'video', 'podcast', 'quiz', 'scenario', 'reflect', 'action',
-      'discovery', 'assistant', 'minigame', 'meeting']) {
-      expect(types, t).toContain(t);
+  it('shows every mission type to every leader profile and tags every mission with an audience', () => {
+    for (const p of PROFILES) {
+      const types = new Set(journey.missions.filter((m) => visibleTo(p)(m.id)).map((m) => m.type));
+      for (const t of ALL_TYPES) expect(types, `${t} for ${p.experience} ${p.environment}`).toContain(t);
     }
     for (const m of journey.missions) expect(m.audience, m.id).toBeDefined();
   });
 
-  it('narrows the audience by each experience and environment value', () => {
-    for (const key of ['experience', 'environment'] as const) {
-      for (const value of key === 'experience' ? ['first'] : ['office', 'production']) {
-        const only = journey.missions.filter((m) => {
-          const tags: string[] | undefined = m.audience?.[key];
-          return tags?.length === 1 && tags[0] === value;
-        });
-        expect(only.length, `${key}=${value}`).toBeGreaterThan(0);
-      }
+  it('has missions only for first-time leaders, only for office and only for production', () => {
+    for (const [key, value] of [['experience', 'first'], ['environment', 'office'], ['environment', 'production']] as const) {
+      const only = journey.missions.filter((m) => {
+        const tags: string[] | undefined = m.audience?.[key];
+        return tags?.length === 1 && tags[0] === value;
+      });
+      expect(only.length, `${key}=${value}`).toBeGreaterThan(0);
     }
   });
 
   it('places every mission in exactly one level', () => {
     const placed = journey.levels.flatMap((l) => [...l.missionIds, ...l.finalTest.missionIds]);
     expect([...placed].sort()).toEqual(journey.missions.map((m) => m.id).sort());
+  });
+
+  it('only cites source ids that exist in the knowledge base format', () => {
+    for (const m of journey.missions) {
+      for (const s of m.sources ?? []) expect(s, m.id).toMatch(/^[a-z0-9-]+\/(slide|narration)-\d+$/);
+    }
   });
 });
