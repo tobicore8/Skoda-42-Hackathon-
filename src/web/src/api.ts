@@ -50,6 +50,12 @@ export const saveJourney = (journey: Journey) =>
   request<Journey>(`/api/journeys/${encodeURIComponent(journey.id)}`, { method: 'PUT', body: JSON.stringify(journey) });
 export const createJourney = (journey: Journey) =>
   request<Journey>('/api/journeys', { method: 'POST', body: JSON.stringify(journey) });
+
+export interface MeetingToken { qr: string; code: string; expiresAt: string }
+export const fetchMeetingToken = () => request<MeetingToken>('/api/meeting/token');
+export const verifyMeeting = (body: { journeyId: string; missionId: string } & ({ scanned: string } | { code: string })) =>
+  request<{ ok: true; with: string }>('/api/meeting/verify', { method: 'POST', body: JSON.stringify(body) });
+
 export const saveProfile = (journeyId: string, profile: Progress['profile']) =>
   request<{ progress: Progress; state: JourneyState }>(`/api/profile/${encodeURIComponent(journeyId)}`, { method: 'PUT', body: JSON.stringify(profile) });
 

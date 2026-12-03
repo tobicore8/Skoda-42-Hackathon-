@@ -282,3 +282,9 @@ h2 { font-size: 1.15rem; }
   .node-row.pos-2 { margin-left: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* Meeting mission and QR (#33) */
+.meeting, .my-code { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+.scanner { width: 100%; max-width: 320px; }
+.big-code { font-size: 2.5rem; font-weight: 800; letter-spacing: 0.15em; margin: 0; font-variant-numeric: tabular-nums; }
+.my-code img { background: #fff; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: var(--radius); max-width: 100%; height: auto; }
