@@ -2382,3 +2382,71 @@
   .hr-btn-primary, .hr-btn-secondary, .hr-btn-ghost, .hr-lang-btn, .hr-filter-pill { min-height: 44px; }
   .hr-lang-btn { min-width: 44px; }
 }
+
+/* ============================================================================
+   THEME: emerald side panel, white cards with the DESIGN.md shadow, emerald table header.
+   Same look as the management dashboard. Colours, backgrounds, borders and shadows only:
+   no change to the grid, order, sizes or spacing (border widths stay as they are).
+   ============================================================================ */
+
+/* Canvas: flat --surface, as in DESIGN.md (no dot pattern behind the cards). */
+.hr-cockpit { background-image: none; }
+
+/* Side panel on emerald (DESIGN.md 5.5): white text, electric labels and the active item in electric. */
+.hr-sidebar { background: var(--emerald); border-right-color: var(--emerald); color: var(--white); }
+.hr-sidebar-head,
+.hr-sidebar-footer { border-color: var(--on-dark-track); }
+.hr-sidebar .hr-wordmark { filter: brightness(0) invert(1); }
+.hr-sidebar .hr-brand-sub { color: var(--on-dark-muted); }
+.hr-sidebar .hr-icon-btn { color: var(--on-dark-muted); }
+.hr-sidebar .hr-icon-btn:hover { background: var(--on-dark-hover); color: var(--white); border-color: var(--on-dark-track); }
+.hr-nav-group-label { color: var(--electric); }
+.hr-nav-item { color: var(--white); }
+.hr-nav-item:hover:not(.is-active) { background: var(--on-dark-hover); color: var(--white); }
+.hr-nav-indicator,
+.hr-nav-item.is-active.is-solid { background: var(--electric); }
+.hr-nav-item.is-active { color: var(--emerald); }
+.hr-nav-item.is-active .hr-nav-badge { background: var(--emerald); color: var(--electric); border-color: var(--emerald); }
+.hr-sidebar .hr-avatar { background: var(--electric); color: var(--emerald); border-color: var(--electric); }
+.hr-sidebar-user-name { color: var(--white); }
+.hr-sidebar .hr-sidebar-user-role { background: var(--on-dark-hover); color: var(--on-dark-muted); border-color: var(--on-dark-track); }
+.hr-sidebar .hr-btn-secondary { background: transparent; color: var(--white); border-color: var(--on-dark-track); }
+.hr-sidebar .hr-btn-secondary:hover:not(:disabled) { background: var(--on-dark-hover); color: var(--white); border-color: var(--on-dark-muted); }
+
+/* Top bar: solid white with a clear edge. */
+.hr-topbar { background: var(--white); border-bottom-color: var(--grey-light); box-shadow: 0 1px 0 var(--grey-light); }
+
+/* Cards: white, square, one DESIGN.md shadow instead of a hairline border. */
+.hr-card,
+.hr-quality-card,
+.hr-cohort-card,
+.hr-kpi-card { border-color: var(--white); box-shadow: var(--shadow); }
+.hr-card-interactive:hover,
+.hr-kpi-card:hover { border-color: var(--white); box-shadow: var(--shadow-hover); }
+.hr-card-title,
+.hr-section-title { color: var(--emerald); }
+
+/* KPI cards: emerald accent on top; the active filter turns into a score block (electric on emerald, DESIGN.md 5.8). */
+.hr-kpi-card { box-shadow: inset 0 4px 0 var(--emerald), var(--shadow); }
+.hr-kpi-card:hover { box-shadow: inset 0 4px 0 var(--emerald), var(--shadow-hover); }
+.hr-kpi-label { color: var(--emerald); }
+.hr-kpi-track { background: var(--grey-light); }
+.hr-kpi-card.is-active { background: var(--emerald); border-color: var(--emerald); box-shadow: var(--shadow); color: var(--white); }
+.hr-kpi-card.is-active::before { opacity: 0; }
+.hr-kpi-card.is-active .hr-kpi-label,
+.hr-kpi-card.is-active .hr-kpi-unit,
+.hr-kpi-card.is-active .hr-kpi-sub { color: var(--on-dark-muted); }
+.hr-kpi-card.is-active .hr-kpi-value { color: var(--electric); }
+.hr-kpi-card.is-active .hr-kpi-dot { background: var(--electric); }
+.hr-kpi-card.is-active .hr-kpi-track { background: var(--on-dark-track); }
+.hr-kpi-card.is-active .hr-kpi-track-fill { background: var(--electric); }
+
+/* Cohort table (DESIGN.md 5.7): emerald header with white text, zebra rows split by white lines. */
+.hr-cohort-table thead th { background: var(--emerald); color: var(--white); border-bottom-color: var(--emerald); }
+.hr-cohort-table thead .hr-sort-btn:hover { color: var(--electric); }
+.hr-cohort-table tbody tr { border-bottom-color: var(--white); }
+.hr-cohort-table tbody tr:nth-child(even) { background: var(--surface); }
+.hr-cohort-table tbody tr:hover { background: var(--mint-grey); }
+.hr-cohort-table tbody tr.is-selected { background: var(--mint); }
+.hr-sidebar .hr-btn-ghost { color: var(--white); }
+.hr-sidebar .hr-btn-ghost:hover:not(:disabled) { background: var(--on-dark-hover); color: var(--white); }
