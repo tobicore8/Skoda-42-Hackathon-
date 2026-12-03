@@ -158,7 +158,7 @@ Persistence for the admin view. Files in `config/journeys/*.json` are the source
 
 Content that shows every mission type on slide 3 topics. Synthetic only, no real Škoda or personal data.
 
-- [ ] 3 levels, each 4-5 short tasks (2-4 min) plus a final test; every mission type at least once
+- [ ] 3 levels, each 4-5 short tasks (2-4 min) plus a final test; every mission type at least once, including one meeting (QR), one minigame and one video
 - [ ] Topics: role clarity and expectations, vacation/overtime/appraisal, Škoda Space and ŠkoPilot (generic wording), safety, stakeholders
 - [ ] Each mission has `audience` tags for personalization
 - [ ] Validates against schema
@@ -175,6 +175,31 @@ Each level ends with a test (Level.finalTest). Duolingo-style: short tasks, then
 - [ ] Result stored in Progress.levelResults (score, passed, attempts)
 - [ ] Unit tests for scoring and unlock of next level
 - [ ] Scenario mission can be part of a finalTest (boss level)
+
+### #30 Roles and seeded logins: leader, hr, manager, admin
+`area:platform` `size:M` `prio:must` · depends on: #1
+
+Four roles with role-based routing. Leaders see the journey, HR and managers see their dashboards, admin edits content.
+
+- [ ] Roles in the contract (`Role`, `User`)
+- [ ] Seeded users from .env.example: APP_LEADER_*, APP_HR_*, APP_MANAGER_*, APP_ADMIN_* (dummy passwords, documented in README)
+- [ ] Login redirects by role; API enforces role on every protected route
+- [ ] Header shows role and language switch
+
+### #31 Meeting mission with QR verification
+`area:missions` `size:L` `prio:must` · depends on: #7, #30
+
+Real-life meeting that is proven by scanning the other person's QR code (HRBP, mentor, manager, peer). Slide 4: 'Meet your HR Business Partner'.
+
+- [ ] Every user has a personal QR on their profile (payload `SKODA-MEET:<userId>:<signature>`, HMAC with JWT_SECRET)
+- [ ] Mission shows instruction and talking points, then opens the camera scanner and scans the other person's QR
+- [ ] Server verifies signature and that the scanned user has the required role (`withRole`), then completes the mission and logs `meeting_verified`
+- [ ] Fallback without camera: the other person shows a 6-digit code (valid 2 minutes), leader types it in
+- [ ] Desktop and phone: camera needs HTTPS or localhost, so the code fallback must work on every device
+- [ ] Seeded HRBP and mentor users so the demo works alone
+- [ ] Libraries pinned (a QR generator and a scanner such as html5-qrcode)
+
+_Note: Test on a real phone before the pitch. If the camera fails on stage, use the code fallback._
 
 
 ## M3 Feature complete (23:00)
@@ -221,14 +246,15 @@ The 'AI / digital assistant interaction' format. Must work for judges without ou
 - [ ] Assistant mission type: task is to ask the assistant something and act on it (e.g. find the right contact)
 - [ ] Rate limit and 'no answer' behaviour; never invents policies
 
-### #20 Event log + analytics dashboard (completion, time, feedback)
-`area:analytics` `size:M` `prio:should` · depends on: #7
+### #20 Event log + synthetic cohort seed
+`area:analytics` `size:M` `prio:must` · depends on: #7
 
-Slide 2: 'Measurable: completion, time and leader feedback'.
+Data basis for both dashboards (HR #33, management #34). Slide 2: 'Measurable: completion, time and leader feedback'.
 
-- [ ] Events: mission_started/completed, seconds, thumbs up/down with optional comment
-- [ ] Admin dashboard: completion by level, median time per mission, lowest-rated missions
-- [ ] Seed script creates synthetic users so the dashboard is not empty
+- [ ] Events: login, mission_started/completed, level_passed/failed, meeting_verified, rating (thumbs + optional comment)
+- [ ] `POST /api/events`, stored in data/runtime
+- [ ] `make setup` seeds a synthetic cohort of about 40 leaders over 3 units and 8 weeks, so dashboards are never empty
+- [ ] Seed is deterministic (fixed random seed) and uses invented names only
 
 ### #21 Second journey: 'Production leader' (Teamsprecher/Meister)
 `area:content` `size:M` `prio:should` · depends on: #14, #13
@@ -265,6 +291,40 @@ Short sprints like Duolingo: 'Today: 3 tasks, about 8 min'.
 - [ ] One tap continues with the next task
 - [ ] Session end shows XP summary and a small celebration
 - [ ] Uses Progress.dailyGoalMinutes and todayMinutes
+
+### #32 Mini-game mission type (match and sort)
+`area:missions` `size:M` `prio:should` · depends on: #2
+
+Short game tasks between lessons: match contacts to roles, tools to purposes (variant `match`), or sort priorities (variant `sort`).
+
+- [ ] Config per contract (`minigame`): items, targets, passScore
+- [ ] Drag and drop on desktop, tap-to-place on mobile
+- [ ] Immediate right/wrong feedback, score returned to runner
+- [ ] Two example games in the seed journey (e.g. 'Who do I call?' and 'Sort your first week')
+
+### #33 HR dashboard
+`area:analytics` `size:L` `prio:must` · depends on: #20, #30
+
+For the HR role: where are my new leaders, who is stuck, which content works.
+
+- [ ] Cohort overview: completion per level, last active, pending meetings, level-test results
+- [ ] List of leaders who are stuck (no progress for N days) with a 'send reminder' button (mock, logs an event)
+- [ ] Content quality: lowest-rated and most skipped missions, longest time per mission
+- [ ] Filter by unit and journey
+- [ ] Individual leader detail view (HR only)
+
+### #34 Management dashboard (aggregated, privacy-safe)
+`area:analytics` `size:M` `prio:must` · depends on: #20, #30
+
+For managers: is onboarding working, without exposing individuals. Jury includes IT security and GDPR, so this matters.
+
+- [ ] Only aggregates per unit; no names
+- [ ] Units with fewer than 5 leaders are hidden or merged (k-anonymity), with a visible note
+- [ ] KPIs: onboarding completion rate, median days to finish level 1, 7-day active share, meeting completion (HRBP, mentor), level-test pass rate, average rating
+- [ ] Topic gaps: topics with the lowest quiz scores
+- [ ] Trend over the 8 seeded weeks
+
+_Note: Explain the privacy design in one sentence in the pitch._
 
 
 ## M4 Polish & submit (Fri 08:00 freeze)

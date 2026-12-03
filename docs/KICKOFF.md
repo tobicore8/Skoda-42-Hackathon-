@@ -13,13 +13,13 @@ What the brief demands (slides 5 and 8), and where we cover it:
 | Requirement | Our answer | Issues |
 |---|---|---|
 | Levels, missions, challenges, unlock | Journey path, unlock logic | #6, #7, #8 |
-| Mixed content types | 9 mission types | #9-#13, #19, #23 |
-| Real-life actions | Action and Reflect missions | #11 |
+| Mixed content types | 11 mission types incl. minigame and meeting | #9-#13, #19, #23, #31, #32 |
+| Real-life actions | Action, Reflect and Meeting missions (QR scan of the other person) | #11, #31 |
 | AI assistant | Assistant over Slack knowledge, works without key | #18, #19 |
 | Configurable content, admin view, another journey later | JSON journeys, admin UI, second journey | #14, #16, #21 |
 | CS and EN | i18n and `{en, cs}` content | #3 |
 | Personalization | Experience x environment | #17 |
-| Measurable | Events and dashboard | #20 |
+| Measurable | Events, HR dashboard, management dashboard (aggregated, k-anonymity) | #20, #33, #34 |
 | Differentiator | Shopfloor (Teamsprecher, Meister) and the scenario engine | #5, #13, #21 |
 
 Evaluation (5 criteria, 25 points): Relevance, Innovation, Feasibility and technical quality, Presentation, Gamification and UX. The pitch (#26) maps one proof point to each.
@@ -75,7 +75,7 @@ export type L10n = { en: string; cs: string };
 
 export type MissionType =
   | 'article' | 'video' | 'podcast' | 'quiz' | 'scenario'
-  | 'reflect' | 'action' | 'discovery' | 'assistant';
+  | 'reflect' | 'action' | 'discovery' | 'assistant' | 'minigame' | 'meeting';
 
 export type Topic =
   | 'leadership' | 'strategy' | 'transition' | 'finance' | 'culture'
@@ -109,7 +109,22 @@ export type Mission = MissionBase & (
   | { type: 'action';    config: { instruction: L10n; proof: 'checkbox' | 'note' } }
   | { type: 'discovery'; config: { question: L10n; hint: L10n; accepted: string[]; link?: string } }
   | { type: 'assistant'; config: { task: L10n; starterPrompts: L10n[] } }
+  | { type: 'minigame';  config: { variant: 'match' | 'sort'; prompt: L10n; passScore: number;
+                                   items: { id: string; label: L10n; target?: string }[];
+                                   targets?: { id: string; label: L10n }[] } }
+  | { type: 'meeting';   config: { withRole: 'hrbp' | 'mentor' | 'manager' | 'peer'; instruction: L10n;
+                                   talkingPoints: L10n[]; verify: 'qr' | 'code' } }
 );
+
+export type Role = 'leader' | 'hr' | 'manager' | 'admin';
+export interface User { id: string; role: Role; displayName: string; unit?: string }
+
+export interface AppEvent {
+  type: 'login' | 'mission_started' | 'mission_completed' | 'level_passed' | 'level_failed'
+      | 'meeting_verified' | 'rating' | 'reminder_sent';
+  userId: string; missionId?: string; levelId?: string; at: string;
+  payload?: Record<string, unknown>;
+}
 
 export interface Level {
   id: string;
@@ -146,7 +161,7 @@ export interface Progress {
 }
 ```
 
-Rules of the learning design: every mission is at most 5 minutes (`estMinutes <= 5`, enforced by the schema), tasks run in fixed order by default, and every level ends with a final test that must be passed. Short daily sprints, like Duolingo.
+Rules of the learning design: every mission is at most 5 minutes (`estMinutes <= 5`, enforced by the schema; `meeting` and `action` missions are exempt because the real activity happens outside the app), tasks run in fixed order by default, and every level ends with a final test that must be passed. Short daily sprints, like Duolingo.
 
 Every area works against `config/journeys/sample.json` until real content arrives. Contract changes only by PR with label `contract` and lead approval, because they break everybody else.
 
@@ -161,8 +176,11 @@ PUT  /api/journeys/:id    (admin)     replace, zod-validated
 GET  /api/progress/:journeyId         current user
 POST /api/progress/complete           { missionId, seconds, score?, rating? }
 POST /api/events                      analytics events
+GET  /api/meeting/token               own QR payload and 6-digit code
+POST /api/meeting/verify              { missionId, scanned } -> completes the meeting mission
+GET  /api/dashboard/hr    (hr)        cohort, stuck leaders, content quality
+GET  /api/dashboard/management (manager)  aggregates only, k >= 5
 POST /api/assistant                   { question, locale } -> { answer, sources[] }
-GET  /api/analytics       (admin)
 ```
 
 ## 5. Workflow with git issues
@@ -238,11 +256,11 @@ Work on branch <area>/<name>. When done, run build and tests and open a PR "Clos
 Draft, 3 minutes:
 
 1. Login as new leader, answer 3 onboarding questions (first-time, production). Path appears, personalized.
-2. Open a quiz, answer, XP animation, level unlock.
+2. Do a short task, a mini-game ('Who do I call?') and a quiz. XP animation, level test, level unlock.
 3. Open the scenario mission (Teamsprecher): play three scenarios, show boat metrics and debrief.
-4. Ask the assistant a question, get an answer with a source.
-5. Switch to admin: move a mission, add a reflect mission in Czech and English, save. Switch back as leader: it is there.
-6. Dashboard: completion and time per mission.
-7. Say: another journey is one JSON file. Show journey 2 (production leader).
+4. Meeting mission: scan the HRBP's QR code (second device), mission completes. Say: real meetings become part of the journey.
+5. Ask the assistant a question, get an answer with a source.
+6. HR dashboard: who is stuck, which content works. Management dashboard: aggregates only, small units hidden.
+7. Admin: move a mission, add a mission in Czech and English. Another journey is one JSON file.
 
-Record this route on video as soon as it works. That recording is the fallback if Wi-Fi or the projector fails.
+Record this route on video as soon as it works. That recording is the fallback if Wi-Fi, camera or projector fails.
