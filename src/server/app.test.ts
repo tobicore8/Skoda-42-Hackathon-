@@ -1,8 +1,8 @@
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app';
 import { buildSeedUsers } from './seed';
 
@@ -28,6 +28,7 @@ const server = createApp({ journeysDir, usersFile, progressFile, secret: 'test-s
 let base = '';
 beforeAll(() => { base = `http://localhost:${(server.address() as AddressInfo).port}`; });
 afterAll(() => { server.close(); });
+afterEach(() => { vi.restoreAllMocks(); }); // silenced console.error must not hide later failures
 
 const login = (username: string, password: string) =>
   fetch(`${base}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password }) });
@@ -211,6 +212,7 @@ describe('admin journey API', () => {
     expect(list.map((j: { id: string }) => j.id)).not.toContain('taken');
     expect((await send('POST', '/api/journeys', { ...sample, id: 'taken' }, await tokenFor('admin'))).status).toBe(201);
     expect(JSON.parse(readFileSync(join(journeysDir, 'renamed.json'), 'utf8')).id).toBe('taken');
+    for (const f of ['renamed.json', 'taken.json']) rmSync(join(journeysDir, f)); // shared folder: leave it as found
   });
 
   it('answers malformed JSON with a JSON 400, not an HTML page', async () => {

@@ -141,8 +141,8 @@ export function createApp({ journeysDir, usersFile, progressFile, secret }: AppO
   });
 
   // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.
-  app.use((error: { status?: number }, _req: Request, res: Response, next: NextFunction) => {
-    if (res.headersSent || !error.status || error.status >= 500) return next(error);
+  app.use((error: { status?: number } | null | undefined, _req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent || !error?.status || error.status >= 500) return next(error);
     res.status(error.status).json({ error: 'bad_request' });
   });
 
