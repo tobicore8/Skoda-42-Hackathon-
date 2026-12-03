@@ -1,12 +1,13 @@
 // JSON file storage. Journeys are committed config, users are generated runtime data.
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { JourneySchema, ProgressSchema } from '../shared/schemas';
-import type { Journey, Progress, User } from '../shared/types';
+import type { AppEvent, Journey, Progress, User } from '../shared/types';
 
 export const JOURNEYS_DIR = 'config/journeys';
 export const USERS_FILE = 'data/runtime/users.json';
 export const PROGRESS_FILE = 'data/runtime/progress.json';
+export const EVENTS_FILE = 'data/runtime/events.jsonl';
 
 /** A user as stored on disk. The password hash never leaves the server. */
 export interface StoredUser extends User { username: string; passwordHash: string }
@@ -30,10 +31,24 @@ function loadJourney(file: string): Journey | null {
   return result.data;
 }
 
+/** Path of a journey file, or null if the id could escape the folder. */
+export const journeyPath = (dir: string, id: string): string | null =>
+  (SAFE_ID.test(id) ? join(dir, `${id}.json`) : null);
+
 export function readJourney(dir: string, id: string): Journey | null {
-  if (!SAFE_ID.test(id)) return null;
-  const file = join(dir, `${id}.json`);
-  return existsSync(file) ? loadJourney(file) : null;
+  const file = journeyPath(dir, id);
+  return file && existsSync(file) ? loadJourney(file) : null;
+}
+
+/** Saves a journey atomically (temp file + rename). The previous version is kept as `<id>.json.bak`. */
+export function writeJourney(dir: string, journey: Journey): void {
+  const file = journeyPath(dir, journey.id);
+  if (!file) throw new Error(`Unsafe journey id: ${journey.id}`);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(`${file}.tmp`, `${JSON.stringify(journey, null, 2)}\n`);
+  // Back up only after the new version is on disk, so a failed write cannot overwrite the last good .bak.
+  if (existsSync(file)) copyFileSync(file, `${file}.bak`);
+  renameSync(`${file}.tmp`, file);
 }
 
 /** Lists all valid journeys. Invalid files are skipped and reported, so one bad file cannot break the app. */
@@ -70,6 +85,38 @@ export function readProgress(file: string, userId: string, journeyId: string): P
 export function writeProgress(file: string, progress: Progress): void {
   const all = readProgressFile(file);
   all[progressKey(progress.userId, progress.journeyId)] = progress;
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(`${file}.tmp`, JSON.stringify(all, null, 2));
+  renameSync(`${file}.tmp`, file);
+}
+
+// Analytics events, one JSON object per line. Appending is cheap and a crash loses at most one line.
+export function appendEvent(file: string, event: AppEvent): void {
+  mkdirSync(dirname(file), { recursive: true });
+  appendFileSync(file, JSON.stringify(event) + '\n');
+}
+
+export function readEvents(file: string): AppEvent[] {
+  if (!existsSync(file)) return [];
+  return readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line) as AppEvent);
+}
+
+// Private notes (reflections and action proofs), keyed by "<userId>/<journeyId>/<missionId>". Only the owner reads them back.
+type NotesFile = Record<string, { text: string; at: string }>;
+const noteKey = (userId: string, journeyId: string, missionId: string) => `${userId}/${journeyId}/${missionId}`;
+
+function readNotesFile(file: string): NotesFile {
+  if (!existsSync(file)) return {};
+  return JSON.parse(readFileSync(file, 'utf8')) as NotesFile;
+}
+
+export function readNote(file: string, userId: string, journeyId: string, missionId: string): string | null {
+  return readNotesFile(file)[noteKey(userId, journeyId, missionId)]?.text ?? null;
+}
+
+export function writeNote(file: string, userId: string, journeyId: string, missionId: string, text: string): void {
+  const all = readNotesFile(file);
+  all[noteKey(userId, journeyId, missionId)] = { text, at: new Date().toISOString() };
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(`${file}.tmp`, JSON.stringify(all, null, 2));
   renameSync(`${file}.tmp`, file);

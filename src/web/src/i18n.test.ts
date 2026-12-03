@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import cs from './locales/cs.json';
 import en from './locales/en.json';
+import { pick, translate } from './i18n';
 
 describe('locales', () => {
   it('has the same keys in EN and CS', () => {

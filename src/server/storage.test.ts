@@ -1,8 +1,8 @@
-import { copyFileSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { listJourneys, readJourney } from './storage';
+import { listJourneys, readJourney, writeJourney } from './storage';
 
 const dirWith = (files: Record<string, string>) => {
   const dir = mkdtempSync(join(tmpdir(), 'journeys-'));
@@ -24,6 +24,33 @@ describe('journey storage', () => {
     expect(readJourney(dir, 'broken')).toBeNull();
     expect(readJourney(dir, 'invalid')).toBeNull();
     expect(readJourney(dir, 'sample')?.id).toBe('sample');
+  });
+});
+
+describe('writeJourney', () => {
+  it('writes a new journey without a backup', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'journeys-'));
+    const sample = JSON.parse(readFileSync('config/journeys/sample.json', 'utf8'));
+    writeJourney(dir, { ...sample, id: 'second' });
+    expect(readJourney(dir, 'second')?.id).toBe('second');
+    expect(readdirSync(dir)).toEqual(['second.json']);
+  });
+
+  it('keeps the last version as .bak and leaves no temp file', () => {
+    const dir = dirWith({});
+    const before = readFileSync(join(dir, 'sample.json'), 'utf8');
+    const sample = JSON.parse(before);
+    writeJourney(dir, { ...sample, title: { en: 'New', cs: 'Nový' } });
+    expect(readJourney(dir, 'sample')?.title.en).toBe('New');
+    expect(readFileSync(join(dir, 'sample.json.bak'), 'utf8')).toBe(before);
+    expect(existsSync(join(dir, 'sample.json.tmp'))).toBe(false);
+    expect(listJourneys(dir).map((j) => j.id)).toEqual(['sample']);
+  });
+
+  it('refuses an unsafe id', () => {
+    const dir = dirWith({});
+    const sample = JSON.parse(readFileSync(join(dir, 'sample.json'), 'utf8'));
+    expect(() => writeJourney(dir, { ...sample, id: '../evil' })).toThrow();
   });
 });
 

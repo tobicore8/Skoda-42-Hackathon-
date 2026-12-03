@@ -42,30 +42,30 @@ Only features that work today are marked Done. Each PR updates its row.
 | Role-based views and API role checks | Planned | #32 |
 | CS/EN language switch (UI text uses EN/CS keys already) | Planned | #4 |
 | Boot & Wasser module | Planned | #6 |
-| Journey path view with levels, locks and XP bar | Planned | #7 |
+| Journey path view with levels, locks and XP bar | Done | #7 |
 | Mission runner, completion and unlock logic (mission types without a renderer show 'Mark as done') | Done | #8 |
 | XP, ranks, badges and day streak (rules and a simple display; XP bar and animations come with #7) | Done | #9 |
-| Quiz renderer | Planned | #11 |
-| Article, video and podcast renderers | Planned | #12 |
-| Reflect and real-life action renderers | Planned | #13 |
+| Quiz renderer (feedback and explanation per answer, score 0..1 to the runner) | Done | #11 |
+| Article, video and podcast renderers | Done | #12 |
+| Reflect and real-life action renderers (private notes in `data/runtime/notes.json`) | Done | #13 |
 | Discovery task renderer | Planned | #14 |
 | Scenario mission adapter | Planned | #15 |
 | Level final test with retry and review | Planned | #30 |
 | Mini-games (match and sort) | Planned | #34 |
 | Meeting mission with QR verification | Planned | #33 |
-| Admin API | Planned | #16 |
-| Admin UI | Planned | #18 |
+| Admin API: create and replace journeys (zod-validated, atomic write, `.bak`) | Done | #16 |
+| Admin UI: move, hide, add (form per type), remove missions, reorder levels, EN/CS side by side, live validation, preview | Done | #18 |
 | Journey 'First 90 days' | Planned | #17 |
 | Journey 'Production leader' | Planned | #23 |
 | Personalization (first-time or experienced, office or production) | Planned | #19 |
 | Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
 | Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
 | AI assistant with sources (Gemini, retrieval fallback) | Planned | #21 |
-| Contract fields for sources, drafts and AI origin | Planned | #40 |
+| Contract fields for sources, drafts and AI origin | Done | #40 |
 | AI mission builder for HR (Gemini drafts EN/CS, HR publishes) | Planned | #41 |
 | Quiz help: 'Not sure? Ask the assistant' | Planned | #42 |
 | Sources shown under missions | Planned | #43 |
-| Event log and synthetic cohort | Planned | #22 |
+| Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
 | HR dashboard | Planned | #35 |
 | Management dashboard (aggregated, small units hidden) | Planned | #36 |
 | Daily sprint home | Planned | #31 |
@@ -73,8 +73,8 @@ Only features that work today are marked Done. Each PR updates its row.
 
 ## Team & members
 
-- Team: TODO
-- Members: TODO
+- Team: New Leader Journey
+- Members (GitHub): @erraii, @eduardotrj, @vasilevadiana, @jasuoh, @tobicore8
 
 ## Prerequisites
 
@@ -86,7 +86,7 @@ Only features that work today are marked Done. Each PR updates its row.
 
 1. Create a repository from the template. The template link is shared on Slack.
 2. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged.
-3. Run setup. It installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`.
+3. Run setup. It installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over 8 weeks (`cohort-*` users, progress and events), so the dashboards are never empty. These users cannot log in. Running setup again replaces only the cohort data.
    ```sh
    make setup
    ```
@@ -125,8 +125,8 @@ TypeScript everywhere, one npm package.
 ```
 src/shared/     Data contract: types.ts and zod schemas.ts. Changes need lead approval.
 src/engine/     Game rules as pure functions, used by server and web: unlock state, XP, ranks, streak, badges.
-src/server/     Express API: login, journeys, progress. Auth with node:crypto (scrypt, signed tokens).
-src/web/        React + Vite app: login, start page, a plain journey list and the mission runner.
+src/server/     Express API: login, journeys (admin create/replace), progress. Auth with node:crypto (scrypt, signed tokens).
+src/web/        React + Vite app: login, start page, the journey path and the mission runner.
 src/modules/    Self-contained modules, e.g. the Boot & Wasser scenario engine (planned).
 config/         Journeys as JSON (committed, edited by the admin UI later), prompts.
 pipelines/      make ingest: data/raw/ -> data/processed/.
@@ -135,6 +135,8 @@ data/           raw/ (Slack files), processed/ (generated), runtime/ (users, pro
 ```
 
 Data flow: journeys are loaded from `config/journeys/*.json` and validated with the zod schema on every read. A journey that fails validation is skipped and logged, so one bad file cannot break the app. Users and progress are stored in `data/runtime/` (`users.json`, `progress.json`). The server checks the unlock rules before it saves a completion, so a locked mission cannot be completed.
+
+Admin API (role `admin`): `POST /api/journeys` creates a journey, `PUT /api/journeys/:id` replaces one. Both validate with the zod schema and answer 400 with a readable `message` on errors. Writes are atomic (temp file + rename) and keep the previous version as `config/journeys/<id>.json.bak` (gitignored). Journeys saved this way change committed files: commit them if you want to keep them.
 
 ## Team workflow
 
@@ -153,9 +155,9 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - All roles see the same start page after sign-in. Role-based views come with #32.
 - The AI assistant does not exist yet (#21). `make ingest` builds its knowledge base already.
 - The vacation video is not transcribed, so it is not in the knowledge base.
-- No mission type has its own player yet (#11-#15, #21, #33, #34). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
+- Discovery, scenario, assistant, meeting and mini-game missions have no player yet (#14, #15, #21, #33, #34). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
 - A level is passed only once the level test is scored (#30). Until then the next level stays locked.
-- The journey screen is a plain list. The path view comes with #7.
+- The path view has no daily-goal ring yet (#31).
 - Video and podcast sources in the sample journey point to placeholder paths. There are no media files yet (#25).
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language follows the browser setting until the language switch (#4) exists.

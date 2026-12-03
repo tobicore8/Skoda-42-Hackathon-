@@ -1,11 +1,13 @@
 // Quiz mission (#11): one question at a time, feedback and explanation right after the answer.
-import { useState } from 'react';
-import { l10n, t } from '../i18n';
-import type { RendererProps } from './pick';
+import { useEffect, useRef, useState } from 'react';
+import { useT } from '../../i18n';
+import type { RendererProps } from '../pick';
 import { quizScore } from './quizScore';
 
 export function QuizRenderer({ mission, onComplete }: RendererProps<'quiz'>) {
+  const { t, l10n } = useT();
   const { questions } = mission.config;
+  const firstOption = useRef<HTMLButtonElement>(null);
   const [answers, setAnswers] = useState<number[]>([]);
   const [index, setIndex] = useState(0);
   const question = questions[index];
@@ -13,6 +15,8 @@ export function QuizRenderer({ mission, onComplete }: RendererProps<'quiz'>) {
   const answered = picked !== undefined;
   const right = picked === question.correct;
   const last = index === questions.length - 1;
+  // After 'Next question' the focused button unmounts; move focus to the new question's first answer.
+  useEffect(() => { if (index > 0) firstOption.current?.focus(); }, [index]);
   const progress = t('quiz.progress').replace('{n}', String(index + 1)).replace('{total}', String(questions.length));
 
   return (
@@ -29,7 +33,7 @@ export function QuizRenderer({ mission, onComplete }: RendererProps<'quiz'>) {
           // State is shown by a mark and a text tag as well as by colour.
           const state = isCorrect ? (right ? ' correct celebrate' : ' correct') : isWrong ? ' wrong' : '';
           return (
-            <button key={i} type="button" className={`quiz-option${state}`} aria-pressed={i === picked}
+            <button key={i} ref={i === 0 ? firstOption : undefined} type="button" className={`quiz-option${state}`} aria-pressed={i === picked}
               onClick={() => setAnswers([...answers.slice(0, index), i])}>
               <span className="quiz-mark" aria-hidden="true">{isCorrect ? '✓' : isWrong ? '✗' : ''}</span>
               <span className="quiz-label">{l10n(option)}</span>
