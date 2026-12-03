@@ -180,8 +180,8 @@ GET  /api/journeys                    list
 GET  /api/journeys/:id                one journey
 POST /api/journeys        (admin)     create
 PUT  /api/journeys/:id    (admin)     replace, zod-validated
-GET  /api/progress/:journeyId         current user
-POST /api/progress/complete           { missionId, seconds, score?, rating? }
+GET  /api/progress/:journeyId         current user -> { progress, state }  (state = unlock state per level)
+POST /api/progress/complete           { journeyId, missionId, seconds, score?, rating? } -> { progress, state }; 409 if locked
 POST /api/events                      analytics events
 GET  /api/meeting/token               own QR payload and 6-digit code
 POST /api/meeting/verify              { missionId, scanned } -> completes the meeting mission

@@ -1,0 +1,66 @@
+// Opens a mission with the renderer for its type and reports time spent and score.
+import { Component, useRef, useState, type ReactNode } from 'react';
+import type { CompletionResult } from '../../../engine/progress';
+import type { Mission } from '../../../shared/types';
+import { l10n, t } from '../i18n';
+import { pickRenderer, type RendererResult } from './pick';
+import { renderers } from './registry';
+
+interface Props {
+  mission: Mission;
+  /** Saves the result. Reject to show an error and let the leader try again. */
+  onComplete: (result: CompletionResult) => Promise<void>;
+  onClose: () => void;
+}
+
+export function MissionRunner({ mission, onComplete, onClose }: Props) {
+  const started = useRef(Date.now());
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function finish({ score }: RendererResult) {
+    setSaving(true);
+    setFailed(false);
+    const seconds = Math.round((Date.now() - started.current) / 1000);
+    try {
+      await onComplete(score === undefined ? { seconds } : { seconds, score });
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const pick = pickRenderer(renderers, mission.type);
+  const meta = t('runner.meta').replace('{min}', String(mission.estMinutes)).replace('{xp}', String(mission.xp));
+
+  return (
+    <section className="runner" aria-busy={saving}>
+      <header className="runner-head">
+        <button type="button" className="button secondary small" onClick={onClose}>{t('runner.close')}</button>
+        <span className="muted">{meta}</span>
+      </header>
+      <h2>{l10n(mission.title)}</h2>
+      <p className="muted">{l10n(mission.summary)}</p>
+      <ErrorCard fallback={<p className="error" role="alert">{t('runner.crashed')}</p>}>
+        {pick.kind === 'renderer' && <pick.component mission={mission} onComplete={finish} />}
+        {pick.kind === 'missing' && (
+          <div className="notice">
+            <p>{t('runner.missing')}</p>
+            <button type="button" className="button" disabled={saving} onClick={() => finish({})}>{t('runner.markDone')}</button>
+          </div>
+        )}
+        {pick.kind === 'unknown' && <p className="error" role="alert">{t('runner.unknown')}</p>}
+      </ErrorCard>
+      {failed && <p className="error" role="alert">{t('runner.saveFailed')}</p>}
+    </section>
+  );
+}
+
+/** Shows the fallback instead of crashing the app when a renderer throws. */
+class ErrorCard extends Component<{ fallback: ReactNode; children: ReactNode }, { crashed: boolean }> {
+  state = { crashed: false };
+  static getDerivedStateFromError() { return { crashed: true }; }
+  componentDidCatch(error: unknown) { console.error('Mission renderer crashed', error); }
+  render() { return this.state.crashed ? this.props.fallback : this.props.children; }
+}

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { l10n, locale, t, type MessageKey } from './i18n';
+import { JourneyList } from './journey/JourneyList';
 
 export function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -60,10 +61,21 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
 
 function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
+  const [openJourney, setOpenJourney] = useState<string | null>(null);
 
   useEffect(() => {
     fetchJourneys().then(setJourneys).catch(() => setJourneys([]));
   }, []);
+
+  if (openJourney) {
+    return (
+      <div className="page">
+        <main className="card wide">
+          <JourneyList journeyId={openJourney} onBack={() => setOpenJourney(null)} />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="page">
@@ -75,7 +87,12 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
         <h2>{t('home.journeys')}</h2>
         {journeys?.length === 0 && <p>{t('home.empty')}</p>}
         <ul>
-          {journeys?.map((j) => <li key={j.id}>{l10n(j.title)}</li>)}
+          {journeys?.map((j) => (
+            <li key={j.id}>
+              {l10n(j.title)}{' '}
+              <button type="button" className="button small" onClick={() => setOpenJourney(j.id)}>{t('home.open')}</button>
+            </li>
+          ))}
         </ul>
         <button type="button" className="button secondary" onClick={onLogout}>{t('home.logout')}</button>
       </main>

@@ -26,3 +26,19 @@ describe('journey storage', () => {
     expect(readJourney(dir, 'sample')?.id).toBe('sample');
   });
 });
+
+describe('progress storage', () => {
+  const file = () => join(mkdtempSync(join(tmpdir(), 'progress-')), 'progress.json');
+
+  it('returns null before anything is saved, then the saved progress per user and journey', async () => {
+    const { readProgress, writeProgress } = await import('./storage');
+    const { emptyProgress } = await import('../engine/unlock');
+    const f = file();
+    expect(readProgress(f, 'u1', 'sample')).toBeNull();
+    writeProgress(f, { ...emptyProgress('u1', 'sample'), xp: 5 });
+    writeProgress(f, emptyProgress('u2', 'sample'));
+    expect(readProgress(f, 'u1', 'sample')?.xp).toBe(5);
+    expect(readProgress(f, 'u2', 'sample')?.xp).toBe(0);
+    expect(readProgress(f, 'u1', 'other')).toBeNull();
+  });
+});
