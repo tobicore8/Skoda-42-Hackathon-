@@ -93,16 +93,21 @@ Only features that work today are marked Done. Each PR updates its row.
 
 ## Setup
 
-1. Clone the repository and open its folder:
+1. Clone the repository, then open the cloned folder:
    ```sh
-   git clone <url> && cd <folder>
+   git clone https://github.com/tobicore8/Skoda-42-Hackathon-.git
+   cd Skoda-42-Hackathon-
    ```
-2. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged.
-3. Run setup. npm may warn about `install-scripts` not covered by `allowScripts` (`esbuild`, `fsevents`); this is harmless. Setup installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over 8 weeks (`cohort-*` users, progress and events), so the dashboards are never empty. These users cannot log in. Running setup again replaces only the cohort data.
+2. Optional for the local journey: download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged. The app and tests work without these files, but the assistant has no organizer material to retrieve.
+3. Run setup. It installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over 8 weeks (`cohort-*` users, progress and events), so the dashboards are never empty. These users cannot log in. Running setup again replaces only the cohort data. A warning that `esbuild` or `fsevents` install scripts are not covered by `allowScripts` is harmless if setup exits successfully.
    ```sh
    make setup
    ```
-4. Process the files with `make ingest` (see [Run pipeline](#run-pipeline)). The AI assistant needs the files in `data/raw/` and this step; without them it has no material and the server warns at start.
+4. Run the ingest pipeline:
+   ```sh
+   make ingest
+   ```
+   With no files in `data/raw/`, it creates an empty knowledge base and exits successfully. The journey still works, while the assistant can only show its no-answer response and the server warns at start.
 5. Optional: edit `.env`, for example to set `LLM_API_KEY` (a Google Gemini API key) or other passwords, then run `make setup` again. Without a key the AI features run in mock mode. Check a key with `npm run llm:check` (prints model and time, never the key).
 
 Use synthetic or mock data only. Do not use real Skoda or personal data. Keep secrets in `.env`, never in Git. Document every required variable with a dummy value in `.env.example`.
@@ -132,6 +137,26 @@ Other commands:
 make test    # unit and API tests (vitest)
 make build   # type check and production build of the web app
 ```
+
+## Clean-clone check
+
+Run these commands in an empty folder before a submission:
+
+```sh
+git clone https://github.com/tobicore8/Skoda-42-Hackathon-.git
+cd Skoda-42-Hackathon-
+make setup
+make ingest
+make build
+make test
+make run
+```
+
+Expected result: setup creates `.env` and synthetic runtime users, ingest works
+with or without `data/raw/`, build and tests exit 0, and `make run` serves the
+web app at `http://localhost:5173`. Sign in with `leader` / `changeme`, open
+the sample journey, complete its first mission and confirm that XP increases
+and the next mission unlocks.
 
 ## Architecture
 
