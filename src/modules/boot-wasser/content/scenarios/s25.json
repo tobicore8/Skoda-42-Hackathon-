@@ -1,0 +1,86 @@
+{
+  "id": "s25",
+  "number": 25,
+  "title": "The Guard or the Target",
+  "competency": "Enterprise trade-offs between safety and output.",
+  "anchors": [
+    "zohar_luria_2005",
+    "zohar_2000"
+  ],
+  "you": "Production manager for final assembly, four Meister report to you.",
+  "situation": "You have one investment budget left this year. Josef asks for an automatic guard on the clinch press after several near-misses; it would make the interlock impossible to bypass. The plant director wants a fixture upgrade on the bottleneck station that would add two vehicles per hour, exactly what the ramp-up target needs. The budget covers only one of them.",
+  "debrief": "The priorities that senior leaders set shape the safety climate in every group below them (Zohar & Luria, 2005). A guard that makes the shortcut impossible fixes at system level what a Teamsprecher once had to fix with courage. The other side of the trade-off is just as real: the ramp-up target and your standing with the plant director.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "josef",
+      "name": "Josef",
+      "position": "Meister in the press area",
+      "aliases": [
+        "Josef"
+      ]
+    },
+    {
+      "id": "plant_director",
+      "name": "The plant director",
+      "position": "Your boss",
+      "details": "Measures you by the Kestrel ramp-up curve.",
+      "aliases": [
+        "plant director"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Fund the fixture",
+      "effects": {
+        "team": -2,
+        "standing": 2,
+        "result": 1
+      },
+      "energy": 0,
+      "outcome": "The fixture is ordered. The ramp-up curve will look good. Josef takes the news without comment."
+    },
+    {
+      "id": "B",
+      "label": "Fund the guard",
+      "effects": {
+        "team": 2,
+        "standing": -2,
+        "result": -1
+      },
+      "energy": 1,
+      "outcome": "The press area feels taken seriously. The plant director makes it clear at the next review that the ramp-up target is still yours."
+    },
+    {
+      "id": "C",
+      "label": "Fund the fixture, get the guard paid from the safety budget",
+      "description": "Build a case with the safety officer and the works council so the guard is funded from the plant's safety budget.",
+      "effects": {
+        "team": 1,
+        "standing": -1,
+        "result": 1
+      },
+      "energy": 3,
+      "outcome": "After six weeks both are approved. The plant director is irritated that you brought the works council in, and the press runs without the guard in the meantime."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "SHORTCUT_NORM",
+      "options": [
+        "A"
+      ],
+      "addDelayed": {
+        "effects": {
+          "standing": -2,
+          "result": -2
+        },
+        "when": "Next month",
+        "outcome": "Next month. An operator in the press area injures a hand on the clinch press. The line stops for the investigation."
+      },
+      "note": "The bypass habit from the press line is still alive: a hand injury follows, and the line stops during the investigation."
+    }
+  ]
+}

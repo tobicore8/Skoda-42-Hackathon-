@@ -270,5 +270,7 @@
   "quiz.help": "Not sure? Ask the assistant",
   "quiz.helpHint": "Tap the question to ask it, or type your own. This does not change your XP.",
   "quiz.empty": "This quiz has no questions yet.",
-  "sources.label": "Source:"
+  "sources.label": "Source:",
+  "scenario.unavailable": "This scenario is not available. Mark it as done to continue.",
+  "scenario.loading": "Loading the scenario…"
 }

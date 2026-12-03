@@ -1,0 +1,37 @@
+{
+  "title": "Bývalá soupeřka",
+  "competency": "Obtížné rozhovory, zvládání zklamání.",
+  "you": "Vedoucí týmu.",
+  "situation": "Tři týdny po tvém povýšení dělá Hannah jen nutné minimum. Na poradách si založí ruce a komentuje: „Jasně, uvidíme, jak to bude fungovat v praxi.“ Ostatní začínají přebírat její tón.",
+  "debrief": "Nevyslovená křivda se šíří. Možnost C zachrání výsledek, ale poškodí vnímanou férovost pro všechny ostatní (Colquitt, 2001). Možnost B je přístup, který doporučuje literatura – a tady je nejdražší. Hannah se vrátí ve scénáři 12 jako jedna z tvých vedoucích týmů.",
+  "cast": {
+    "hannah": {
+      "name": "Hannah",
+      "position": "Senior inženýrka",
+      "details": "Hlásila se na stejnou pozici jako ty. Velmi schopná, viditelně zklamaná.",
+      "aliases": [
+        "Hannah",
+        "Hanninu",
+        "Hannina",
+        "Hannin"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Přečkat to",
+      "description": "Počítej s tím, že potřebuje pár měsíců."
+    },
+    "B": {
+      "label": "Říct to napřímo, mezi čtyřma očima",
+      "description": "Uznej, že tu pozici chtěla, řekni, že si vážíš její odbornosti, a jasně vymez, jak se chovat na poradách.",
+      "outcome": "Rozhovor je těžký. Hannah pak tvému šéfovi zmíní, že „nová vedoucí konfrontuje lidi“. V dalších týdnech se ale tón na poradách změní."
+    },
+    "C": {
+      "label": "Získat ji prestižním projektem",
+      "description": "K jejím komentářům nic neříkej a dej jí nejviditelnější úkol.",
+      "outcome": "Práce je vynikající. Zbytek týmu si z toho odvodí, že sarkasmus se vyplácí."
+    }
+  },
+  "callbacks": {}
+}

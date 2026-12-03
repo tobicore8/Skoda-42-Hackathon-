@@ -1,0 +1,59 @@
+{
+  "title": "Rozbitá rotace",
+  "competency": "Férovost mezi kolegy, moderování skupinových norem.",
+  "you": "Mluvčí týmu.",
+  "situation": "Tvoje skupina má oficiální dvouhodinovou rotaci mezi stanovišti, aby se předešlo jednostrannému přetížení. Už měsíc si Zdeněk na začátku každé směny vezme lehké kontrolní stanoviště a zůstane tam celý den. Dva mladší operátoři si tě o přestávce vezmou stranou: „Proč my děláme čtyři hodiny v kuse s utahovačkou nad hlavou, zatímco Zdeněk sedí na kontrole?“",
+  "debrief": "Tam, kde jsou přidělení vidět pro všechny, podkopávají neformální výjimky pocit spravedlnosti ve skupině (Colquitt, 2001). Transparentní pravidlo, které platí pro všechny, odstraní z vymáhání osobní konflikt. Rotace navíc chrání zdraví, takže nejde jen o pohodlí.",
+  "cast": {
+    "zdenek": {
+      "name": "Zdeněk",
+      "position": "Operátor",
+      "details": "20 let v závodě, neformální vůdce skupiny.",
+      "aliases": [
+        "Zdeněk",
+        "Zdeňka",
+        "Zdeňkovi",
+        "Zdeňkem"
+      ]
+    },
+    "group9": {
+      "name": "Skupina",
+      "position": "9 operátorů",
+      "details": "Čím dál frustrovanější, hlavně ti mladší.",
+      "aliases": [
+        "skupina",
+        "skupinou",
+        "skupině",
+        "skupiny",
+        "skupinu"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Nechat to, seniorita se počítá",
+      "outcome": "Řekneš oběma operátorům, že seniorita se počítá. Beze slova odejdou.",
+      "when": "O měsíc později",
+      "later": "O měsíc později. Rotace se potichu rozpadla. Dva zkušení operátoři požádali o přeřazení na jinou linku."
+    },
+    "B": {
+      "label": "Říct to na příští týmové poradě",
+      "description": "Řekni před skupinou, že Zdeněk musí rotovat jako všichni ostatní.",
+      "outcome": "Mistr si všimne, že vymáháš pravidla. Zdeněk se cítí ponížený a polovina starých pardů se postaví na jeho stranu."
+    },
+    "C": {
+      "label": "Nejdřív mezi čtyřma očima, pak viditelná tabule rotace pro všechny",
+      "description": "Zeptej se Zdeňka v soukromí, jestli má zdravotní důvod. Pokud ano, vyřeš to oficiálně přes závodního lékaře. Pak pověs na zeď tabuli rotace, která platí pro všechny, včetně tebe.",
+      "outcome": "Zdeněk si zachová důstojnost: buď rotuje, nebo dostane oficiální výjimku. Mistrovi řekne, že nový mluvčí týmu „dělá potíže“, a staří pardi týdny reptají."
+    },
+    "D": {
+      "label": "Předat to mistrovi",
+      "outcome": "Mistr rotaci obnoví příkazem. Zároveň ti řekne, že tohle byla tvoje práce."
+    }
+  },
+  "callbacks": {
+    "SNITCH_LABEL": {
+      "note": "Staří pardi tě už vidí jako toho, kdo chodí nahoru."
+    }
+  }
+}

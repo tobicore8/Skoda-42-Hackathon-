@@ -1,0 +1,100 @@
+{
+  "id": "s17",
+  "number": 17,
+  "title": "The Bypassed Interlock",
+  "competency": "Peer influence on safety without formal power.",
+  "anchors": [
+    "zohar_1980",
+    "zohar_2000",
+    "french_raven_1959"
+  ],
+  "you": "Teamsprecher in a group of 10 operators. No disciplinary authority.",
+  "situation": "A conveyor fault has put your section four minutes behind takt. You see Petr wedging the two-hand safety control on a clinch press so he can operate it with one hand. It saves him three seconds per cycle. Nobody says anything. Everyone wants to make the shift target.",
+  "debrief": "Safety climate is defined by what is tolerated under time pressure (Zohar, 2000). As Teamsprecher you are not the supervisor, but you are the most visible person on the line. Option C feels like the best peer-leadership answer, but a hazard like this usually has to be reported. Option D is what the rules require, and it is the most expensive one socially.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "petr",
+      "name": "Petr",
+      "position": "Operator",
+      "details": "15 years on the line, fast, liked by everyone.",
+      "aliases": [
+        "Petr"
+      ]
+    },
+    {
+      "id": "meister",
+      "name": "The Meister",
+      "position": "Your shift lead",
+      "aliases": [
+        "Meister"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Let it go this once",
+      "effects": {
+        "team": 1,
+        "standing": 0,
+        "result": 1
+      },
+      "energy": 0,
+      "delayed": {
+        "effects": {
+          "standing": -2,
+          "result": -1
+        },
+        "when": "Next week",
+        "outcome": "Next week. Two younger operators have copied Petr's wedge. One of them bruises a hand. The investigation finds the bypass was common knowledge, and that the Teamsprecher knew."
+      },
+      "outcome": "The section catches up on takt. Nobody says a word.",
+      "flag": "SHORTCUT_NORM"
+    },
+    {
+      "id": "B",
+      "label": "Report Petr to the Meister without talking to him first",
+      "effects": {
+        "team": -3,
+        "standing": 2,
+        "result": 0
+      },
+      "energy": 1,
+      "outcome": "The Meister intervenes immediately. On the line you are now \"the snitch\", and people stop telling you about problems.",
+      "flag": "SNITCH_LABEL"
+    },
+    {
+      "id": "C",
+      "label": "Talk to Petr, peer to peer, and leave it there",
+      "description": "\"Petr, take the wedge out. We're not risking a hand for four minutes. I'll tell the Meister the conveyor put us behind.\"",
+      "effects": {
+        "team": 2,
+        "standing": 0,
+        "result": -1
+      },
+      "energy": 2,
+      "delayed": {
+        "effects": {
+          "standing": -1
+        },
+        "when": "Safety audit",
+        "outcome": "Safety audit. The press log shows a bypass on a day you were on shift. Asked directly, you admit you knew and didn't report it."
+      },
+      "outcome": "Petr grumbles and pulls out the wedge. The section finishes the shift slightly behind takt."
+    },
+    {
+      "id": "D",
+      "label": "Talk to Petr and report the hazard",
+      "description": "Get Petr to remove the wedge. Then tell the Meister that the press control can be bypassed and that time pressure from the conveyor fault is driving it, without making it about Petr personally.",
+      "effects": {
+        "team": -1,
+        "standing": 1,
+        "result": -1
+      },
+      "energy": 3,
+      "outcome": "Maintenance adds a tamper check to the press. Some colleagues still feel you went upstairs."
+    }
+  ],
+  "callbacks": []
+}

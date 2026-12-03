@@ -1,0 +1,83 @@
+{
+  "title": "Stížnost přes hlavu",
+  "competency": "Respektovat úrovně řízení, koučovat vedoucí.",
+  "you": "Senior manažer.",
+  "situation": "Ines požádá o 15 minut a zavře dveře: „Nechci Leovi dělat problémy, ale kontroluje každý e-mail, který pošlu. Můžeš mu říct, ať trochu ubere?“",
+  "debrief": "Když senior manažeři řeší problémy za své vedoucí týmů, pipeline lámou, místo aby ji budovali (Charan, Drotter & Noel, 2011). Koučovat oba zachová úroveň řízení a vyřeší problém, ale je to pomalé.",
+  "cast": {
+    "leo": {
+      "name": "Leo",
+      "position": "Vedoucí týmu, podléhá ti",
+      "aliases": [
+        "Leo",
+        "Lea",
+        "Leovi",
+        "Leem",
+        "Leův",
+        "Leova",
+        "Leovo",
+        "Leově"
+      ]
+    },
+    "ines": {
+      "name": "Ines",
+      "position": "Inženýrka v Leově týmu",
+      "details": "Talentovaná.",
+      "aliases": [
+        "Ines"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Zasáhnout sám/sama",
+      "description": "Řekni Leovi napřímo, ať přestane Ines kontrolovat.",
+      "outcome": "Ines se rychle uleví. Leo se cítí podražený a Ines se naučí, že může svého šéfa obejít."
+    },
+    "B": {
+      "label": "Poslat ji zpátky za Leem",
+      "description": "„Prosím, vyřeš to s Leem přímo.“",
+      "outcome": "Leo oceňuje, že podporuješ jeho roli. Ines přestane věci otevírat a za tři měsíce se hlásí jinam."
+    },
+    "C": {
+      "label": "Koučovat oba, každého zvlášť",
+      "description": "Koučuj Ines, jak to s Leem otevřít. Odděleně s Leem prozkoumej jeho návyky při delegování, aniž bys prozradil/a, že Ines byla u tebe.",
+      "outcome": "Trvá to šest týdnů. Inesin projekt se mezitím zpomalí."
+    }
+  },
+  "callbacks": {
+    "LEO_DEPENDENT": {
+      "note": "Leo všechno kontroluje, protože se od tebe naučil, že šéf všechno prověří a opraví: kdysi jsi mu přes noc přepsal/a práci."
+    }
+  },
+  "variants": {
+    "shopfloor": {
+      "you": "Vedoucí výroby finální montáže.",
+      "situation": "Ines požádá o 15 minut a zavře dveře: „Nechci Leovi dělat problémy, ale kontroluje každý můj pohyb na stanovišti. Můžeš mu říct, ať trochu ubere?“",
+      "cast": {
+        "leo": {
+          "name": "Leo",
+          "position": "Mistr, podléhá ti",
+          "aliases": [
+            "Leo",
+            "Lea",
+            "Leovi",
+            "Leem",
+            "Leův",
+            "Leova",
+            "Leovo",
+            "Leově"
+          ]
+        },
+        "ines": {
+          "name": "Ines",
+          "position": "Operátorka na Leově směně",
+          "details": "Talentovaná.",
+          "aliases": [
+            "Ines"
+          ]
+        }
+      }
+    }
+  }
+}

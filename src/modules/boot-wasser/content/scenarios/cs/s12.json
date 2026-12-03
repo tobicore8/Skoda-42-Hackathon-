@@ -1,0 +1,95 @@
+{
+  "title": "Sendvič",
+  "competency": "Nést rozhodnutí, proti kterému jsi byl/a.",
+  "you": "Senior manažer, tři vedoucí týmů, 25 inženýrů.",
+  "situation": "Představenstvo zrušilo plug-in hybridní variantu Kestrelu, na které tvoje oddělení 14 měsíců pracovalo. Za zavřenými dveřmi jsi proti zrušení argumentoval/a a prohrál/a. Představenstvo čeká, že to zítra oznámíš na poradě oddělení. Do té doby je rozhodnutí důvěrné.",
+  "debrief": "Střední manažeři rozhodnutí jen nepředávají dolů. Vykládají je a to, jak rozhodnutí zarámují, určuje, jak bude přijato (Balogun & Johnson, 2004). Distancovat se (A) chrání vztah a škodí organizaci. Spin (B) chrání tvé postavení a ničí důvěru. Každá upřímná možnost něco stojí.",
+  "cast": {
+    "hannah": {
+      "name": "Hannah",
+      "position": "Jedna z tvých vedoucích týmů",
+      "aliases": [
+        "Hannah",
+        "Hanninu",
+        "Hannina",
+        "Hannin"
+      ]
+    },
+    "board": {
+      "name": "Představenstvo",
+      "position": "Vrcholové vedení",
+      "details": "Zrušilo plug-in hybridní variantu Kestrelu. Tvoje oddělení na ní 14 měsíců pracovalo.",
+      "aliases": [
+        "Představenstvo",
+        "představenstvo",
+        "představenstvu",
+        "představenstva"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "„Bojoval/a jsem proti, oni to prosadili“",
+      "outcome": "Deset minut jsi ten hodný. Tým si odvodí, že nahoře nemáš vliv a že firmě se nedá věřit."
+    },
+    "B": {
+      "label": "Firemní spin",
+      "description": "Prezentuj zrušení jako „skvělou příležitost se soustředit“."
+    },
+    "C": {
+      "label": "Otevřeně se k tomu postavit",
+      "description": "Přiznej vlastní zklamání, aniž bys vinil/a představenstvo, vysvětli obchodní důvody a požádej vedoucí, aby naplánovali, kam lidé půjdou dál.",
+      "outcome": "Lidé jsou pořád zklamaní, ale respektují upřímnost. Dva inženýři přesto dají výpověď; trvá měsíc, než se tempo vrátí."
+    },
+    "D": {
+      "label": "Večer předem zasvětit vedoucí týmů",
+      "outcome": "Vedoucí cítí důvěru a připraví své lidi. Někdo zprávu vynese před oficiálním oznámením a představenstvo si toho všimne."
+    }
+  },
+  "callbacks": {
+    "HANNAH_ALLY": {
+      "note": "Protože jsi kdysi Hannino zklamání otevřeně řešil/a, na poradě se za tebe postaví."
+    },
+    "HANNAH_CYNIC": {
+      "note": "Protože Hannin cynismus nikdo nikdy neřešil, potvrdí nejhorší podezření týmu."
+    }
+  },
+  "variants": {
+    "shopfloor": {
+      "you": "Vedoucí výroby finální montáže. Podléhají ti čtyři mistři a asi 180 operátorů.",
+      "situation": "Představenstvo zrušilo plánovanou třetí směnu pro náběh plug-in hybridu. Mnoho operátorů počítalo se směnovými příplatky a přesčasy navíc. Za zavřenými dveřmi jsi proti zrušení argumentoval/a a prohrál/a. Představenstvo čeká, že to zítra oznámíš na směnových poradách. Do té doby je rozhodnutí důvěrné.",
+      "cast": {
+        "josef": {
+          "name": "Josef",
+          "position": "Jeden z tvých mistrů",
+          "aliases": [
+            "Josef",
+            "Josefa",
+            "mistry",
+            "mistři"
+          ]
+        },
+        "board": {
+          "name": "Představenstvo",
+          "position": "Vrcholové vedení",
+          "details": "Zrušilo plánovanou třetí směnu pro náběh plug-in hybridu. Mnoho operátorů počítalo se směnovými příplatky a přesčasy navíc.",
+          "aliases": [
+            "Představenstvo",
+            "představenstvo",
+            "představenstvu",
+            "představenstva"
+          ]
+        }
+      },
+      "options": {
+        "C": {
+          "outcome": "Lidé jsou pořád zklamaní, ale respektují upřímnost. Dva zkušení operátoři přesto dají výpověď; trvá měsíc, než se tempo vrátí."
+        },
+        "D": {
+          "label": "Večer předem zasvětit své mistry",
+          "outcome": "Mistři cítí důvěru a připraví své směny. Někdo zprávu vynese do jídelny před oficiálním oznámením a představenstvo si toho všimne."
+        }
+      }
+    }
+  }
+}

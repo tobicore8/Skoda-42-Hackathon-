@@ -1,0 +1,106 @@
+{
+  "id": "s15",
+  "number": 15,
+  "title": "The Poster and the Room",
+  "competency": "Moral courage, psychological safety.",
+  "anchors": [
+    "edmondson_1999",
+    "edmondson_2018",
+    "argyris_schon_1974",
+    "schein_2010"
+  ],
+  "you": "You are in the room in your current role.",
+  "situation": "The walls of the building carry posters saying \"We lead by serving\" and \"Mistakes make us better.\" In a gate review with 15 people, Mia reports that a door-seal water test failed. It will delay the programme. Brandt interrupts: \"I don't want problems, I want solutions. Who approved this test plan?\" The room goes silent. Mia looks at the floor.",
+  "debrief": "People learn an organisation's real rules from what leaders do and tolerate, not from what is on the wall (Argyris & Schön, 1974; Schein, 2010). Speaking up in the room has the strongest effect on psychological safety (Edmondson, 2018), and it carries a real cost in standing. That cost is what makes it courage.",
+  "floating": true,
+  "cast": [
+    {
+      "id": "brandt",
+      "name": "VP Brandt",
+      "position": "Senior executive",
+      "details": "Proud of his \"high standards\".",
+      "aliases": [
+        "Brandt"
+      ]
+    },
+    {
+      "id": "mia",
+      "name": "Mia",
+      "position": "Junior test engineer",
+      "aliases": [
+        "Mia"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Stay silent",
+      "effects": {
+        "team": -2,
+        "standing": 1,
+        "result": -1
+      },
+      "energy": 0,
+      "outcome": "Brandt sees you as reliable. Everyone in the room has learned the real rule: don't bring bad news. Bad news will now arrive later."
+    },
+    {
+      "id": "B",
+      "label": "Reframe calmly, in the room",
+      "description": "\"Mia's test found the problem before production did. That's worth something. Let's look at the options.\"",
+      "effects": {
+        "team": 2,
+        "standing": -2,
+        "result": 1
+      },
+      "energy": 2,
+      "outcome": "The room breathes again. Brandt felt corrected in public and will remember it."
+    },
+    {
+      "id": "C",
+      "label": "Support privately afterwards",
+      "description": "Let the moment pass. Afterwards, back Mia and raise it with Brandt one-on-one.",
+      "effects": {
+        "team": 1,
+        "standing": 0,
+        "result": -1
+      },
+      "energy": 2,
+      "outcome": "Mia feels supported. The other 13 people still left the room intimidated."
+    }
+  ],
+  "callbacks": [],
+  "variants": {
+    "shopfloor": {
+      "situation": "The walls of the hall carry posters saying \"We lead by serving\" and \"Mistakes make us better.\" At the morning meeting with the plant director, Lenka reports that an audit car failed the water test and three days of production need to be checked. Brandt cuts in: \"I don't want problems, I want solutions. Who signed off on this?\" The room goes silent. Lenka looks at the floor.",
+      "cast": [
+        {
+          "id": "brandt",
+          "name": "Plant director Brandt",
+          "position": "Plant director",
+          "details": "Proud of his \"high standards\".",
+          "aliases": [
+            "Brandt"
+          ]
+        },
+        {
+          "id": "lenka",
+          "name": "Lenka",
+          "position": "Young quality inspector",
+          "aliases": [
+            "Lenka"
+          ]
+        }
+      ],
+      "options": {
+        "B": {
+          "description": "\"Lenka's check caught it before the customer did. That's worth something. Let's look at the options.\""
+        },
+        "C": {
+          "description": "Let the moment pass. Afterwards, back Lenka and raise it with Brandt one-on-one.",
+          "outcome": "Lenka feels supported. The other 13 people still left the room intimidated."
+        }
+      }
+    }
+  }
+}

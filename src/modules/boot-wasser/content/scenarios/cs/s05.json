@@ -1,0 +1,40 @@
+{
+  "title": "Moje nároky, jejich práce",
+  "competency": "Delegování, opuštění návyků specialisty.",
+  "you": "Vedoucí týmu.",
+  "situation": "Leo odevzdá svou část podkladů na zítřejší gate review u hlavního inženýra v 10:00. Je správná, ale hrubá – solidní trojka. Před povýšením jsi takovou práci dodával/a na jedničku s hvězdičkou. Dnes večer bys ji za dvě hodiny mohl/a přepsat.",
+  "debrief": "Nejtěžší na prvním přechodu nejsou nové dovednosti, ale nové pracovní hodnoty: nacházet uspokojení v růstu druhých místo ve vlastním dokonalém výsledku (Charan, Drotter & Noel, 2011). Situační vedení by doporučilo přizpůsobit tvé zapojení Leově úrovni; je to užitečné vodítko, i když jeho empirická opora je slabá (Thompson & Vecchio, 2009). Možnost A vyhrává dnes a stojí tě roky. Leo se vrátí ve scénářích 11 a 13.",
+  "cast": {
+    "leo": {
+      "name": "Leo",
+      "position": "Inženýr",
+      "details": "Osm měsíců v týmu, zapálený.",
+      "aliases": [
+        "Leo",
+        "Lea",
+        "Leovi",
+        "Leem",
+        "Leův",
+        "Leova",
+        "Leovo"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Přes noc ji přepsat",
+      "outcome": "Hlavní inženýr je nadšený. Leo vidí finální verzi a přestane projevovat iniciativu."
+    },
+    "B": {
+      "label": "Koučovat dvě tři klíčové úpravy",
+      "description": "Věnuj 20 minut dvěma nejdůležitějším zlepšením a nech Lea, ať je udělá.",
+      "outcome": "Podklady odejdou na dvojku. Na review se hlavní inženýr ptá na slabý graf tebe, ne Lea."
+    },
+    "C": {
+      "label": "Poslat to tak, jak to je",
+      "description": "Nech Lea, ať za výsledek odpovídá, a probírejte to příští týden.",
+      "outcome": "Leo cítí důvěru. Na gate review padnou nepříjemné otázky a v místnosti jsi ty."
+    }
+  },
+  "callbacks": {}
+}

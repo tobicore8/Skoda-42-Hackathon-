@@ -1,0 +1,52 @@
+{
+  "title": "Kryt, nebo cíl",
+  "competency": "Celofiremní volba mezi bezpečností a výkonem.",
+  "you": "Vedoucí výroby finální montáže, podléhají ti čtyři mistři.",
+  "situation": "Letos ti zbývá jeden investiční rozpočet. Josef po několika skoronehodách žádá automatický ochranný kryt na lis; pojistku by pak nešlo přemostit. Ředitel závodu chce upgrade přípravku na úzkém hrdle, který přidá dvě vozidla za hodinu – přesně to, co náběhový cíl potřebuje. Rozpočet pokryje jen jedno z toho.",
+  "debrief": "Priority, které nastavuje vyšší vedení, utvářejí bezpečnostní klima v každé skupině pod ním (Zohar & Luria, 2005). Kryt, který zkratku znemožní, řeší na úrovni systému to, co kdysi musel mluvčí týmu řešit odvahou. Druhá strana volby je stejně skutečná: náběhový cíl a tvoje postavení u ředitele závodu.",
+  "cast": {
+    "josef": {
+      "name": "Josef",
+      "position": "Mistr v lisovně",
+      "aliases": [
+        "Josef",
+        "Josefa",
+        "Josefovi",
+        "Josefem"
+      ]
+    },
+    "plant_director": {
+      "name": "Ředitel závodu",
+      "position": "Tvůj šéf",
+      "details": "Měří tě podle náběhové křivky Kestrelu.",
+      "aliases": [
+        "Ředitel závodu",
+        "ředitel závodu",
+        "řediteli závodu",
+        "ředitele závodu"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Financovat přípravek",
+      "outcome": "Přípravek je objednaný. Náběhová křivka bude vypadat dobře. Josef zprávu přijme bez komentáře."
+    },
+    "B": {
+      "label": "Financovat kryt",
+      "outcome": "Lisovna se cítí brána vážně. Ředitel závodu na příštím review dá jasně najevo, že náběhový cíl je pořád tvůj."
+    },
+    "C": {
+      "label": "Financovat přípravek a kryt zaplatit z bezpečnostního rozpočtu",
+      "description": "Připrav s bezpečnostním technikem a odbory podklady, aby se kryt zaplatil z bezpečnostního rozpočtu závodu.",
+      "outcome": "Po šesti týdnech je schváleno obojí. Ředitel závodu je podrážděný, že jsi do toho zatáhl/a odbory, a lis mezitím jede bez krytu."
+    }
+  },
+  "callbacks": {
+    "SHORTCUT_NORM": {
+      "note": "Zvyk přemosťovat pojistku v lisovně pořád žije: dojde ke zranění ruky a linka během vyšetřování stojí.",
+      "when": "Příští měsíc",
+      "later": "Příští měsíc. Operátor v lisovně si na lisu zraní ruku. Linka během vyšetřování stojí."
+    }
+  }
+}

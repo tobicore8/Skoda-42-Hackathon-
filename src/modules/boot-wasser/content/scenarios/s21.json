@@ -1,0 +1,92 @@
+{
+  "id": "s21",
+  "number": 21,
+  "title": "The Accident-Free Board",
+  "competency": "Leading indicators vs. display metrics, safety climate.",
+  "anchors": [
+    "zohar_2000",
+    "probst_2008",
+    "probst_estrada_2010",
+    "edmondson_2018"
+  ],
+  "you": "Meister.",
+  "situation": "At break you overhear Ondřej telling a colleague that he nearly slid into a parts rack in bay 3 on hydraulic oil. When you ask why he didn't file a near-miss report, he shrugs: \"Nobody files those anymore. If bay 3 gets attention, there's an audit, and someone ruins our 187 days.\"",
+  "debrief": "Underreporting is markedly higher where the safety climate is poor (Probst, Brubaker & Barsotti, 2008), and supervisors shape that climate through what they reward (Zohar, 2000). A board that celebrates the absence of reports pushes in exactly that direction. Option C changes the incentive, but in the short term it makes your numbers look worse.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "shift",
+      "name": "Your shift",
+      "position": "Operators",
+      "details": "Proud of the board at the hall entrance: \"187 days without a lost-time accident.\"",
+      "aliases": [
+        "shift"
+      ]
+    },
+    {
+      "id": "ondrej",
+      "name": "Ondřej",
+      "position": "Forklift driver",
+      "details": "Just had a near-miss.",
+      "aliases": [
+        "Ondřej"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Protect the streak, fix it quietly",
+      "description": "Spread absorbent on the oil yourself and skip the report.",
+      "effects": {
+        "team": 0,
+        "standing": 1,
+        "result": 0
+      },
+      "energy": 1,
+      "delayed": {
+        "effects": {
+          "team": -2,
+          "standing": -2
+        },
+        "when": "Two weeks later",
+        "outcome": "Two weeks later. The hydraulic line in bay 3 bursts. An operator slips and is injured. The investigation finds the near-miss was known on your shift."
+      },
+      "outcome": "Five minutes with absorbent and a broom. The board still says 187 days."
+    },
+    {
+      "id": "B",
+      "label": "Lecture on mandatory reporting",
+      "description": "Announce disciplinary consequences for anyone who fails to report a near-miss.",
+      "effects": {
+        "team": -2,
+        "standing": 1,
+        "result": 0
+      },
+      "energy": 1,
+      "outcome": "Management sees you acting. On the shift, fear goes up and reporting goes down."
+    },
+    {
+      "id": "C",
+      "label": "Log it with Ondřej and thank him publicly",
+      "description": "File the report together, have maintenance fix the leak, and at the next shift meeting thank Ondřej for speaking up. Explain that near-miss reports protect the streak rather than threaten it.",
+      "effects": {
+        "team": 2,
+        "standing": -1,
+        "result": -1
+      },
+      "energy": 3,
+      "outcome": "Near-miss reports triple in a month, and you remove three real hazards. In the meantime your area suddenly looks worse in the plant statistics, the safety officer asks why, and the repair costs downtime."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "SHORTCUT_NORM",
+      "options": "all",
+      "add": {
+        "team": -1
+      },
+      "note": "Because a safety shortcut was once let go, the shift has learned that shortcuts are tolerated."
+    }
+  ]
+}

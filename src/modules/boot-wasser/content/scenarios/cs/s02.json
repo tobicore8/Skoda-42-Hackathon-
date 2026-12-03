@@ -1,0 +1,54 @@
+{
+  "title": "Přetahovaná o lidi",
+  "competency": "Vyjednávání v maticové organizaci, ochrana členů týmu před konfliktem rolí.",
+  "you": "Projektový manažer, Kestrel.",
+  "situation": "Dva týdny před zmrazením package programu Kestrel ti Priya napíše: „David mě tento týden potřebuje na 50 % kvůli záručnímu problému na aktuálním modelu. Týká se to aut zákazníků. Obojí nezvládnu.“ David má pravdu. Ty taky.",
+  "debrief": "Priya je v klasickém konfliktu rolí: dva zadavatelé, neslučitelná očekávání (Kahn et al., 1964). Ať zvolíš cokoli, konflikt by se měl vyřešit mezi manažery, ne v ní. Každá cesta má svou cenu: čas (B), vztah (C) nebo výsledek (D).",
+  "cast": {
+    "priya": {
+      "name": "Priya",
+      "position": "Hlavní inženýrka package",
+      "details": "Z 80 % přidělená programu Kestrel.",
+      "aliases": [
+        "Priya",
+        "Priye",
+        "Priyu",
+        "Priyou"
+      ]
+    },
+    "david": {
+      "name": "David",
+      "position": "Vedoucí validace",
+      "details": "Priyin liniový nadřízený.",
+      "aliases": [
+        "David",
+        "Davida",
+        "Davidovi",
+        "Davidem"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Požádat Priyu, aby zvládla obojí",
+      "description": "Odvolej se na milník a požádej ji, aby pracovala večer.",
+      "outcome": "Zmrazení se stihne. O týden později udělá Priya v datech package drahou chybu a požádá o odchod z projektu."
+    },
+    "B": {
+      "label": "Vyjednat to s Davidem sám/sama",
+      "description": "Řekni Priye, ať přestane žonglovat, a zavolej Davidovi, abyste se dohodli na rozdělení.",
+      "outcome": "Dohodnete se na 60/40. Zmrazení se posune o tři dny a manažer programu se tě ptá proč."
+    },
+    "C": {
+      "label": "Eskalovat rozhodnutí o prioritě",
+      "description": "Požádej řídicí výbor, aby formálně rozhodl mezi zárukou a milníkem.",
+      "outcome": "Vyhraje milník. David to bere tak, že jsi šel/šla přes jeho hlavu, a bude si to pamatovat."
+    },
+    "D": {
+      "label": "Přijmout to a zúžit rozsah",
+      "description": "Nech ji Davidovi a vyřaď ze zmrazení méně důležitý obsah.",
+      "outcome": "Priya je ulevená. Tvůj sponzor se ptá, proč jsi nebojoval/a o lidi, které jsi měl/a přidělené."
+    }
+  },
+  "callbacks": {}
+}

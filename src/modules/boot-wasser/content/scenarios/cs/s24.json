@@ -1,0 +1,57 @@
+{
+  "title": "Mladý mistr a veterán",
+  "competency": "Získat důvěryhodnost nad rámec titulu a věku, zvládnout přehlédnutého soupeře.",
+  "you": "Čerstvě jmenovaný mistr, 29 let, silné technické zázemí.",
+  "situation": "Od chvíle, kdy jsi před dvěma týdny nastoupil/a, dělá Josef přesně to, co se mu řekne, a ani o kousek víc. Přestal sdílet své tipy na hledání poruch a v doslechu mladších operátorů brblá: „Uvidíme, jak bude fungovat učebnice, až se lis zasekne.“",
+  "debrief": "Ve výrobě má titul ve srovnání se získanou důvěryhodností ještě menší váhu než v kanceláři (Hill, 2003). Skutečný respekt k řemeslu veterána spojený s jasnou, přímou hranicí (Scott, 2017) je přístup, který doporučuje literatura. Trvá týdny, než se vyplatí.",
+  "cast": {
+    "josef": {
+      "name": "Josef",
+      "position": "Zkušený operátor",
+      "details": "30 let v závodě. Hlásil se na tvou pozici a nedostal ji. Pozná každý stroj podle zvuku a má velkou neformální autoritu.",
+      "aliases": [
+        "Josef",
+        "Josefa",
+        "Josefovi",
+        "Josefem"
+      ]
+    },
+    "radka": {
+      "name": "Radka",
+      "position": "Vedoucí výroby, tvoje šéfová",
+      "aliases": [
+        "Radka",
+        "Radce",
+        "Radku",
+        "Radkou"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Ukázat, kdo je šéf",
+      "description": "Připomeň Josefovi v hale, že teď jsi mistr ty a čekáš plnou spolupráci.",
+      "outcome": "Řekneš svůj názor přímo v hale. Josef kývne a nic neřekne. Radka, která jde kolem, vypadá spokojeně.",
+      "when": "V dalších týdnech",
+      "later": "V dalších týdnech. Josef dělá přesně to, co se mu řekne, a nic víc. Když se lis zasekne, nikdo neprozradí trik, který ho uvolní."
+    },
+    "B": {
+      "label": "Nechat to vést Josefa",
+      "description": "Nech Josefa neformálně řídit linku, zatímco ty děláš papíry.",
+      "outcome": "Linka jede dobře a staří pardi jsou spokojení. Všichni, včetně tvé šéfové, vidí, kdo tu doopravdy velí."
+    },
+    "C": {
+      "label": "Mezi čtyřma očima: respektovat jeho řemeslo, jasně vymezit hranici",
+      "description": "Pozvi Josefa na kávu mimo linku. „Chtěl jsi tuhle práci a tyhle stroje znáš líp než já. Chtěl/a bych tvoji pomoc s našimi časy přestavby. A když mě shazuješ před mladými, škodí to celé směně. Jak to uděláme, aby to fungovalo?“",
+      "outcome": "Josef je překvapený. Přes noc se z něj nestane tvůj kamarád, ale poznámky přestanou. Ještě několik týdnů trvají problémy s přestavbami, než začne sdílet, co ví."
+    }
+  },
+  "callbacks": {
+    "EVA_EMPOWERED": {
+      "note": "Protože jsi kdysi posílil/a Evinu roli, otevřeně se za tebe postaví před svou skupinou."
+    },
+    "EVA_SIDELINED": {
+      "note": "Protože jsi kdysi vyřídil/a Karlův požadavek přes hlavu Evy, linka tě už vnímá jako někoho, kdo lidi obchází."
+    }
+  }
+}

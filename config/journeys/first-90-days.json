@@ -62,6 +62,7 @@
         "action-team-manual",
         "reflect-conflict",
         "scenario-conflict-shift",
+        "scenario-conflict-office",
         "meeting-hrbp"
       ],
       "finalTest": {
@@ -1129,13 +1130,44 @@
           "experienced"
         ],
         "environment": [
-          "office",
           "production"
         ]
       },
       "config": {
         "packId": "boot-wasser",
         "role": "meister",
+        "chapterId": "chapter-1"
+      },
+      "sources": [
+        "problem-and-conflict-resolution-in-the-team/narration-2"
+      ]
+    },
+    {
+      "id": "scenario-conflict-office",
+      "type": "scenario",
+      "topic": "leadership",
+      "title": {
+        "en": "Boot & Wasser: trouble in the team",
+        "cs": "Boot & Wasser: potíže v týmu"
+      },
+      "summary": {
+        "en": "Keep the boat afloat when a problem turns into a conflict.",
+        "cs": "Udržte loď nad vodou, když problém přeroste v konflikt."
+      },
+      "xp": 30,
+      "estMinutes": 4,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office"
+        ]
+      },
+      "config": {
+        "packId": "boot-wasser",
+        "role": "team-lead",
         "chapterId": "chapter-1"
       },
       "sources": [

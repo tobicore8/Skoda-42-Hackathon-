@@ -1,0 +1,53 @@
+{
+  "title": "Change board, který nikdo nepoužívá",
+  "competency": "Vliv bez formální pravomoci, řízení změn.",
+  "you": "Projektový manažer karoserie programu Kestrel.",
+  "situation": "Po drahé chybě minulý měsíc, kdy dodavatel vyrobil nástroj podle zastaralé geometrie, jsi zavedl/a pravidlo: každá změna geometrie posílaná dodavatelům musí projít týdenním change boardem (až 48 hodin). Marek ale dál volá dodavatelům napřímo. Včera ti na chodbě řekl: „Když budu na tvůj board čekat 48 hodin, nástrojárna bude obrábět ocel podle starých dat. Tvůj proces způsobuje přesně ten problém, kterému má zabránit.“",
+  "debrief": "Bez legitimní moci nad Markem si eskalací koupíš poslušnost, ne skutečné nasazení (Yukl, 2013). Markův odpor ale nese i informaci: 48 hodin může být pro naléhavé změny opravdu příliš pomalých (Ford, Ford & D'Amelio, 2008). Možnost B tuto informaci využívá, ale stojí čas a dobrou vůli tvé sponzorky. Možnost C využívá informační moc (Raven, 1965) a vyhrává směrem nahoru – za cenu v týmu.",
+  "cast": {
+    "marek": {
+      "name": "Marek Novák",
+      "position": "Senior konstruktér karoserie",
+      "details": "20 let v Nordwerku, velmi uznávaný. Nepodléhá ti.",
+      "aliases": [
+        "Marek Novák",
+        "Marek",
+        "Marka",
+        "Markovi",
+        "Markem",
+        "Markův",
+        "Markova",
+        "Markovo"
+      ]
+    },
+    "kraus": {
+      "name": "Dr. Elena Krausová",
+      "position": "Vedoucí vývoje karoserie",
+      "details": "Markova liniová nadřízená. Sponzorka nového procesu.",
+      "aliases": [
+        "Dr. Elena Krausová",
+        "Krausová",
+        "Krausové",
+        "Krausovou"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Eskalovat u Dr. Krausové",
+      "description": "Požádej ji, aby Markovi nařídila dodržovat proces.",
+      "outcome": "Marek se procesu podřídí na papíře a přestane tě včas varovat před problémy. Krausová se diví, proč jsi to nezvládl/a sám/sama."
+    },
+    "B": {
+      "label": "Postavit s Markem rychlou cestu",
+      "description": "Požádej Marka, aby spolu s tebou navrhl 24hodinovou rychlou cestu pro naléhavé změny.",
+      "outcome": "Marek se stane největším zastáncem procesu. Úprava trvá dva týdny a Krausová je podrážděná, že jsi její proces změkčil/a, aniž by ses jí předem zeptal/a."
+    },
+    "C": {
+      "label": "Zviditelnit náklady",
+      "description": "Na poradě programu ukaž, kolik stála chyba s nástrojem minulý měsíc. Nikoho nejmenuj a proces nech beze změny.",
+      "outcome": "Vedení se za tebe jasně postaví. Marek případ pozná a cítí se zostuzený, i když jeho jméno nepadlo."
+    }
+  },
+  "callbacks": {}
+}
