@@ -45,7 +45,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Feature | Status | Issue |
 |---|---|---|
 | Scaffold: `make setup / ingest / run / test / build` | Done | #1 |
-| Data contract, zod schemas, sample journey with all 11 mission types | Done | #3 |
+| Data contract, Zod schemas, sample journey with all 11 mission types and API coverage from leader login to first mission completion | Done | #3 |
 | Login, seeded test users, role-based home views and API role checks | Done | #32 |
 | CS/EN language switch (choice is remembered) | Done | #4 |
 | Boot & Wasser module | Planned | #6 |
