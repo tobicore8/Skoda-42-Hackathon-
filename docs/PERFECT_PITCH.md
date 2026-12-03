@@ -16,8 +16,11 @@ Everyone else keeps their eyes on the screen. There is no new code, no public li
 
 One invented persona carries the whole pitch: **Tomáš**, a new Meister on his first shift. He has twelve people, a running line, and nobody to ask who approves overtime. His onboarding is a pile of links.
 
-- **Hook:** "Promoted on Friday, leading twelve people on the shop floor on Monday, and handed a folder of links. A new leader who has to search is not leading."
-- **Solution:** "One guided path: five-minute daily tasks, real practice and an assistant that names its source. HR configures it without code."
+The lines build on Diana's draft in [PITCH.md](PITCH.md), so the team already knows them:
+
+- **Hook:** "Tomáš was promoted on Friday. On Monday he leads twelve people on the shop floor, and he gets a hundred links and a lot of people to ask. He searches instead of leading."
+- **Solution:** "One guided journey instead of searching, with real practice: scenarios, real actions and an assistant. HR configures it without code."
+- **Impact:** "HR sees who is stuck and which content works. Management sees only aggregates. Another journey is one file."
 - **Close:** "Tomáš doesn't search, he leads." Then one next step: an eight-week pilot with one shop-floor team.
 
 Rules from the research:
@@ -40,7 +43,7 @@ Rules from the research:
 | 1:20 | Clicker | Level 3 test: on one question, "Not sure? Ask the assistant" (prepared). Short answer with its source, then finish the test: "Level passed" | Assistant, level test | Data accuracy, Gamification and UX |
 | 1:40 | Clicker, window B | HR dashboard: Finished +1, open meetings −1, the nudge list, Send reminder | HR dashboard | Measurable |
 | 2:00 | Speaker | Feasibility in 15 s: "One command to run, a tested data contract, the one-sentence AI rule and k-anonymity enforced in code. Today it is a prototype; in production it plugs into Škoda SSO and your own model." | Slide 3 | Feasibility and technical quality |
-| 2:15 | Speaker | Close: five criteria, five words, pilot next step | Slide 3 | – |
+| 2:15 | Speaker | Impact line, then close: five criteria, five words, pilot next step | Slide 3 | – |
 | 2:40 | – | Buffer (20 s) | – | – |
 
 **Optional, only if a rehearsal runs under 2:20:** admin "Draft with AI" in a tab that is already open and scrolled (20 s). Otherwise say one sentence: "HR adds or changes missions without code; a new journey is one file."
@@ -83,8 +86,8 @@ We prepare one assistant question that gives a good, short answer (a vacation qu
 
 There are three slides plus one hidden slide. The demo is the pitch.
 
-1. **Hook:** "Monday, 6 a.m. Twelve people. A running line."
-2. **Solution:** New Leader Journey: 5-minute path, real practice, AI with sources, HR without code.
+1. **Hook:** "A hundred links. Twelve people. Monday." (Tomáš's first shift)
+2. **Solution:** Diana's four words: path, practice, assistant, no code.
 3. **Close:** five criteria with one proof each (including the privacy line), and "Next step: an eight-week pilot with one team". Add the optional try-it QR.
 4. **Hidden, for Q&A:** architecture. Web app, then API with a validated contract. JSON storage becomes a database, demo login becomes SSO, Gemini becomes your own model (one sentence, no personal data).
 
@@ -136,7 +139,7 @@ Fact check before stage: run `make test` for the current test count, and use one
 | #144 | This plan | – | must |
 | #150 | Jury Q&A sheet `docs/QA.md` | #144 | must |
 | #148 | Juror HRBP moment, rehearsed with a second phone (optional self-play noted) | #144 | must |
-| #149 | Final script (target 2:40) | #148 | must |
+| #149 | Final script (target 2:40), aligned with PITCH.md: its route still starts as `meister` and lists outdated "Ready?" values; the plan uses `demo` | #148 | must |
 | #151 | Slides with NotebookLM | #149, #150 | should |
 | #152 | Rehearsal, venue test, backup video | #151 | must |
 | #145 | Guest juror accounts (optional Q&A extra) | #144 | could |
