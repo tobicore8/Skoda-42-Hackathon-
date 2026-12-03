@@ -11,7 +11,7 @@ const PALETTE = new Set([
   '#F7B046', '#1ED4DF',
 ]);
 
-const FILES: IllustrationName[] = ['login-hero', 'empty-journeys', 'empty-answer', 'duck'];
+const FILES: IllustrationName[] = ['login-hero', 'empty-journeys', 'empty-answer', 'duck', 'level-intro', 'level-passed'];
 const DIR = resolve(import.meta.dirname, '../../public/illustrations');
 const MAX_BYTES = 30 * 1024;
 

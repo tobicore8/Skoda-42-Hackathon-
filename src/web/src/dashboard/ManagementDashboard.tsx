@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { Kpis, Management } from '../../../server/management';
 import { fetchManagement } from '../api';
+import { Illustration } from '../components/Illustration';
 import { useT, type MessageKey } from '../i18n';
 
 const percent = (v: number | null) => (v === null ? '–' : `${Math.round(v * 100)} %`);
@@ -42,7 +43,12 @@ export function ManagementDashboard({ onBack }: { onBack?: () => void }) {
         {data.privacy.hidden && ` ${t('mgmt.hidden').replace('{n}', String(data.privacy.hiddenLeaders))}`}
       </p>
 
-      {columns.length === 0 ? <p>{t('mgmt.empty')}</p> : (
+      {columns.length === 0 ? (
+        <div className="empty-state">
+          <Illustration name="empty-answer" className="illustration illustration-empty" />
+          <p>{t('mgmt.empty')}</p>
+        </div>
+      ) : (
         <div className="table-wrap">
           <table>
             <caption className="sr-only">{t('mgmt.kpis')}</caption>

@@ -355,7 +355,8 @@ ol.hr-list li > :last-child { float: right; font-weight: 700; margin-left: 1rem;
 /* Flat illustrations (#87) */
 .illustration { display: block; max-width: 100%; height: auto; animation: illustration-fade 220ms var(--ease-ui); }
 .illustration-hero { width: 100%; margin: 0 0 var(--space); }
-.illustration-empty { width: 100%; max-width: 220px; margin: 0.5rem 0; }
+.illustration-empty { width: 100%; max-width: 160px; margin: 0.5rem 0; } /* DESIGN 7.1: empty states up to 160 px */
+.illustration-level { width: 100%; max-width: 240px; margin: 0 0 var(--space); } /* level intro and level passed */
 .illustration-duck { width: 24px; height: 24px; flex: none; }
 .footer-duck { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; flex-wrap: wrap; }
 .empty-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; margin: var(--space) 0; }
