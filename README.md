@@ -65,7 +65,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | AI mission builder for HR (Gemini drafts EN/CS, HR publishes) | Planned | #41 |
 | Quiz help: 'Not sure? Ask the assistant' | Planned | #42 |
 | Sources shown under missions | Planned | #43 |
-| Event log and synthetic cohort | Planned | #22 |
+| Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
 | HR dashboard | Planned | #35 |
 | Management dashboard (aggregated, small units hidden) | Planned | #36 |
 | Daily sprint home | Planned | #31 |
@@ -86,7 +86,7 @@ Only features that work today are marked Done. Each PR updates its row.
 
 1. Create a repository from the template. The template link is shared on Slack.
 2. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged.
-3. Run setup. It installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`.
+3. Run setup. It installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over 8 weeks (`cohort-*` users, progress and events), so the dashboards are never empty. These users cannot log in. Running setup again replaces only the cohort data.
    ```sh
    make setup
    ```

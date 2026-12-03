@@ -7,7 +7,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "seed": "tsx scripts/seed-users.ts",
+    "seed": "tsx scripts/seed-users.ts && tsx scripts/seed-cohort.ts",
     "ingest": "tsx pipelines/ingest.ts",
     "llm:check": "tsx scripts/llm-check.ts",
     "dev": "concurrently -n api,web -c green,cyan \"npm:dev:api\" \"npm:dev:web\"",

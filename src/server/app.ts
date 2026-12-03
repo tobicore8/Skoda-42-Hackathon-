@@ -3,17 +3,19 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
-import { JourneySchema } from '../shared/schemas';
-import type { Role } from '../shared/types';
+import { AppEventSchema, JourneySchema } from '../shared/schemas';
+import type { AppEvent, Role } from '../shared/types';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
-import { dirname, join } from 'node:path';
 import {
-  journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
+  appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
 } from './storage';
 
-export interface AppOptions { journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string }
+export interface AppOptions {
+  journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string;
+}
 
 const CompleteBody = z.object({
   journeyId: z.string().min(1),
@@ -21,6 +23,16 @@ const CompleteBody = z.object({
   seconds: z.number().nonnegative(),
   score: z.number().min(0).max(1).optional(),
   rating: z.union([z.literal(1), z.literal(-1)]).optional(),
+});
+
+/** Events a signed-in user may report themselves. The server writes login and mission_completed on its own. */
+const CLIENT_EVENTS = ['mission_started', 'rating', 'assistant_asked'] as const;
+const RatingPayload = z.object({ rating: z.union([z.literal(1), z.literal(-1)]), comment: z.string().max(500).optional() });
+const EventBody = z.object({
+  type: z.enum(CLIENT_EVENTS),
+  missionId: z.string().min(1).optional(),
+  levelId: z.string().min(1).optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type AuthedRequest = Request & { auth?: TokenPayload };
@@ -39,11 +51,16 @@ export const requireAuth = (secret: string, ...roles: Role[]) =>
 const MAX_NOTE_CHARS = 5000;
 const ACTION_NOTE_MIN_CHARS = 10;
 
-export function createApp({ journeysDir, usersFile, progressFile, secret, notesFile = join(dirname(progressFile), 'notes.json') }: AppOptions) {
+export function createApp({
+  journeysDir, usersFile, progressFile, secret,
+  notesFile = join(dirname(progressFile), 'notes.json'),
+  eventsFile = join(dirname(progressFile), 'events.jsonl'),
+}: AppOptions) {
   const app = express();
   app.use(express.json({ limit: '1mb' })); // journeys are larger than the 100 kB default
 
   const auth = (...roles: Role[]) => requireAuth(secret, ...roles);
+  const log = (event: Omit<AppEvent, 'at'>) => appendEvent(eventsFile, { ...event, at: new Date().toISOString() });
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
@@ -55,6 +72,7 @@ export function createApp({ journeysDir, usersFile, progressFile, secret, notesF
     if (!user || typeof password !== 'string' || !verifyPassword(password, user.passwordHash)) {
       return void res.status(401).json({ error: 'invalid_credentials' });
     }
+    log({ type: 'login', userId: user.id });
     res.json({ token: signToken(user, secret), user: toPublicUser(user) });
   });
 
@@ -130,7 +148,22 @@ export function createApp({ journeysDir, usersFile, progressFile, secret, notesF
     const mission = journey.missions.find((m) => m.id === missionId)!;
     const progress = applyCompletion(before, journey, mission, result);
     writeProgress(progressFile, progress);
+    const userId = req.auth!.sub;
+    log({ type: 'mission_completed', userId, missionId, payload: { seconds: result.seconds, ...(result.score === undefined ? {} : { score: result.score }) } });
+    if (result.rating !== undefined) log({ type: 'rating', userId, missionId, payload: { rating: result.rating } });
     res.json({ progress, state: journeyState(journey, progress) });
+  });
+
+  // Analytics events from the web app. The user id and time always come from the server.
+  app.post('/api/events', auth(), (req: AuthedRequest, res) => {
+    const body = EventBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
+    const event = { ...body.data, userId: req.auth!.sub, at: new Date().toISOString() };
+    const checked = AppEventSchema.safeParse(event);
+    const payloadOk = event.type !== 'rating' || RatingPayload.safeParse(event.payload).success;
+    if (!checked.success || !payloadOk) return void res.status(400).json({ error: 'invalid_event' });
+    appendEvent(eventsFile, checked.data);
+    res.status(201).json({ ok: true });
   });
 
   // Private notes for reflect missions and action proofs. Each user can only read and write their own.
