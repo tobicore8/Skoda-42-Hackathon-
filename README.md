@@ -73,8 +73,8 @@ Only features that work today are marked Done. Each PR updates its row.
 
 ## Team & members
 
-- Team: TODO
-- Members: TODO
+- Team: New Leader Journey
+- Members (GitHub): @erraii, @eduardotrj, @vasilevadiana, @jasuoh, @tobicore8
 
 ## Prerequisites
 
