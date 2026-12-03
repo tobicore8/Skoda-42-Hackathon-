@@ -38,5 +38,10 @@
   "badge.streak-3": "3 dny v řadě",
   "badge.scenario-survived": "Loď zůstala nad vodou",
   "badge.real-meeting": "První osobní schůzka",
-  "error.network": "Server není dostupný. Běží make run?"
+  "error.network": "Server není dostupný. Běží make run?",
+  "quiz.progress": "Otázka {n} z {total}",
+  "quiz.correct": "Správně!",
+  "quiz.wrong": "Tak úplně ne.",
+  "quiz.next": "Další otázka",
+  "quiz.finish": "Dokončit kvíz"
 }

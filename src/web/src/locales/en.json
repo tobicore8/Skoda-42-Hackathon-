@@ -38,5 +38,10 @@
   "badge.streak-3": "3 days in a row",
   "badge.scenario-survived": "Kept the boat afloat",
   "badge.real-meeting": "First real meeting",
-  "error.network": "The server is not reachable. Is make run running?"
+  "error.network": "The server is not reachable. Is make run running?",
+  "quiz.progress": "Question {n} of {total}",
+  "quiz.correct": "Correct!",
+  "quiz.wrong": "Not quite.",
+  "quiz.next": "Next question",
+  "quiz.finish": "Finish quiz"
 }

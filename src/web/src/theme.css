@@ -95,3 +95,12 @@ h2 { font-size: 1.15rem; }
 .stats { font-weight: 700; margin: 0 0 0.5rem; }
 .badges { list-style: none; padding: 0; margin: 0 0 var(--space); display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .badges li { background: var(--color-emerald); color: var(--color-electric); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.85rem; }
+
+/* Quiz renderer (#11). */
+.quiz-options { border: 0; padding: 0; margin: 0 0 var(--space); display: grid; gap: 0.5rem; }
+.quiz-options legend { margin-bottom: 0.5rem; }
+.quiz-option { text-align: left; padding: 0.75rem var(--space); border: 2px solid var(--color-emerald); border-radius: var(--radius); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.quiz-option:focus-visible { outline: 3px solid var(--color-electric); outline-offset: 2px; }
+.quiz-option:disabled { cursor: default; }
+.quiz-option.correct { background: var(--color-electric); color: var(--color-emerald); }
+.quiz-option.wrong { border-color: var(--color-error); color: var(--color-error); }
