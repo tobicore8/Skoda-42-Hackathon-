@@ -1,4 +1,12 @@
 {
+  "sprint.title": "Dnešní sprint",
+  "sprint.goal": "Denní cíl učení",
+  "sprint.goalProgress": "{minutes} z {goal} min",
+  "sprint.estimate": "Asi {minutes} min",
+  "sprint.start": "Zahájit sprint",
+  "sprint.continue": "Pokračovat ve sprintu",
+  "sprint.complete": "Sprint dokončen · +{xp} XP",
+  "sprint.empty": "Teď nejsou k dispozici žádné úkoly.",
   "app.name": "Cesta nového lídra",
   "login.title": "Přihlášení",
   "login.username": "Uživatelské jméno",

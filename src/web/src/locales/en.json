@@ -1,4 +1,12 @@
 {
+  "sprint.title": "Today’s sprint",
+  "sprint.goal": "Daily learning goal",
+  "sprint.goalProgress": "{minutes} of {goal} min",
+  "sprint.estimate": "About {minutes} min",
+  "sprint.start": "Start sprint",
+  "sprint.continue": "Continue sprint",
+  "sprint.complete": "Sprint complete · +{xp} XP",
+  "sprint.empty": "No tasks ready right now.",
   "app.name": "New Leader Journey",
   "login.title": "Sign in",
   "login.username": "Username",

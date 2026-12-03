@@ -77,8 +77,9 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
 
 function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const { t, l10n } = useT();
-  const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
+  const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title' | 'audience'>[] | null>(null);
   const [openJourney, setOpenJourney] = useState<string | null>(null);
+  const [choosingJourney, setChoosingJourney] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
 
   useEffect(() => {
@@ -95,11 +96,18 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
     );
   }
 
-  if (openJourney) {
+  const preferredJourney = journeys?.find((journey) => !journey.audience) ?? journeys?.[0];
+  const defaultJourney = user.role === 'leader' && !choosingJourney ? preferredJourney?.id : undefined;
+  const journeyId = openJourney ?? defaultJourney;
+  if (journeyId) {
     return (
       <div className="page">
         <main id="main" className="card wide path-card">
-          <JourneyList journeyId={openJourney} onBack={() => setOpenJourney(null)} />
+          <JourneyList
+            key={journeyId}
+            journeyId={journeyId}
+            onBack={() => { setOpenJourney(null); setChoosingJourney(true); }}
+          />
         </main>
       </div>
     );

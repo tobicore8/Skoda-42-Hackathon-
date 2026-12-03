@@ -68,7 +68,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
 | HR dashboard | Planned | #35 |
 | Management dashboard (aggregated, small units hidden) | Planned | #36 |
-| Daily sprint home | Planned | #31 |
+| Daily sprint home | Done | #31 |
 | Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |
 
 ## Team & members
@@ -110,6 +110,7 @@ make run
 
 - URL: http://localhost:5173 (the API runs on http://localhost:3001; the web app forwards `/api` to it)
 - Test login: `leader` / `changeme`. All roles are listed under [Roles and test logins](#roles-and-test-logins).
+- Leaders land on a general journey when one is available. Its daily sprint shows up to three upcoming tasks, the daily goal and the streak. Start or continue the sprint to open the next task. The journey list is available via Back on the path.
 
 Other commands:
 
@@ -157,7 +158,6 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - The vacation video is not transcribed, so it is not in the knowledge base.
 - Discovery, scenario, assistant, meeting and mini-game missions have no player yet (#14, #15, #21, #33, #34). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
 - A level is passed only once the level test is scored (#30). Until then the next level stays locked.
-- The path view has no daily-goal ring yet (#31).
 - Media: `src/web/public/media/sample-podcast.m4a` exists (system text-to-speech, self-made). `sample-video.mp4` does not exist yet: run `sh scripts/make-mock-media.sh` on a Mac with ffmpeg installed to create it (#25).
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language follows the browser setting until the language switch (#4) exists.
