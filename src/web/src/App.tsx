@@ -3,6 +3,7 @@ import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { AssistantPanel } from './assistant/AssistantChat';
 import { JourneyList } from './journey/JourneyList';
 
 export function App() {
@@ -109,6 +110,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
             onBack={() => { setOpenJourney(null); setChoosingJourney(true); }}
           />
         </main>
+        <AssistantPanel />
       </div>
     );
   }
@@ -135,6 +137,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
         )}{' '}
         <button type="button" className="button secondary" onClick={onLogout}>{t('home.logout')}</button>
       </main>
+      <AssistantPanel />
     </div>
   );
 }

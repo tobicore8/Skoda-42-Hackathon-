@@ -11,6 +11,7 @@
         "podcast-first-week",
         "quiz-team-basics",
         "minigame-who-to-call",
+        "minigame-first-week",
         "discovery-intranet",
         "assistant-ask-hr",
         "reflect-first-month",
@@ -117,7 +118,7 @@
       "estMinutes": 2,
       "config": {
         "variant": "match",
-        "prompt": { "en": "Drag each situation to the person who can help.", "cs": "Přetáhněte každou situaci k člověku, který může pomoct." },
+        "prompt": { "en": "Who can help in each situation?", "cs": "Kdo vám může v každé situaci pomoci?" },
         "passScore": 0.75,
         "targets": [
           { "id": "hrbp", "label": { "en": "HR Business Partner", "cs": "HR Business Partner" } },
@@ -130,6 +131,26 @@
           { "id": "laptop", "label": { "en": "A new colleague has no laptop access", "cs": "Nový kolega nemá přístup do notebooku" }, "target": "it" },
           { "id": "near-miss", "label": { "en": "A near miss on the shop floor", "cs": "Skoronehoda na pracovišti" }, "target": "safety" },
           { "id": "budget", "label": { "en": "Your team needs more budget", "cs": "Tým potřebuje vyšší rozpočet" }, "target": "manager" }
+        ]
+      }
+    },
+    {
+      "id": "minigame-first-week",
+      "type": "minigame",
+      "topic": "transition",
+      "title": { "en": "Sort your first week", "cs": "Seřaďte úkoly prvního týdne" },
+      "summary": { "en": "Put four onboarding actions in the order you would do them.", "cs": "Seřaďte čtyři úkoly podle toho, jak byste je plnili." },
+      "xp": 15,
+      "estMinutes": 2,
+      "config": {
+        "variant": "sort",
+        "prompt": { "en": "Start by listening to the team. Gather what you heard before agreeing on priorities, then plan the first step.", "cs": "Začněte tím, že si vyslechnete tým. Než se dohodnete na prioritách, shrňte, co jste slyšeli, a pak naplánujte první krok." },
+        "passScore": 1,
+        "items": [
+          { "id": "listen", "label": { "en": "Meet your team members one to one", "cs": "Setkejte se s každým členem týmu zvlášť" } },
+          { "id": "summarize", "label": { "en": "Summarize what you heard", "cs": "Shrňte, co jste slyšeli" } },
+          { "id": "priorities", "label": { "en": "Agree on priorities with the team", "cs": "Dohodněte se s týmem na prioritách" } },
+          { "id": "act", "label": { "en": "Plan the first step for the top priority", "cs": "Naplánujte první krok pro nejdůležitější prioritu" } }
         ]
       }
     },

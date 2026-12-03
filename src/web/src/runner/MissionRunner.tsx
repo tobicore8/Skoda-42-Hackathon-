@@ -52,7 +52,7 @@ export function MissionRunner({ mission, journeyId, onComplete, onClose }: Props
       <ErrorCard fallback={<p className="error" role="alert">{t('runner.crashed')}</p>}>
         {pick.kind === 'renderer' && (
           <JourneyIdContext.Provider value={journeyId}>
-            <pick.component mission={mission} onComplete={finish} />
+            <pick.component mission={mission} onComplete={finish} saving={saving} />
           </JourneyIdContext.Provider>
         )}
         {pick.kind === 'missing' && (
