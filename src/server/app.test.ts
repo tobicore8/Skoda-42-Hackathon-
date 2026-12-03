@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app';
 import { buildSeedUsers } from './seed';
 import { readEvents } from './storage';
+import { knowledge } from './test-knowledge';
 
 const usersFile = join(mkdtempSync(join(tmpdir(), 'users-')), 'users.json');
 writeFileSync(usersFile, JSON.stringify(buildSeedUsers({
@@ -20,7 +21,12 @@ const progressFile = join(mkdtempSync(join(tmpdir(), 'progress-')), 'progress.js
 // Copy of the sample journey only, so admin writes in tests never touch config/ and other journeys cannot collide.
 const journeysDir = mkdtempSync(join(tmpdir(), 'journeys-'));
 copyFileSync('config/journeys/sample.json', join(journeysDir, 'sample.json'));
-const server = createApp({ journeysDir, usersFile, progressFile, eventsFile, secret: 'test-secret' }).listen(0);
+const knowledgeFile = join(mkdtempSync(join(tmpdir(), 'knowledge-')), 'knowledge.json');
+writeFileSync(knowledgeFile, JSON.stringify(knowledge));
+const server = createApp({
+  journeysDir, usersFile, progressFile, eventsFile, secret: 'test-secret',
+  assistant: { knowledgeFile, llm: { models: ['m'] }, system: 'Answer in {{language}}.', rateLimit: { max: 3, windowMs: 60_000 } },
+}).listen(0);
 let base = '';
 beforeAll(() => { base = `http://localhost:${(server.address() as AddressInfo).port}`; });
 afterAll(() => { server.close(); });
@@ -221,5 +227,39 @@ describe('admin journey API', () => {
       expect((await post(token, { type: 'rating', payload: { rating: 5 } })).status).toBe(400);
       expect((await post('bad', { type: 'mission_started' })).status).toBe(401);
     });
+  });
+});
+
+describe('assistant API', () => {
+  const ask = async (user: string | null, body: unknown) => {
+    const token = user ? (await (await login(user, 'pw')).json()).token : null;
+    return fetch(`${base}/api/assistant`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+    });
+  };
+
+  it('needs a token', async () => {
+    expect((await ask(null, { question: 'vacation?', locale: 'en' })).status).toBe(401);
+  });
+
+  it('rejects an empty question, an unknown locale and a too long question', async () => {
+    expect((await ask('leader', { question: ' ', locale: 'en' })).status).toBe(400);
+    expect((await ask('leader', { question: 'vacation?', locale: 'de' })).status).toBe(400);
+    expect((await ask('leader', { question: 'x'.repeat(501), locale: 'en' })).status).toBe(400);
+  });
+
+  it('answers from the knowledge base without a key', async () => {
+    const res = await ask('hr', { question: 'When do we plan vacation?', locale: 'en' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ mode: 'retrieval', sources: [{ id: 'vacation/slide-2' }] });
+  });
+
+  it('limits questions per user', async () => {
+    const statuses = [];
+    for (let i = 0; i < 4; i++) statuses.push((await ask('manager', { question: 'vacation?', locale: 'en' })).status);
+    expect(statuses).toEqual([200, 200, 200, 429]);
+    expect((await ask('admin', { question: 'vacation?', locale: 'en' })).status).toBe(200);
   });
 });
