@@ -4,7 +4,9 @@ Read this before touching code. Also read `AGENTS.md` and `README.md` (template 
 
 ## 1. What we build
 
-A gamified onboarding platform for new leaders (PC and mobile, Czech and English). The existing scenario game "Boot & Wasser" is one mission type inside it, not the whole product.
+A gamified onboarding platform for new leaders (PC and mobile, Czech and English).
+
+**Target group (sponsors, 3 Dec):** only new direct supervisors, i.e. leaders with direct reports. No project managers, no "leading without authority". On the shop floor the target is the team lead (Meister or foreman). The team coordinator (Teamsprecher) is one level below the team lead and is not a user; they appear in content only as people the leader works with. The existing scenario game "Boot & Wasser" is one mission type inside it, not the whole product.
 
 Pitch in one line: *One guided journey instead of searching, with real practice: scenarios, real actions, and an AI assistant, configurable by HR without code.*
 
@@ -12,17 +14,19 @@ What the brief demands (slides 5 and 8), and where we cover it:
 
 | Requirement | Our answer | Issues |
 |---|---|---|
-| Levels, missions, challenges, unlock | Journey path, unlock logic | #6, #7, #8 |
-| Mixed content types | 11 mission types incl. minigame and meeting | #9-#13, #19, #23, #31, #32 |
-| Real-life actions | Action, Reflect and Meeting missions (QR scan of the other person) | #11, #31 |
-| AI assistant | Assistant over Slack knowledge, works without key | #18, #19 |
-| Configurable content, admin view, another journey later | JSON journeys, admin UI, second journey | #14, #16, #21 |
-| CS and EN | i18n and `{en, cs}` content | #3 |
-| Personalization | Experience x environment | #17 |
-| Measurable | Events, HR dashboard, management dashboard (aggregated, k-anonymity) | #20, #33, #34 |
-| Differentiator | Shopfloor (Teamsprecher, Meister) and the scenario engine | #5, #13, #21 |
+| Levels, missions, challenges, unlock | Journey path, unlock logic | #7, #8, #9 |
+| Mixed content types | 11 mission types incl. minigame and meeting | #11-#15, #21, #25, #33, #34 |
+| Real-life actions | Action, Reflect and Meeting missions (QR scan of the other person) | #13, #33 |
+| AI assistant | Gemini assistant over the organizer material, with sources; works without a key | #20, #21, #39 |
+| Easy content updates | AI mission builder: Gemini drafts EN/CS missions from one source sentence, HR reviews and publishes | #41 |
+| Data accuracy | Source shown under every mission and every AI answer | #40, #43 |
+| Configurable content, admin view, another journey later | JSON journeys, admin UI, second journey | #16, #18, #23 |
+| CS and EN | i18n and `{en, cs}` content | #4 |
+| Personalization | Experience x environment | #19 |
+| Measurable | Events, HR dashboard, management dashboard (aggregated, k-anonymity) | #22, #35, #36 |
+| Differentiator | Shop floor team leads (Meister, foreman) and the scenario engine | #6, #15, #23 |
 
-Evaluation (5 criteria, 25 points): Relevance, Innovation, Feasibility and technical quality, Presentation, Gamification and UX. The pitch (#26) maps one proof point to each.
+Evaluation (5 criteria, 25 points): Relevance, Innovation, Feasibility and technical quality, Presentation, Gamification and UX. The pitch (#28) maps one proof point to each.
 
 ## 2. Hard rules from the organizers (do not break)
 
@@ -58,7 +62,7 @@ src/
 pipelines/     ingest_slack.*  -> data/processed/knowledge.json
 config/
   journeys/    *.json  (source of truth, edited by admin UI)
-  prompts/     assistant.md
+  prompts/     assistant.md, mission-builder.md
 data/
   raw/         Slack files, unchanged, gitignored
   processed/   generated, gitignored or regenerated
@@ -68,7 +72,7 @@ docs/          KICKOFF.md, DEMO.md, ISSUES.md
 
 Config content is committed. Runtime data (users' progress) is not.
 
-## 4. Contract (lead writes this in issue #2, everyone codes against it)
+## 4. Contract (lead writes this in issue #3, everyone codes against it)
 
 ```ts
 export type L10n = { en: string; cs: string };
@@ -163,6 +167,8 @@ export interface Progress {
 
 Rules of the learning design: every mission is at most 5 minutes (`estMinutes <= 5`, enforced by the schema; `meeting` and `action` missions are exempt because the real activity happens outside the app), tasks run in fixed order by default, and every level ends with a final test that must be passed. Short daily sprints, like Duolingo.
 
+Planned contract change (#40, one `contract` PR): `MissionBase.sources?: string[]`, `status?: 'draft' | 'published'`, `origin?: 'team' | 'ai'`, and the event type `'assistant_asked'`.
+
 Every area works against `config/journeys/sample.json` until real content arrives. Contract changes only by PR with label `contract` and lead approval, because they break everybody else.
 
 API surface (the server person owns it, others mock it until it exists):
@@ -181,12 +187,13 @@ GET  /api/meeting/token               own QR payload and 6-digit code
 POST /api/meeting/verify              { missionId, scanned } -> completes the meeting mission
 GET  /api/dashboard/hr    (hr)        cohort, stuck leaders, content quality
 GET  /api/dashboard/management (manager)  aggregates only, k >= 5
-POST /api/assistant                   { question, locale } -> { answer, sources[] }
+POST /api/assistant                   { question, locale, context? } -> { answer, sources[], mode: 'llm' | 'retrieval' }
+POST /api/admin/drafts    (admin, hr) { sourceId, sentenceIndex | fact, type } -> Mission (status 'draft', origin 'ai')
 ```
 
 ## 5. Workflow with git issues
 
-1. Lead creates the repo from the template and pushes the scaffold (#1, #2). **Nobody else pushes before that.**
+1. Lead creates the repo from the template and pushes the scaffold (#1, #3). **Nobody else pushes before that.**
 2. Lead runs `bash scripts/create_issues.sh` once (needs `gh auth login`). 34 issues, 4 milestones.
 3. Everyone assigns themselves one issue and sets it to "in progress" by commenting. One issue per person at a time.
 4. Branch `area/short-name` from `main`. Small PRs, at least one review (quick look is enough), squash merge.
@@ -202,33 +209,47 @@ Milestones (Prague time):
 - **M3 23:00** feature complete: admin UI, assistant, analytics, personalization, second journey
 - **M4 Fri 08:00** freeze. Only fixes. Clean-clone test, pitch rehearsal, tag, collaborators
 
-Cut order if time runs out (cut from the bottom): mock media, accessibility pass, second journey, personalization, analytics. **Never cut:** path view, unlock logic, admin UI, scenario mission, assistant fallback, README with test login.
+Cut order if time runs out (cut from the bottom): mock media, accessibility pass, quiz help button, AI mission builder, second journey, personalization, analytics. **Never cut:** path view, unlock logic, admin UI, scenario mission, assistant with retrieval fallback, README with test login.
 
 ## 6. Who does what (adjust to headcount)
 
 | People | Split |
 |---|---|
-| 3 | A: platform, runner, engine (#1-3, #6-8, #13). B: admin API and UI, content (#14, #15, #16, #21). C: missions, assistant, pipeline, docs (#9-12, #18, #19, #4, #24) |
-| 4 | A: platform and runner. B: admin. C: missions and content. D: AI pipeline, assistant, analytics |
+| 3 | A: platform, runner, engine (#1, #3, #4, #7-9, #15). B: admin API and UI, content (#16, #17, #18, #23). C: missions, assistant, pipeline, docs (#11-14, #20, #21, #5, #26) |
+| 4 | A: platform and runner. B: admin. C: missions and content. D: AI (#20, #21, #39, #41, #42), analytics |
 | 5-6 | add: E content and Czech copy, F pitch, README, QA, demo |
 
 Rule of thumb: the lead should not own the most issues. The lead owns contract and merges.
 
-## 7. Assistant and Slack data
+## 7. AI with Gemini
 
-- First step for whoever owns #18: open the Slack files, and tell the team what format and content they have (channels, FAQs, documents?). The assistant and some discovery tasks depend on it.
-- Retrieval first. No API key needed to run: chunks, keyword or embedding-free scoring, answer with the best passages and source labels.
-- If `LLM_API_KEY` is set, use the model with `config/prompts/assistant.md` and the retrieved chunks. The prompt forbids inventing policies and says to answer "I don't know, ask your HRBP" when no chunk fits.
-- Raw Slack text must not end up in committed files, screenshots in the pitch, or the README.
+We use Google Gemini through its API for every AI feature, on a paid Pro plan, with the organizers' approval. One server-side, provider-neutral client (#39) serves all of them. In production Škoda would plug in its own model behind the same interface (say this in the pitch).
+
+| Feature | Issue | With key | Without key (judges, outage) |
+|---|---|---|---|
+| Assistant with sources | #21 | Gemini answers from the question plus the one best source sentence, in EN or CS | Best passage from retrieval, with source |
+| Quiz help "Not sure? Ask the assistant" | #42 | Same as assistant, question text as context | Same retrieval fallback |
+| AI mission builder | #41 | HR picks one source sentence (or types a fact); Gemini drafts a mission (EN + CS) as JSON, validated with `MissionSchema` | Draft built from that sentence |
+| Sources | #43 | Shown under missions and answers | Same |
+
+**Setup.** `LLM_API_KEY` (template name, kept) and `LLM_MODEL` (default `gemini-3.8-flash`) in `.env`. The key is only on the server: never in the browser, logs, screenshots, chat messages or git. Missing key or `changeme` = mock mode, and the app works the same.
+
+**Reliability.** On 3 Dec the key listed the models fine, but generate calls gave empty 404s, a 503 "high demand" and calls that hung. So: 15 s timeout, one retry, then the fallback. Google now recommends its Interactions API over `generateContent`; #39 settles which endpoint we use. The demo must never depend on a live answer.
+
+**What may be sent to Gemini (organizer decision, 3 Dec).** At most **one sentence** of the organizer material per request. Never whole documents, slides or chunks. The user's question and our own team-written text are fine. #39 enforces this in code: organizer text goes in a separate `excerpt` field, cut to one sentence. Never send user names, ids, reflections, progress or events. Retrieval and the knowledge base stay on our server.
+
+**Rules for prompts** (`config/prompts/`): answer only from the given sentence, never invent a policy, say "I don't know, ask your HRBP" when no chunk fits, write in our own words. AI answers and drafts are labelled as AI. Nothing an AI drafts goes live without HR (#41).
+
+Raw organizer text must not end up in committed files, screenshots in the pitch, or the README.
 
 ## 8. Prompts for Claude Code
 
-**Lead, first session (scaffold, issues #1 and #2):**
+**Lead, first session (scaffold, issues #1 and #3):**
 
 ```
 Read AGENTS.md, README.md, Makefile, .env.example, .gitignore and docs/KICKOFF.md completely.
 Extend the template, do not replace it. Keep the README headings and fill them in.
-Do issues #1 and #2 ONLY (see docs/ISSUES.md). No features.
+Do issues #1 and #3 ONLY (see docs/ISSUES.md). No features.
 Implement the Makefile targets (setup, ingest stub, run, test, build), the TypeScript scaffold
 (src/web React+Vite, src/server Express, src/shared), the contract exactly as in section 4,
 zod schemas, config/journeys/sample.json (2 missions of each of the 11 types, EN and CS, plus a
@@ -258,10 +279,10 @@ Draft, 3 minutes:
 
 1. Login as new leader, answer 3 onboarding questions (first-time, production). Path appears, personalized.
 2. Do a short task, a mini-game ('Who do I call?') and a quiz. XP animation, level test, level unlock.
-3. Open the scenario mission (Teamsprecher): play three scenarios, show boat metrics and debrief.
+3. Open the scenario mission (Meister): play three scenarios, show boat metrics and debrief.
 4. Meeting mission: scan the HRBP's QR code (second device), mission completes. Say: real meetings become part of the journey.
-5. Ask the assistant a question, get an answer with a source.
+5. Quiz question the leader is unsure about: tap "Not sure? Ask the assistant" (#42), get a Gemini answer with its source, then answer. (PR #10 pitch idea: let a juror do this.)
 6. HR dashboard: who is stuck, which content works. Management dashboard: aggregates only, small units hidden.
-7. Admin: move a mission, add a mission in Czech and English. Another journey is one JSON file.
+7. Admin: pick one source sentence and "Draft with AI" (#41), edit the Czech, publish, and the leader sees it. Move a mission. Another journey is one JSON file.
 
 Record this route on video as soon as it works. That recording is the fallback if Wi-Fi, camera or projector fails.
