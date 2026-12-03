@@ -10,7 +10,7 @@
 .missing-topics {
   /* Palette */
   --hr-canvas: var(--surface);
-  --hr-surface: #FFFFFF;
+  --hr-surface: var(--white);
   --hr-recess: var(--surface-2);
   --hr-hover: var(--surface);
   --hr-border: var(--mint-grey);
@@ -22,24 +22,26 @@
   --hr-ink-tertiary: var(--grey);
 
   /* Signature Škoda Emerald & Dark-Surface Electric Micro-Accent */
-  --hr-emerald: #0E3A2F;
+  --hr-emerald: var(--emerald);
   --hr-emerald-hover: var(--green);
   --hr-emerald-tint: rgba(14, 58, 47, 0.06);
   --hr-emerald-tint-strong: rgba(14, 58, 47, 0.11);
-  --hr-electric: #78FAAE; /* STRICTLY on --hr-emerald dark surfaces ONLY */
+  --hr-electric: var(--electric); /* only on --hr-emerald dark surfaces */
 
   /* Semantic Status Pills (WCAG AA verified >= 6.3:1) */
   --hr-status-success-bg: var(--mint);
-  --hr-status-success-fg: #0E3A2F;
+  --hr-status-success-fg: var(--emerald);
   --hr-status-success-bd: var(--mint-grey);
 
-  --hr-status-warn-bg: #FEF3C7;
-  --hr-status-warn-fg: #92400E;
-  --hr-status-warn-bd: #F6D88C;
+  /* Warning = --yellow fill with emerald text (DESIGN.md 2.2, 10.3:1) */
+  --hr-status-warn-bg: var(--yellow);
+  --hr-status-warn-fg: var(--emerald);
+  --hr-status-warn-bd: var(--warning);
 
-  --hr-status-alert-bg: #FEE2E2;
-  --hr-status-alert-fg: #991B1B;
-  --hr-status-alert-bd: #F5B8B8;
+  /* Alert = red text and border on white (DESIGN.md 2.2 and 6, 5.1:1) */
+  --hr-status-alert-bg: var(--white);
+  --hr-status-alert-fg: var(--red);
+  --hr-status-alert-bd: var(--red);
 
   --hr-status-neutral-bg: var(--mint-grey);
   --hr-status-neutral-fg: var(--emerald);
@@ -69,10 +71,8 @@
   --hr-sp-12: 48px;
 
   /* Concentric Radii */
-  --hr-radius-sm: var(--radius-field);
   --hr-radius-md: var(--radius);
   --hr-radius-lg: var(--radius);
-  --hr-radius-pill: 999px;
 
   /* Whisper Elevation */
   --hr-shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 1px 1px rgba(24, 24, 27, 0.02);
@@ -196,7 +196,7 @@
   height: 36px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--hr-ink-secondary);
   cursor: pointer;
@@ -271,7 +271,7 @@
   right: 0;
   top: 0;
   height: var(--indicator-h, 36px);
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   background: var(--hr-emerald);
   pointer-events: none;
   z-index: 0;
@@ -287,7 +287,7 @@
   min-height: 36px;
   padding: var(--hr-sp-2) var(--hr-sp-3);
   border: none;
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--hr-ink-secondary);
   font-family: var(--hr-font-sans);
@@ -345,7 +345,7 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   padding: 2px 7px;
-  border-radius: var(--hr-radius-pill);
+  border-radius: 50%;
   background: var(--hr-status-warn-bg);
   color: var(--hr-status-warn-fg);
   border: 1px solid var(--hr-status-warn-bd);
@@ -477,7 +477,7 @@
   height: 36px;
   padding: 0 32px 0 34px;
   border: 1px solid var(--hr-border);
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius-field);
   background: var(--hr-recess);
   color: var(--hr-ink);
   font-family: var(--hr-font-sans);
@@ -505,7 +505,7 @@
   width: 28px;
   height: 28px;
   border: none;
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--hr-ink-secondary);
   display: inline-flex;
@@ -539,7 +539,7 @@
   max-width: 240px;
   padding: 0 28px 0 12px;
   border: 1px solid var(--hr-border-strong);
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius-field);
   background-color: var(--hr-surface);
   color: var(--hr-ink);
   font-family: var(--hr-font-sans);
@@ -557,7 +557,7 @@
 .hr-lang-switch {
   display: inline-flex;
   padding: 2px;
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   background: var(--hr-recess);
   border: 1px solid var(--hr-border);
   gap: 2px;
@@ -568,7 +568,7 @@
   min-width: 34px;
   padding: 0 8px;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--hr-ink-secondary);
   font-family: var(--hr-font-mono);
@@ -598,7 +598,7 @@
   gap: 6px;
   min-height: 36px;
   padding: 0 14px;
-  border-radius: var(--hr-radius-pill);
+  border-radius: var(--radius-pill);
   font-family: var(--hr-font-sans);
   font-size: var(--hr-text-body);
   font-weight: 600;
@@ -874,7 +874,7 @@
 .hr-alert-banner {
   padding: var(--hr-sp-3) var(--hr-sp-4);
   margin-bottom: var(--hr-sp-4);
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   background: var(--hr-status-alert-bg);
   color: var(--hr-status-alert-fg);
   border: 1px solid var(--hr-status-alert-bd);
@@ -964,7 +964,7 @@
 .hr-kpi-dot {
   width: 8px;
   height: 8px;
-  border-radius: var(--hr-radius-pill);
+  border-radius: 50%;
   background: var(--hr-border-strong);
   flex-shrink: 0;
 }
@@ -1007,7 +1007,7 @@
 .hr-kpi-track {
   width: 100%;
   height: 5px;
-  border-radius: var(--hr-radius-pill);
+  border-radius: var(--radius);
   background: var(--hr-recess);
   overflow: hidden;
 }
@@ -1015,7 +1015,7 @@
 .hr-kpi-track-fill {
   display: block;
   height: 100%;
-  border-radius: var(--hr-radius-pill);
+  border-radius: var(--radius);
   background: var(--hr-emerald);
   transform-origin: left center;
   transition: transform 420ms var(--hr-ease-spring);
@@ -1055,7 +1055,7 @@
   padding: var(--hr-sp-3) var(--hr-sp-2);
   margin: 0 calc(var(--hr-sp-2) * -1);
   border-top: 1px solid var(--hr-border);
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   transition: background-color var(--hr-dur-fast) var(--hr-ease-out);
 }
 
@@ -1074,7 +1074,7 @@
 .hr-avatar {
   width: 36px;
   height: 36px;
-  border-radius: var(--hr-radius-pill);
+  border-radius: 50%;
   background: var(--hr-status-success-bg);
   color: var(--hr-emerald);
   border: 1px solid var(--hr-status-success-bd);
@@ -1143,7 +1143,7 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 8px;
-  border-radius: var(--hr-radius-pill);
+  border-radius: var(--radius);
   background: var(--hr-recess);
   color: var(--hr-ink-secondary);
   font-size: var(--hr-text-meta);
@@ -1162,7 +1162,7 @@
   align-items: center;
   gap: var(--hr-sp-3);
   padding: var(--hr-sp-4);
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   background: var(--hr-status-success-bg);
   color: var(--hr-status-success-fg);
   border: 1px solid var(--hr-status-success-bd);
@@ -1179,7 +1179,7 @@
   align-items: center;
   gap: 6px;
   padding: 3px 10px;
-  border-radius: var(--hr-radius-pill);
+  border-radius: var(--radius);
   font-size: var(--hr-text-meta);
   font-weight: 600;
   line-height: 1.3;
@@ -1190,7 +1190,7 @@
 .hr-status-dot {
   width: 6px;
   height: 6px;
-  border-radius: var(--hr-radius-pill);
+  border-radius: 50%;
   background: currentColor;
   flex-shrink: 0;
 }
@@ -1241,7 +1241,7 @@
   gap: 6px;
   padding: var(--hr-sp-2);
   margin: 0 calc(var(--hr-sp-2) * -1);
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   transition: background-color var(--hr-dur-fast) var(--hr-ease-out);
 }
 
@@ -1274,7 +1274,7 @@
 .hr-level-track {
   width: 100%;
   height: 8px;
-  border-radius: var(--hr-radius-pill);
+  border-radius: var(--radius);
   background: var(--hr-recess);
   overflow: hidden;
 }
@@ -1282,7 +1282,7 @@
 .hr-level-fill {
   display: block;
   height: 100%;
-  border-radius: var(--hr-radius-pill);
+  border-radius: var(--radius);
   background: var(--hr-emerald);
   transform-origin: left center;
   transition: transform 440ms var(--hr-ease-spring);
@@ -1305,7 +1305,7 @@
   z-index: 25;
   min-width: 210px;
   padding: 10px 12px;
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   background: var(--hr-emerald);
   color: var(--hr-surface);
   box-shadow: var(--hr-shadow-popover);
@@ -1355,7 +1355,7 @@
 .hr-rank-num {
   width: 24px;
   height: 24px;
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   background: var(--hr-recess);
   color: var(--hr-ink-secondary);
   font-family: var(--hr-font-mono);
@@ -1393,7 +1393,7 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   padding: 3px 9px;
-  border-radius: var(--hr-radius-pill);
+  border-radius: var(--radius);
   background: var(--hr-recess);
   color: var(--hr-emerald);
   white-space: nowrap;
@@ -1456,7 +1456,7 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   padding: 3px 8px;
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   background: var(--hr-recess);
   color: var(--hr-ink);
   border: 1px solid var(--hr-border);
@@ -1514,7 +1514,7 @@
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid var(--hr-border);
-  border-radius: var(--hr-radius-pill);
+  border-radius: var(--radius);
   background: var(--hr-surface);
   color: var(--hr-ink-secondary);
   font-family: var(--hr-font-sans);
@@ -1657,7 +1657,7 @@
 .hr-mini-bar {
   width: 56px;
   height: 6px;
-  border-radius: var(--hr-radius-pill);
+  border-radius: var(--radius);
   background: var(--hr-recess);
   overflow: hidden;
   flex-shrink: 0;
@@ -1666,7 +1666,7 @@
 .hr-mini-bar-fill {
   display: block;
   height: 100%;
-  border-radius: var(--hr-radius-pill);
+  border-radius: var(--radius);
   background: var(--hr-emerald);
 }
 
@@ -1703,7 +1703,7 @@
 .hr-skeleton-bar {
   display: inline-block;
   height: 12px;
-  border-radius: var(--hr-radius-pill);
+  border-radius: var(--radius);
   background: var(--hr-recess);
   animation: hr-shimmer 1.3s ease-in-out infinite;
 }
@@ -1802,7 +1802,7 @@
   height: 44px;
   flex-shrink: 0;
   border: 1px solid var(--hr-border);
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--hr-surface);
   color: var(--hr-ink-secondary);
   display: inline-flex;
@@ -1871,7 +1871,7 @@
   color: var(--hr-emerald);
   background: var(--hr-recess);
   border: 1px solid var(--hr-border);
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   padding: var(--hr-sp-3) var(--hr-sp-5);
 }
 
@@ -1981,7 +1981,7 @@
   min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--hr-border-strong);
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   background: var(--hr-surface);
   color: var(--hr-ink);
   font-size: var(--hr-text-body);
@@ -2094,7 +2094,7 @@
   background: var(--hr-canvas);
   border: 1px solid var(--hr-border);
   border-left: 3px solid var(--hr-emerald);
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--radius);
   transition: border-color var(--hr-dur-fast) var(--hr-ease-out),
               background-color var(--hr-dur-fast) var(--hr-ease-out);
 }
@@ -2140,7 +2140,7 @@
 
 .hr-burst-dot {
   position: fixed;
-  border-radius: 999px;
+  border-radius: 50%;
   will-change: transform, opacity;
 }
 
@@ -2375,4 +2375,10 @@
   .hr-burst-layer {
     display: none !important;
   }
+}
+
+/* Touch screens: every HR control at least 44 px high (DESIGN.md 4). */
+@media (pointer: coarse) {
+  .hr-btn-primary, .hr-btn-secondary, .hr-btn-ghost, .hr-lang-btn, .hr-filter-pill { min-height: 44px; }
+  .hr-lang-btn { min-width: 44px; }
 }
