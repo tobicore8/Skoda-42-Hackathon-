@@ -9,6 +9,7 @@
   "minigame.required": "Hranice úspěšnosti {percent}.",
   "minigame.retry": "Přesuňte karty a zlepšete výsledek.",
   "minigame.finish": "Dokončit hru",
+  "minigame.incomplete": "Pro spuštění hry přidejte alespoň dvě karty.",
   "app.name": "Cesta nového lídra",
   "login.title": "Přihlášení",
   "login.username": "Uživatelské jméno",

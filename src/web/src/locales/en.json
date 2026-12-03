@@ -9,6 +9,7 @@
   "minigame.required": "Pass mark {percent}.",
   "minigame.retry": "Move cards to improve your score.",
   "minigame.finish": "Finish game",
+  "minigame.incomplete": "Add at least two cards to play this game.",
   "app.name": "New Leader Journey",
   "login.title": "Sign in",
   "login.username": "Username",
