@@ -168,7 +168,8 @@ Every area works against `config/journeys/sample.json` until real content arrive
 API surface (the server person owns it, others mock it until it exists):
 
 ```
-POST /api/login                       { email, password } -> token
+POST /api/login                       { username, password } -> { token, user }
+GET  /api/me                          current user (Bearer token)
 GET  /api/journeys                    list
 GET  /api/journeys/:id                one journey
 POST /api/journeys        (admin)     create

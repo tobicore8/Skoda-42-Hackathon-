@@ -1,6 +1,68 @@
-# Hackathon project
+# Hackathon project: New Leader Journey
 
-> Replace the placeholders and update the commands as the project is built.
+A gamified onboarding platform for new leaders at Škoda Auto. Built at the Škoda × 42 Prague hackathon, 3–4 December 2026.
+
+## Concept
+
+New leaders get one guided journey instead of searching across systems and departments. The journey is a path of short Duolingo-style tasks of at most 5 minutes each. Every level ends with a test that unlocks the next level. Between lessons there are mini-games, such as matching situations to the right contact. A scenario game (Boot & Wasser) lets leaders practise real team situations. Real-life meetings, for example with the HR Business Partner, are confirmed by scanning the other person's QR code. An AI assistant answers questions from the provided onboarding material and names its sources. HR configures the content in an admin view without code. An HR dashboard shows who is stuck and which content works. A management dashboard shows aggregated results only.
+
+## Tracks
+
+Example journeys we plan to ship. Another journey is one JSON file in `config/journeys/`.
+
+- **First 90 days** (office): role clarity, team, HR processes, digital tools, key contacts.
+- **Production leader** (shop floor, Teamsprecher and Meister): shift teams, safety, and the Boot & Wasser scenario game.
+
+Today only `config/journeys/sample.json` exists. It holds one mission of every type for development.
+
+## Roles and test logins
+
+`make setup` creates these synthetic logins from `.env`. The defaults come from `.env.example`.
+
+| Role | What the role is for | Username | Password |
+|---|---|---|---|
+| leader | Follows the journey | `leader` | `changeme` |
+| hr | HR dashboard | `hr` | `changeme` |
+| manager | Management dashboard, aggregates only | `manager` | `changeme` |
+| admin | Edits journeys and missions | `admin` | `changeme` |
+
+These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Today every role signs in to the same start page. Role-based views come with issue #30.
+
+## Status
+
+Only features that work today are marked Done. Each PR updates its row.
+
+| Feature | Status | Issue |
+|---|---|---|
+| Scaffold: `make setup / ingest / run / test / build` | Done | #1 |
+| Data contract, zod schemas, sample journey with all 11 mission types | Done | #2 |
+| Login with seeded test users for the 4 roles | Done | #30 |
+| Role-based views and API role checks | Planned | #30 |
+| CS/EN language switch (UI text uses EN/CS keys already) | Planned | #3 |
+| Boot & Wasser module | Planned | #5 |
+| Journey path view with levels, locks and XP bar | Planned | #6 |
+| Mission runner, completion and unlock logic | Planned | #7 |
+| XP, badges and streak engine | Planned | #8 |
+| Quiz renderer | Planned | #9 |
+| Article, video and podcast renderers | Planned | #10 |
+| Reflect and real-life action renderers | Planned | #11 |
+| Discovery task renderer | Planned | #12 |
+| Scenario mission adapter | Planned | #13 |
+| Level final test with retry and review | Planned | #28 |
+| Mini-games (match and sort) | Planned | #32 |
+| Meeting mission with QR verification | Planned | #31 |
+| Admin API | Planned | #14 |
+| Admin UI | Planned | #16 |
+| Journey 'First 90 days' | Planned | #15 |
+| Journey 'Production leader' | Planned | #21 |
+| Personalization (first-time or experienced, office or production) | Planned | #17 |
+| Ingest pipeline (today a stub that writes an empty knowledge base) | Planned | #18 |
+| AI assistant with sources | Planned | #19 |
+| Event log and synthetic cohort | Planned | #20 |
+| HR dashboard | Planned | #33 |
+| Management dashboard (aggregated, small units hidden) | Planned | #34 |
+| Daily sprint home | Planned | #29 |
+| Mobile and accessibility pass | Planned | #22 |
 
 ## Team & members
 
@@ -9,17 +71,19 @@
 
 ## Prerequisites
 
-- TODO: List required tools and versions.
+- Node.js 22 or newer (includes npm). Tested with Node 24.
+- make
+- Nothing else. There is no database and no Docker. All data is stored in JSON files.
 
 ## Setup
 
 1. Create a repository from the template. The template link is shared on Slack.
-2. Copy `.env.example` to `.env` and fill in the required values.
+2. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged.
+3. Run setup. It installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`.
    ```sh
-   cp .env.example .env
+   make setup
    ```
-3. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged.
-4. Run `make setup` after the team has implemented the setup target.
+4. Optional: edit `.env`, for example to set `LLM_API_KEY` or other passwords, then run `make setup` again.
 
 Use synthetic or mock data only. Do not use real Skoda or personal data. Keep secrets in `.env`, never in Git. Document every required variable with a dummy value in `.env.example`.
 
@@ -29,7 +93,7 @@ Use synthetic or mock data only. Do not use real Skoda or personal data. Keep se
 make ingest
 ```
 
-TODO: Explain the inputs and outputs. The pipeline generates `data/processed/`. Do not edit generated data by hand.
+Reads the files in `data/raw/` and writes `data/processed/`. Today it is a stub that writes an empty `data/processed/knowledge.json`. The real pipeline is issue #18. See `docs/DATA_NOTES.md` for what the source files contain. The pipeline generates `data/processed/`. Do not edit generated data by hand.
 
 ## Run app
 
@@ -37,16 +101,52 @@ TODO: Explain the inputs and outputs. The pipeline generates `data/processed/`. 
 make run
 ```
 
-- URL: TODO
-- Test login: TODO. Document reproducible dummy credentials or how to seed them. Do not publish real credentials.
+- URL: http://localhost:5173 (the API runs on http://localhost:3001; the web app forwards `/api` to it)
+- Test login: `leader` / `changeme`. All roles are listed under [Roles and test logins](#roles-and-test-logins).
+
+Other commands:
+
+```sh
+make test    # unit and API tests (vitest)
+make build   # type check and production build of the web app
+```
 
 ## Architecture
 
-TODO: Describe the main components and data flow. Add diagrams or screenshots in `docs/` if useful.
+TypeScript everywhere, one npm package.
+
+```
+src/shared/     Data contract: types.ts and zod schemas.ts. Changes need lead approval.
+src/server/     Express API: login, journeys. Auth with node:crypto (scrypt, signed tokens).
+src/web/        React + Vite app. Login page and start page so far.
+src/modules/    Self-contained modules, e.g. the Boot & Wasser scenario engine (planned).
+config/         Journeys as JSON (committed, edited by the admin UI later), prompts.
+pipelines/      make ingest: data/raw/ -> data/processed/.
+scripts/        Seed script for test logins; GitHub issue creation script.
+data/           raw/ (Slack files), processed/ (generated), runtime/ (users, progress). All gitignored.
+```
+
+Data flow: journeys are loaded from `config/journeys/*.json` and validated with the zod schema on every read. A journey that fails validation is skipped and logged, so one bad file cannot break the app. Users and, later, progress and events are stored in `data/runtime/`.
+
+## Team workflow
+
+- Work by GitHub issue. One issue per person at a time. Branch `area/short-name`, small PRs with `Closes #<n>`.
+- The plan is in [docs/KICKOFF.md](docs/KICKOFF.md) and [docs/ISSUES.md](docs/ISSUES.md). Read them first.
+- The data contract in `src/shared/` is shared by everyone. Change it only in a PR labelled `contract` with lead approval.
+- Before merging: `make build && make test`. Update your row in [Status](#status).
+
+## Boot & Wasser
+
+Boot & Wasser is a scenario game that existed before the hackathon. It will be integrated as a self-contained module in `src/modules/boot-wasser` (issue #5) and is one mission type inside the platform, not the whole product. Everything else was built during the event.
 
 ## Known limitations
 
-- TODO
+- Most features are still planned. See [Status](#status).
+- All roles see the same start page after sign-in. Role-based views come with #30.
+- `make ingest` is a stub and the AI assistant does not exist yet.
+- Video and podcast sources in the sample journey point to placeholder paths. There are no media files yet (#23).
+- Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
+- The language follows the browser setting until the language switch (#3) exists.
 
 ## Working with Git
 
