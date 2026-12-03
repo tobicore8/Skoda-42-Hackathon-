@@ -2,7 +2,7 @@
 // login, current user, read-only journeys and progress. Other routes come with their issues.
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { recordCompletion } from '../engine/progress';
+import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
 import type { Role } from '../shared/types';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
@@ -87,7 +87,8 @@ export function createApp({ journeysDir, usersFile, progressFile, secret }: AppO
     const status = missionStatus(journey, before, missionId);
     if (status === 'unknown' || status === 'hidden') return void res.status(404).json({ error: 'not_found' });
     if (status === 'locked') return void res.status(409).json({ error: 'mission_locked' });
-    const progress = recordCompletion(before, missionId, result);
+    const mission = journey.missions.find((m) => m.id === missionId)!;
+    const progress = applyCompletion(before, journey, mission, result);
     writeProgress(progressFile, progress);
     res.json({ progress, state: journeyState(journey, progress) });
   });
