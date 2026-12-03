@@ -229,6 +229,35 @@ Motion: 150–300 ms ease-out for UI (Flow uses 0.3 s ease); unlocks and level-u
 - **Wordmark:** use the supplied SVGs unchanged: `skoda-wordmark-dark.svg` (black, for light backgrounds) and `skoda-wordmark-electric.svg` (electric, for dark backgrounds). Do not redraw, recolour beyond these two variants, stretch or add effects. Height 16–20 px in UI chrome, bottom-right (footer) or top-left (app header). Keep clear space ≥ the wordmark's height on all sides. Copy them to `src/web/public/` to use them in the app.
 - **Photography:** dark, desaturated toward green; overlay text only on the emerald side. Prefer no imagery over generic stock.
 - **People:** round avatar crops on `--surface` cards. Invented people only.
+
+### 7.1 Illustrations [ext]
+
+Flat illustrations make the journey feel like a game, but the users are managers. Use them **only at moments with emotion**, never as decoration on every screen.
+
+**Where (and nowhere else)**
+
+| Place | Illustration | Size |
+|---|---|---|
+| Login / welcome | One hero scene (abstract team, road to a plant, first day) | up to 320 px high, beside or above the form |
+| Level intro and level passed | One per level, reused in the celebration overlay | up to 240 px |
+| Empty states (no journeys, no assistant answer, dashboard without data) | Small spot drawing above the message | up to 160 px |
+| Mascot (optional): the rubber duck | Small flat duck in the footer next to "the rubber duck has approved this message", and in the celebration | up to 48 px in the footer |
+
+That is 5–6 illustrations in total. Never inside a lesson, quiz or form, where they distract from the task.
+
+**Style**
+- Flat vector: solid shapes, no outlines, no gradients, no shadows inside the drawing, no 3D, no texture.
+- Geometric and calm, matching the square brand surfaces: simple shapes, few details, generous empty space.
+- Palette only: `--emerald`, `--electric`, `--mint`, `--mint-grey`, `--white`, plus `--grey-light` for ground lines. At most 3 colours plus white per drawing. Electric only on emerald or as a filled shape, as everywhere else.
+- People are abstract and faceless (no eyes, no mouth), with a mix of genders, ages and body types. Shop-floor scenes show safety gear (helmet, vest). No real people, no recognisable Škoda cars, plants or logos inside the drawing; the wordmark stays in the header and footer.
+- The mascot duck: flat, emerald body or electric body on emerald, no outline, no face beyond one dot eye. It never talks and never appears in lessons.
+
+**Files and licence**
+- SVG only, in `src/web/public/illustrations/`, named after the place (`login-hero.svg`, `level-passed.svg`, `empty-journeys.svg`). Under 30 kB each, with `viewBox` and no embedded bitmaps or fonts.
+- Recolour every drawing to the tokens above before committing, so no other hex values come in.
+- Decorative illustrations get `alt=""`. If a drawing carries meaning, put that meaning in the text next to it.
+- Allowed sources: self-made (Figma, Inkscape); [unDraw](https://undraw.co/license) (free in our app without attribution; its licence forbids redistributing them as a pack and using them for AI training); an AI image tool only if its terms allow commercial use. Note the source of every file in the README.
+- Under `prefers-reduced-motion`, illustrations do not animate. Otherwise they may fade in (≤ 300 ms), nothing more.
 - Synthetic mock content only. No real Škoda or personal data (hackathon rule).
 
 ---
@@ -245,6 +274,7 @@ Motion: 150–300 ms ease-out for UI (Flow uses 0.3 s ease); unlocks and level-u
 
 **Do**
 - Pair every icon with an electric circle.
+- Keep illustrations to the moments in 7.1: welcome, level intro and passed, empty states.
 - Put the single most important statement of a screen in a claim band.
 - Use the bold + regular stacked header on every page.
 - Keep cards and bands square; make buttons pills and fields 4 px.
@@ -258,3 +288,4 @@ Motion: 150–300 ms ease-out for UI (Flow uses 0.3 s ease); unlocks and level-u
 - Use more than one claim band or more than one primary button per screen.
 - Mix in other greens (framework green scales, #00FF…).
 - Load fonts from a CDN, or commit the Flow package or SKODA Next font files.
+- Put illustrations inside lessons, quizzes or forms, or give people faces, real names or Škoda logos.
