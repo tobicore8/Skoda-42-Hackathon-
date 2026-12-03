@@ -234,7 +234,7 @@ We use Google Gemini through its API for every AI feature, on a paid Pro plan, w
 
 **Setup.** `LLM_API_KEY` (template name, kept) and `LLM_MODEL` (default `gemini-3.8-flash`) in `.env`. The key is only on the server: never in the browser, logs, screenshots, chat messages or git. Missing key or `changeme` = mock mode, and the app works the same.
 
-**Reliability.** On 3 Dec the key listed the models fine, but generate calls gave empty 404s, a 503 "high demand" and calls that hung. So: 15 s timeout, one retry, then the fallback. Google now recommends its Interactions API over `generateContent`; #39 settles which endpoint we use. The demo must never depend on a live answer.
+**Reliability.** `src/server/llm.ts` (#39) uses the Interactions API (`POST /v1beta/interactions`, `store: false`, so Google keeps no history). `generateContent` gave only empty 404s for this key. `LLM_MODEL` is a list tried in order: on 3 Dec `gemini-3.8-flash` was often busy (503) and `gemini-3.5-flash-lite` answered in about 1 s. 15 s timeout per model, then the caller's fallback. The demo must never depend on a live answer. `npm run llm:check` tests the key.
 
 **What may be sent to Gemini (organizer decision, 3 Dec).** At most **one sentence** of the organizer material per request. Never whole documents, slides or chunks. The user's question and our own team-written text are fine. #39 enforces this in code: organizer text goes in a separate `excerpt` field, cut to one sentence. Never send user names, ids, reflections, progress or events. Retrieval and the knowledge base stay on our server.
 
