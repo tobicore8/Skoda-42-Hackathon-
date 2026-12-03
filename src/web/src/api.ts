@@ -1,8 +1,10 @@
 import type { CompletionResult } from '../../engine/progress';
 import type { LevelTestResult } from '../../engine/levelTest';
 import type { AssistantAnswer, AssistantQuestion } from '../../server/assistant';
+import type { MissingTopic } from '../../server/missingTopics';
 import type { JourneyState } from '../../engine/unlock';
-import type { Journey, Progress, User } from '../../shared/types';
+import type { Management } from '../../server/management';
+import type { AppEvent, Journey, Mission, Progress, User } from '../../shared/types';
 
 const TOKEN_KEY = 'nlj.token';
 
@@ -51,6 +53,13 @@ export const saveJourney = (journey: Journey) =>
 export const createJourney = (journey: Journey) =>
   request<Journey>('/api/journeys', { method: 'POST', body: JSON.stringify(journey) });
 
+export interface DraftSource { id: string; label: string; sentences: string[] }
+export const fetchSources = () => request<DraftSource[]>('/api/admin/sources');
+export const draftMission = (body: { sourceId: string; type: 'article' | 'quiz' | 'action'; sentenceIndex?: number; fact?: string }) =>
+  request<Mission>('/api/admin/drafts', { method: 'POST', body: JSON.stringify(body) });
+
+export const fetchManagement = () => request<Management>('/api/dashboard/management');
+
 export interface MeetingToken { qr: string; code: string; expiresAt: string }
 export const fetchMeetingToken = () => request<MeetingToken>('/api/meeting/token');
 export const verifyMeeting = (body: { journeyId: string; missionId: string } & ({ scanned: string } | { code: string })) =>
@@ -69,6 +78,11 @@ export const fetchLeaderDetail = (journeyId: string, id: string) =>
   request<LeaderDetail>(`/api/hr/leaders/${encodeURIComponent(id)}?${new URLSearchParams({ journeyId })}`);
 export const sendReminder = (userId: string) =>
   request<{ ok: true }>('/api/hr/reminders', { method: 'POST', body: JSON.stringify({ userId }) });
+
+export const fetchMissingTopics = () => request<MissingTopic[]>('/api/hr/missing-topics');
+
+export const postEvent = (event: Pick<AppEvent, 'type' | 'missionId' | 'payload'>) =>
+  request<{ ok: true }>('/api/events', { method: 'POST', body: JSON.stringify(event) });
 
 /** Source labels by knowledge.json id, e.g. { "vacation/slide-3": "Vacation, slide 3" }. */
 export const fetchSourceLabels = () => request<Record<string, string>>('/api/sources');

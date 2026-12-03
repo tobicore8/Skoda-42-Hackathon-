@@ -93,12 +93,15 @@ function readProgressFile(file: string): ProgressFile {
   return JSON.parse(readFileSync(file, 'utf8')) as ProgressFile;
 }
 
+/** All progress records, for aggregated dashboards only. */
+export function readAllProgress(file: string): Progress[] {
+  return Object.values(readProgressFile(file)).map((p) => ProgressSchema.parse(p));
+}
+
 export function readProgress(file: string, userId: string, journeyId: string): Progress | null {
   const stored = readProgressFile(file)[progressKey(userId, journeyId)];
   return stored ? ProgressSchema.parse(stored) : null;
 }
-
-export const readAllProgress = (file: string): Progress[] => Object.values(readProgressFile(file));
 
 /** Saves one user's progress. Writes a temp file and renames it, so a crash cannot leave half a file. */
 export function writeProgress(file: string, progress: Progress): void {

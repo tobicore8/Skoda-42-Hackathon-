@@ -2,18 +2,21 @@
 // journeys (admin can create and replace), progress, events, notes and the assistant.
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { applyLevelTest } from '../engine/levelTest';
 import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, leaderView, levelsWithoutTest, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
 import type { AppEvent, Role } from '../shared/types';
+import { buildManagement } from './management';
 import { canConfirm, currentCode, findByCode, qrPayload, verifyQr } from './meeting';
 import { answerQuestion, RateLimiter } from './assistant';
 import { hrOverview, leaderDetail } from './hrDashboard';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
-import type { LlmConfig } from './llm';
+import { buildDraft, DRAFT_TYPES, PROMPT_FILE as BUILDER_PROMPT_FILE } from './drafts';
+import { oneSentence, type LlmConfig } from './llm';
+import { missingTopics, normalizeTopic } from './missingTopics';
 import { buildIndex, loadKnowledge, type KnowledgeIndex } from './retrieval';
 import {
   appendEvent, isMeetingVerified, journeyPath, listJourneys, readAllProgress, readEvents, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeNote, writeProgress,
@@ -78,6 +81,14 @@ export const requireAuth = (secret: string, ...roles: Role[]) =>
     req.auth = payload;
     next();
   };
+
+const DraftBody = z.object({
+  sourceId: z.string().min(1),
+  type: z.enum(DRAFT_TYPES),
+  sentenceIndex: z.number().int().min(0).optional(),
+  // A typed fact may be pasted organizer text, so it gets the same one-sentence limit as an excerpt.
+  fact: z.string().trim().min(10).max(300).refine((f) => oneSentence(f) === f, 'The fact must be one sentence.').optional(),
+}).refine((b) => (b.sentenceIndex === undefined) !== (b.fact === undefined), 'Give sentenceIndex or fact, not both.');
 
 const MAX_NOTE_CHARS = 5000;
 const ACTION_NOTE_MIN_CHARS = 10;
@@ -243,6 +254,16 @@ export function createApp({
     res.json({ ok: true, with: other.displayName });
   });
 
+  // Aggregates for managers: per unit, no names, small units merged or hidden (see management.ts).
+  app.get('/api/dashboard/management', auth('manager'), (req, res) => {
+    const journeys = listJourneys(journeysDir).sort((a, b) => b.levels.length - a.levels.length);
+    const journey = (typeof req.query.journeyId === 'string' ? journeys.find((j) => j.id === req.query.journeyId) : journeys[0]);
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const events = readEvents(eventsFile);
+    const now = Math.max(Date.now(), ...events.map((e) => Date.parse(e.at)));
+    res.json(buildManagement(journey, readUsers(usersFile), readAllProgress(progressFile), events, now));
+  });
+
   // Analytics events from the web app. The user id and time always come from the server.
   app.post('/api/events', auth('leader'), (req: AuthedRequest, res) => {
     const body = EventBody.safeParse(req.body);
@@ -331,12 +352,38 @@ export function createApp({
     }
   });
 
-  // The question is never logged or stored here: it can contain personal details.
+  // The question itself is never logged: it can contain personal details. Only when there is no answer,
+  // its normalized topic (no stop words, max 60 characters) is logged, so HR can see what the material misses (#79).
   app.post('/api/assistant', auth(), async (req: AuthedRequest, res) => {
     const body = AskBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     if (!limiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
-    res.json(await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system }));
+    const answer = await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system });
+    const topic = answer.mode === 'none' ? normalizeTopic(body.data.question) : '';
+    if (topic) log({ type: 'assistant_no_answer', userId: req.auth!.sub, payload: { topic } });
+    res.json(answer);
+  });
+
+  // Topics the assistant could not answer, asked by at least 2 different people. No user ids.
+  app.get('/api/hr/missing-topics', auth('hr', 'admin'), (_req, res) => {
+    res.json(missingTopics(readEvents(eventsFile)));
+  });
+
+  // AI mission builder (#41). Source sentences stay on this server; Gemini gets one sentence per request.
+  const builderPrompt = readFileSync(BUILDER_PROMPT_FILE, 'utf8');
+  const draftLimiter = new RateLimiter(limit.max, limit.windowMs);
+
+  app.get('/api/admin/sources', auth('admin', 'hr'), (_req, res) => {
+    res.json(knowledgeIndex().chunks.map(({ id, label, sentences }) => ({ id, label, sentences })));
+  });
+
+  app.post('/api/admin/drafts', auth('admin', 'hr'), async (req: AuthedRequest, res) => {
+    const body = DraftBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', message: z.prettifyError(body.error) });
+    const chunk = knowledgeIndex().chunks.find((c) => c.id === body.data.sourceId);
+    if (!chunk || (body.data.sentenceIndex ?? -1) >= chunk.sentences.length) return void res.status(404).json({ error: 'not_found' });
+    if (!draftLimiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
+    res.json(await buildDraft({ chunk, ...body.data }, assistant.llm, builderPrompt));
   });
 
   // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.

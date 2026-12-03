@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readJourney } from './storage';
 import { AppEventSchema, ProgressSchema } from '../shared/schemas';
 import { buildCohort, COHORT_END } from './cohort';
+import { missingTopics } from './missingTopics';
 
 const journey = readJourney('config/journeys', 'sample')!;
 const cohort = buildCohort(journey);
@@ -45,5 +46,11 @@ describe('synthetic cohort', () => {
   it('covers the event types the dashboards need', () => {
     const types = new Set(cohort.events.map((e) => e.type));
     for (const t of ['login', 'mission_started', 'mission_completed', 'rating', 'assistant_asked']) expect(types.has(t as never)).toBe(true);
+  });
+
+  it('has missing topics that HR can see in the demo', () => {
+    const topics = missingTopics(cohort.events).map((t) => t.topic);
+    expect(topics).toContain('overtime approval');
+    expect(topics).toContain('shift handover');
   });
 });
