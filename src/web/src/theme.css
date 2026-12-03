@@ -177,6 +177,9 @@ h2 { font-size: 1.15rem; }
 .admin-footer { margin-top: var(--space); position: sticky; bottom: 0; background: var(--color-surface); padding: 0.5rem 0; }
 .admin-footer p, .admin-footer ul { margin: 0.25rem 0; }
 
+/* Level test result (#30) */
+.level-result { display: flex; flex-direction: column; gap: var(--space); align-items: flex-start; }
+.review-tag { color: var(--color-error); font-weight: 700; }
 /* Assistant (#21) */
 .assistant-panel { display: flex; flex-direction: column; gap: var(--space); padding: var(--space); }
 .assistant { display: flex; flex-direction: column; gap: 0.75rem; margin: var(--space) 0; }

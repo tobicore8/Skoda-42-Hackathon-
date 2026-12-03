@@ -273,6 +273,34 @@ describe('admin journey API', () => {
       expect((await post('bad', { type: 'mission_started' })).status).toBe(401);
     });
   });
+
+  describe('level test', () => {
+    it('fails, sends the leader back to review, then passes', async () => {
+      const token = await tokenFor('admin');
+      const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+      const complete = async (missionId: string, score?: number) =>
+        (await fetch(`${base}/api/progress/complete`, { method: 'POST', headers, body: JSON.stringify({ journeyId: 'sample', missionId, seconds: 5, ...(score === undefined ? {} : { score }) }) })).json();
+      const state = async () => (await (await fetch(`${base}/api/progress/sample`, { headers })).json()).state;
+
+      // Walk through all lessons in order, scoring 1 where it applies.
+      for (let guard = 0; guard < 30; guard++) {
+        const next = (await state()).next as string | null;
+        if (!next || next === 'quiz-level-1-test') break;
+        await complete(next);
+      }
+      const failed = await complete('quiz-level-1-test', 0.2);
+      expect(failed.levelResult).toMatchObject({ passed: false, attempts: 1 });
+      // The sample level uses onFail 'review': the lesson on the test's topic comes first, then the test again.
+      const review = (await state()).levels[0].review as string[];
+      expect(review.length).toBeGreaterThan(0);
+      for (const id of review) await complete(id);
+      expect((await state()).next).toBe('quiz-level-1-test');
+      const passed = await complete('quiz-level-1-test', 1);
+      expect(passed.levelResult).toMatchObject({ passed: true, attempts: 2 });
+      expect(Object.values(passed.progress.levelResults)[0]).toMatchObject({ passed: true, attempts: 2 });
+      expect(readEvents(eventsFile).filter((e) => e.type === 'level_failed' || e.type === 'level_passed').length).toBeGreaterThanOrEqual(2);
+    });
+  });
 });
 
 describe('server errors', () => {

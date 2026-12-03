@@ -50,7 +50,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Reflect and real-life action renderers (private notes in `data/runtime/notes.json`) | Done | #13 |
 | Discovery task renderer | Planned | #14 |
 | Scenario mission adapter | Planned | #15 |
-| Level final test with retry and review | Planned | #30 |
+| Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
 | Mini-games (match and sort) | Done | #34 |
 | Meeting mission with QR verification | Planned | #33 |
 | Admin API: create and replace journeys (zod-validated, atomic write, `.bak`) | Done | #16 |
@@ -161,7 +161,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - Gemini models are sometimes busy (503); the next model in `LLM_MODEL` is tried, so an answer can take several seconds.
 - The vacation video is not transcribed, so it is not in the knowledge base.
 - Discovery, scenario and meeting missions have no player yet (#14, #15, #33). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
-- A level is passed only once the level test is scored (#30). Until then the next level stays locked.
+- Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
 - The path view has no daily-goal ring yet (#31).
 - Media: `src/web/public/media/sample-podcast.m4a` exists (system text-to-speech, self-made). `sample-video.mp4` does not exist yet: run `sh scripts/make-mock-media.sh` on a Mac with ffmpeg installed to create it (#25).
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
