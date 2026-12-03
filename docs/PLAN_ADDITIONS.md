@@ -56,4 +56,4 @@ Fact check of AI drafts, a Leader's Playbook tab, a missing-topics list and a "d
 
 ## Data note
 
-The team zip in `data/raw/` lacks 3 organizer files (the summer restart deck and script, and the conflict deck). They were sent on Slack. With them, all 8 units are complete.
+All 8 units are complete once the 3 files sent on Slack (summer restart deck and script, conflict deck) are in `data/raw/`. See `docs/DATA_NOTES.md`.
