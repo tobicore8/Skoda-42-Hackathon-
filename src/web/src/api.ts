@@ -1,4 +1,5 @@
 import type { CompletionResult } from '../../engine/progress';
+import type { LevelTestResult } from '../../engine/levelTest';
 import type { AssistantAnswer, AssistantQuestion } from '../../server/assistant';
 import type { JourneyState } from '../../engine/unlock';
 import type { AppEvent, Journey, Progress, User } from '../../shared/types';
@@ -38,7 +39,7 @@ export const fetchJourney = (id: string) => request<Journey>(`/api/journeys/${en
 export const fetchProgress = (journeyId: string) =>
   request<{ progress: Progress; state: JourneyState }>(`/api/progress/${encodeURIComponent(journeyId)}`);
 export const completeMission = (body: { journeyId: string; missionId: string } & CompletionResult) =>
-  request<{ progress: Progress; state: JourneyState }>('/api/progress/complete', { method: 'POST', body: JSON.stringify(body) });
+  request<{ progress: Progress; state: JourneyState; levelResult?: LevelTestResult }>('/api/progress/complete', { method: 'POST', body: JSON.stringify(body) });
 
 export const fetchNote = (journeyId: string, missionId: string) =>
   request<{ text: string }>(`/api/notes/${encodeURIComponent(journeyId)}/${encodeURIComponent(missionId)}`);
