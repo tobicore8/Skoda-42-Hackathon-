@@ -84,7 +84,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
 | HR dashboard (`GET /api/hr/overview`): stuck leaders with a mock reminder, level tests, most asked quiz questions, content quality, unit filter, leader detail for role hr | Done | #35 |
 | Management dashboard (aggregated per unit, units under 5 leaders merged or hidden, KPIs, topic gaps, 8-week trend) | Done | #36 |
-| Daily sprint home | Done | #31 |
+| Daily sprint card on the topic home and full path, with readable text on both | Done | #31, #132 |
 | Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |
 | Flat illustrations: login hero, level intro and level passed, empty states (journeys, assistant, HR and management dashboards) and the rubber duck mascot | Done | #87 |
 | DESIGN.md visual system across all screens (tokens, Inter font, wordmarks, dark path view with score blocks and 4 px path line, tables, forms, assistant avatar, unified focus ring) | Done | #81 |
