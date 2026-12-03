@@ -14,18 +14,18 @@ const PRODUCTION_FIRST: Profile = { experience: 'first', environment: 'productio
 export const SEED_ACCOUNTS: {
   role: Role; prefix: string; displayName: string; unit?: string; meetingRoles?: MeetingRole[]; id?: string; profile?: Profile; canUnlockAll?: boolean;
 }[] = [
-  { role: 'leader', prefix: 'APP_LEADER', displayName: 'Test Leader', unit: 'Unit A', profile: OFFICE_FIRST },
-  { role: 'hr', prefix: 'APP_HR', displayName: 'Test HR Partner', meetingRoles: ['hrbp'] },
-  { role: 'manager', prefix: 'APP_MANAGER', displayName: 'Test Manager', unit: 'Unit A', meetingRoles: ['manager'] },
-  { role: 'admin', prefix: 'APP_ADMIN', displayName: 'Test Admin' },
+  { role: 'leader', prefix: 'APP_LEADER', displayName: 'Tereza Malinová', unit: 'Unit A', profile: OFFICE_FIRST },
+  { role: 'hr', prefix: 'APP_HR', displayName: 'Veronika Šindelářová', meetingRoles: ['hrbp'] },
+  { role: 'manager', prefix: 'APP_MANAGER', displayName: 'Martin Kopecký', unit: 'Unit A', meetingRoles: ['manager'] },
+  { role: 'admin', prefix: 'APP_ADMIN', displayName: 'Ondřej Vávra' },
   // A second leader who confirms 'mentor' and 'peer' meetings. APP_MENTOR_* falls back to defaults so older .env files keep working.
-  { role: 'leader', id: 'user-mentor', prefix: 'APP_MENTOR', displayName: 'Test Mentor', unit: 'Unit A', meetingRoles: ['mentor'], profile: { experience: 'experienced', environment: 'office' } },
+  { role: 'leader', id: 'user-mentor', prefix: 'APP_MENTOR', displayName: 'Klára Dvořáková', unit: 'Unit A', meetingRoles: ['mentor'], profile: { experience: 'experienced', environment: 'office' } },
   // A new team lead on the shop floor (Meister), fresh: shows the production path.
-  { role: 'leader', id: 'user-meister', prefix: 'APP_MEISTER', displayName: 'Test Meister', unit: 'Unit B', profile: PRODUCTION_FIRST },
+  { role: 'leader', id: 'user-meister', prefix: 'APP_MEISTER', displayName: 'Radek Holub', unit: 'Unit B', profile: PRODUCTION_FIRST },
   // A leader whose next mission in 'First 90 days' is the Boot & Wasser scenario (scripts/seed-demo.ts), for the live demo (docs/DEMO.md).
-  { role: 'leader', id: 'user-demo', prefix: 'APP_DEMO', displayName: 'Demo Leader', unit: 'Unit B', profile: PRODUCTION_FIRST },
+  { role: 'leader', id: 'user-demo', prefix: 'APP_DEMO', displayName: 'Eva Horáková', unit: 'Unit B', profile: PRODUCTION_FIRST },
   // A developer/showroom leader account with a runtime switch in the header to unlock all published missions and games.
-  { role: 'leader', id: 'user-dev', prefix: 'APP_DEV', displayName: 'Dev Leader', unit: 'Unit A', profile: OFFICE_FIRST, canUnlockAll: true },
+  { role: 'leader', id: 'user-dev', prefix: 'APP_DEV', displayName: 'Max Mustermann (dev)', unit: 'Unit A', profile: OFFICE_FIRST, canUnlockAll: true },
 ];
 
 const DEFAULTS = {
