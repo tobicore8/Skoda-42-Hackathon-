@@ -222,4 +222,24 @@ describe('admin journey API', () => {
       expect((await post('bad', { type: 'mission_started' })).status).toBe(401);
     });
   });
+
+  describe('management dashboard', () => {
+    const get = async (user: string) => {
+      const { token } = await (await login(user, 'pw')).json();
+      return fetch(`${base}/api/dashboard/management`, { headers: { authorization: `Bearer ${token}` } });
+    };
+
+    it('is only for managers', async () => {
+      expect((await get('leader')).status).toBe(403);
+      expect((await get('hr')).status).toBe(403);
+      expect((await get('manager')).status).toBe(200);
+    });
+
+    it('hides a unit with fewer than 5 leaders and shows no names', async () => {
+      const body = await (await get('manager')).json();
+      expect(body.units).toEqual([]);
+      expect(body.privacy.hidden).toBe(true);
+      expect(JSON.stringify(body)).not.toContain('Test Leader');
+    });
+  });
 });

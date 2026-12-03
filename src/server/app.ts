@@ -8,9 +8,10 @@ import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
 import type { AppEvent, Role } from '../shared/types';
+import { buildManagement } from './management';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
 import {
-  appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
+  appendEvent, readAllProgress, readEvents, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
 } from './storage';
 
 export interface AppOptions {
@@ -152,6 +153,16 @@ export function createApp({
     log({ type: 'mission_completed', userId, missionId, payload: { seconds: result.seconds, ...(result.score === undefined ? {} : { score: result.score }) } });
     if (result.rating !== undefined) log({ type: 'rating', userId, missionId, payload: { rating: result.rating } });
     res.json({ progress, state: journeyState(journey, progress) });
+  });
+
+  // Aggregates for managers: per unit, no names, small units merged or hidden (see management.ts).
+  app.get('/api/dashboard/management', auth('manager'), (req, res) => {
+    const journeys = listJourneys(journeysDir).sort((a, b) => b.levels.length - a.levels.length);
+    const journey = (typeof req.query.journeyId === 'string' ? journeys.find((j) => j.id === req.query.journeyId) : journeys[0]);
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const events = readEvents(eventsFile);
+    const now = Math.max(Date.now(), ...events.map((e) => Date.parse(e.at)));
+    res.json(buildManagement(journey, readUsers(usersFile), readAllProgress(progressFile), events, now));
   });
 
   // Analytics events from the web app. The user id and time always come from the server.

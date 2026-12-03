@@ -17,6 +17,10 @@ Example journeys we plan to ship. Another journey is one JSON file in `config/jo
 
 `config/journeys/sample.json` holds one mission of every type for development, including both mini-game variants. `config/journeys/production-leader.json` is the shop-floor journey (2 levels, synthetic content, EN and CS).
 
+## Management dashboard and privacy
+
+Sign in as `manager` and open 'Management dashboard'. It shows only aggregates per unit: no names, no user ids. A unit with fewer than 5 leaders is never shown on its own. Small units are merged into one group; if that group is still under 5 leaders it is left out of every number, including the totals, so a total cannot be used to work out a small unit. Topics need at least 5 quiz answers to appear. The API is `GET /api/dashboard/management` (role `manager` only). With only the test logins every unit has fewer than 5 leaders, so the page is empty until the synthetic cohort is seeded (`make setup`).
+
 ## Roles and test logins
 
 `make setup` creates these synthetic logins from `.env`. The defaults come from `.env.example`.
@@ -67,7 +71,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Sources shown under missions | Planned | #43 |
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
 | HR dashboard | Planned | #35 |
-| Management dashboard (aggregated, small units hidden) | Planned | #36 |
+| Management dashboard (aggregated per unit, units under 5 leaders merged or hidden, KPIs, topic gaps, 8-week trend) | Done | #36 |
 | Daily sprint home | Planned | #31 |
 | Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |
 

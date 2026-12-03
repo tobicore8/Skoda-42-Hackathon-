@@ -80,10 +80,21 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
   const [openJourney, setOpenJourney] = useState<string | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [mgmtOpen, setMgmtOpen] = useState(false);
 
   useEffect(() => {
     fetchJourneys().then(setJourneys).catch(() => setJourneys([]));
   }, []);
+
+  if (mgmtOpen) {
+    return (
+      <div className="page">
+        <main id="main" className="card wide path-card">
+          <ManagementDashboard onBack={() => setMgmtOpen(false)} />
+        </main>
+      </div>
+    );
+  }
 
   if (adminOpen) {
     return (
@@ -122,6 +133,9 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
             </li>
           ))}
         </ul>
+        {user.role === 'manager' && (
+          <button type="button" className="button" onClick={() => setMgmtOpen(true)}>{t('home.management')}</button>
+        )}{' '}
         {user.role === 'admin' && (
           <button type="button" className="button" onClick={() => setAdminOpen(true)}>{t('home.admin')}</button>
         )}{' '}
