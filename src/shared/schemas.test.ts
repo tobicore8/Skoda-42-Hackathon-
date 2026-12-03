@@ -85,3 +85,29 @@ describe('users and events', () => {
     expect(AppEventSchema.safeParse(event).success).toBe(true);
   });
 });
+
+describe('dependency cycles', () => {
+  it('rejects missions that require each other', () => {
+    const j = clone();
+    const [a, b] = j.missions;
+    a.requires = [b.id];
+    b.requires = [a.id];
+    expect(JourneySchema.safeParse(j).success).toBe(false);
+  });
+
+  it('rejects a mission that requires itself', () => {
+    const j = clone();
+    j.missions[0].requires = [j.missions[0].id];
+    expect(JourneySchema.safeParse(j).success).toBe(false);
+  });
+
+  it('rejects levels that require each other', () => {
+    const j = clone();
+    const level = structuredClone(j.levels[0]);
+    level.id = 'other-level';
+    level.requiresLevels = [j.levels[0].id];
+    j.levels[0].requiresLevels = ['other-level'];
+    j.levels.push(level);
+    expect(JourneySchema.safeParse(j).success).toBe(false);
+  });
+});

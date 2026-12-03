@@ -131,6 +131,31 @@ export const JourneySchema = z
       });
     });
     j.missions.forEach((m, mi) => m.requires?.forEach((id, k) => checkRef(id, ['missions', mi, 'requires', k])));
+
+    // A cycle would keep every mission or level in it locked forever.
+    const cyclic = (edges: Map<string, string[]>) => {
+      const state = new Map<string, 'open' | 'done'>();
+      const visit = (id: string): string | null => {
+        if (state.get(id) === 'open') return id;
+        if (state.get(id) === 'done') return null;
+        state.set(id, 'open');
+        for (const next of edges.get(id) ?? []) {
+          const hit = visit(next);
+          if (hit) return hit;
+        }
+        state.set(id, 'done');
+        return null;
+      };
+      for (const id of edges.keys()) {
+        const hit = visit(id);
+        if (hit) return hit;
+      }
+      return null;
+    };
+    const missionCycle = cyclic(new Map(j.missions.map((m) => [m.id, m.requires ?? []])));
+    if (missionCycle) ctx.addIssue({ code: 'custom', path: ['missions'], message: `mission '${missionCycle}' is part of a requires cycle` });
+    const levelCycle = cyclic(new Map(j.levels.map((l) => [l.id, l.requiresLevels ?? []])));
+    if (levelCycle) ctx.addIssue({ code: 'custom', path: ['levels'], message: `level '${levelCycle}' is part of a requiresLevels cycle` });
   });
 
 export const RoleSchema = z.enum(['leader', 'hr', 'manager', 'admin']);
