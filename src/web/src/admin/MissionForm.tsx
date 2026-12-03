@@ -21,7 +21,7 @@ export function MissionForm({ mission, others, onChange }: { mission: Mission; o
 
   return (
     <div className="mission-form">
-      <p className="muted">{t('admin.type')}: <strong>{mission.type}</strong></p>
+      <p className="muted">{t('admin.type')}: <strong>{t(`missionType.${mission.type}`)}</strong></p>
       <label className="line">id<input value={mission.id} onChange={(e) => set({ id: e.target.value })} /></label>
       {(['title', 'summary'] as const).map((key) => (
         <fieldset key={key} className="l10n">
