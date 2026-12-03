@@ -74,7 +74,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Quiz help: 'Not sure? Ask the assistant' | Done | #42 |
 | Sources under missions, AI answers and AI drafts (labels only via `GET /api/sources`, one `SourceList` component) | Done | #43 |
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
-| HR dashboard | Planned | #35 |
+| HR dashboard (`GET /api/hr/overview`): stuck leaders with a mock reminder, level tests, most asked quiz questions, content quality, unit filter, leader detail for role hr | Done | #35 |
 | Management dashboard (aggregated per unit, units under 5 leaders merged or hidden, KPIs, topic gaps, 8-week trend) | Done | #36 |
 | Daily sprint home | Done | #31 |
 | Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |
@@ -100,7 +100,7 @@ Only features that work today are marked Done. Each PR updates its row.
    cd Skoda-42-Hackathon-
    ```
 2. Optional for the local journey: download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged. The app and tests work without these files, but the assistant has no organizer material to retrieve.
-3. Run setup. It installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over 8 weeks (`cohort-*` users, progress and events), so the dashboards are never empty. These users cannot log in. Running setup again replaces only the cohort data. A warning that `esbuild` or `fsevents` install scripts are not covered by `allowScripts` is harmless if setup exits successfully.
+3. Run setup. npm may warn about `install-scripts` not covered by `allowScripts` (`esbuild`, `fsevents`); this is harmless. Setup installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over the 8 weeks before setup runs (`cohort-*` users, progress and events on every journey), so the dashboards are never empty. Run setup again if the cohort looks stale. These users cannot log in. Running setup again replaces only the cohort data.
    ```sh
    make setup
    ```
@@ -199,7 +199,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 ## Known limitations
 
 - Most features are still planned. See [Status](#status).
-- HR and manager home pages are role-specific placeholders; their dashboards come with #35 and #36.
+- HR dashboard: for real leaders, "Most often left unfinished" needs the `mission_started` event, which the web client does not send yet (the synthetic cohort writes it). Reminders are a mock: they are only logged, not sent or deduplicated.
 - The AI mission builder drafts quiz, article and real-life action missions (no mini-games). Without a key the draft repeats the source sentence word for word: rewrite it before saving, because `config/journeys/` is committed and must not hold organizer text. Drafts appear in the admin view after `make ingest`. Only the admin login opens the admin view and saves; the draft API also accepts HR for a later HR view. Gemini's Czech summary carries a review mark until a native speaker has checked it and HR removes the mark. A typed fact must be one sentence (organizer rule).
 - The AI assistant sees one sentence of the material per question (organizer rule). Answers can be short or partial; the source label shows where to read more. The material is English, so without a key Czech questions work only for common words and the passage is shown in English.
 - Gemini models are sometimes busy (503); the next model in `LLM_MODEL` is tried, so an answer can take several seconds.

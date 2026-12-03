@@ -70,6 +70,14 @@ export const saveProfile = (journeyId: string, profile: Progress['profile']) =>
 
 export const askAssistant = (body: AssistantQuestion) =>
   request<AssistantAnswer>('/api/assistant', { method: 'POST', body: JSON.stringify(body) });
+export type HrOverview = ReturnType<typeof import('../../server/hrDashboard').hrOverview>;
+export type LeaderDetail = ReturnType<typeof import('../../server/hrDashboard').leaderDetail>;
+export const fetchHrOverview = (journeyId: string, unit: string) =>
+  request<HrOverview>(`/api/hr/overview?${new URLSearchParams({ journeyId, unit })}`);
+export const fetchLeaderDetail = (journeyId: string, id: string) =>
+  request<LeaderDetail>(`/api/hr/leaders/${encodeURIComponent(id)}?${new URLSearchParams({ journeyId })}`);
+export const sendReminder = (userId: string) =>
+  request<{ ok: true }>('/api/hr/reminders', { method: 'POST', body: JSON.stringify({ userId }) });
 
 export const fetchMissingTopics = () => request<MissingTopic[]>('/api/hr/missing-topics');
 

@@ -7,6 +7,7 @@ import { MissingTopicsPanel } from './hr/MissingTopicsPanel';
 import { ManagementDashboard } from './dashboard/ManagementDashboard';
 import { MyCode } from './meeting/MyCode';
 import { AssistantPanel } from './assistant/AssistantChat';
+import { HrDashboard } from './hr/HrDashboard';
 import { Illustration } from './components/Illustration';
 import { JourneyList } from './journey/JourneyList';
 import { roleHome } from './role';
@@ -97,6 +98,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const home = roleHome(user.role);
   const [adminOpen, setAdminOpen] = useState(home === 'admin');
   const [openJourney, setOpenJourney] = useState<string | null>(null);
+  const [hrOpen, setHrOpen] = useState(false);
   const [choosingJourney, setChoosingJourney] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
 
@@ -119,12 +121,14 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
           ? <JourneyScreen journeyId={openJourney} onBack={() => { setOpenJourney(null); setChoosingJourney(true); }} />
           : <LeaderHome onOpen={setOpenJourney} autoOpen={!choosingJourney} />
       )}
-      {!codeOpen && home === 'hr-dashboard' && <RolePlaceholder title={t('dashboard.hr.title')} description={t('dashboard.hr.description')}><MissingTopicsPanel /></RolePlaceholder>}
+      {!codeOpen && home === 'hr-dashboard' && <HrScreen role={user.role}><MissingTopicsPanel /></HrScreen>}
       {!codeOpen && home === 'management-dashboard' && <div className="page"><main id="main" className="card wide"><ManagementDashboard /></main></div>}
       {!codeOpen && home === 'admin' && (
         adminOpen
           ? <div className="page"><main id="main" className="card wide path-card"><AdminPage onBack={() => setAdminOpen(false)} /></main></div>
-          : <AdminHome onOpen={() => setAdminOpen(true)} />
+          : hrOpen
+            ? <HrScreen role={user.role} onBack={() => setHrOpen(false)} />
+            : <AdminHome onOpen={() => setAdminOpen(true)} onOpenHr={() => setHrOpen(true)} />
       )}
     </div>
   );
@@ -179,27 +183,28 @@ function LeaderHome({ onOpen, autoOpen }: { onOpen: (id: string) => void; autoOp
   );
 }
 
-function AdminHome({ onOpen }: { onOpen: () => void }) {
+function HrScreen({ role, onBack, children }: { role: User['role']; onBack?: () => void; children?: ReactNode }) {
+  return (
+    <div className="page">
+      <main id="main" className="card wide path-card">
+        <HrDashboard role={role} onBack={onBack} />
+        {children}
+      </main>
+    </div>
+  );
+}
+
+function AdminHome({ onOpen, onOpenHr }: { onOpen: () => void; onOpenHr: () => void }) {
   const { t } = useT();
   return (
     <div className="page">
       <main id="main" className="card">
         <h1 className="brand">{t('admin.title')}</h1>
-        <button type="button" className="button" onClick={onOpen}>{t('home.admin')}</button>
+        <button type="button" className="button" onClick={onOpen}>{t('home.admin')}</button>{' '}
+        <button type="button" className="button" onClick={onOpenHr}>{t('home.hr')}</button>
         <MissingTopicsPanel />
       </main>
     </div>
   );
 }
 
-function RolePlaceholder({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
-  return (
-    <div className="page">
-      <main id="main" className="card">
-        <h1 className="brand">{title}</h1>
-        <p>{description}</p>
-        {children}
-      </main>
-    </div>
-  );
-}
