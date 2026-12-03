@@ -44,8 +44,9 @@ export function writeJourney(dir: string, journey: Journey): void {
   const file = journeyPath(dir, journey.id);
   if (!file) throw new Error(`Unsafe journey id: ${journey.id}`);
   mkdirSync(dir, { recursive: true });
-  if (existsSync(file)) copyFileSync(file, `${file}.bak`);
   writeFileSync(`${file}.tmp`, `${JSON.stringify(journey, null, 2)}\n`);
+  // Back up only after the new version is on disk, so a failed write cannot overwrite the last good .bak.
+  if (existsSync(file)) copyFileSync(file, `${file}.bak`);
   renameSync(`${file}.tmp`, file);
 }
 

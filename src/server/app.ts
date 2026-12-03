@@ -83,7 +83,10 @@ export function createApp({ journeysDir, usersFile, progressFile, secret }: AppO
     if (!journey) return;
     const file = journeyPath(journeysDir, journey.id);
     if (!file) return void res.status(400).json({ error: 'invalid_id', message: 'Use lowercase letters, digits and dashes.' });
-    if (existsSync(file)) return void res.status(409).json({ error: 'journey_exists' });
+    // Ids live inside the files, so a file with another name may already use this id.
+    if (existsSync(file) || listJourneys(journeysDir).some((j) => j.id === journey.id)) {
+      return void res.status(409).json({ error: 'journey_exists' });
+    }
     writeJourney(journeysDir, journey);
     res.status(201).json(journey);
   });
@@ -124,6 +127,12 @@ export function createApp({ journeysDir, usersFile, progressFile, secret }: AppO
     const progress = applyCompletion(before, journey, mission, result);
     writeProgress(progressFile, progress);
     res.json({ progress, state: journeyState(journey, progress) });
+  });
+
+  // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.
+  app.use((error: { status?: number }, _req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent || !error.status || error.status >= 500) return next(error);
+    res.status(error.status).json({ error: 'bad_request' });
   });
 
   return app;

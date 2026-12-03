@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -15,9 +15,9 @@ writeFileSync(usersFile, JSON.stringify(buildSeedUsers({
 })));
 
 const progressFile = join(mkdtempSync(join(tmpdir(), 'progress-')), 'progress.json');
-// Copy of the committed journeys, so admin writes in tests never touch config/.
+// Copy of the sample journey only, so admin writes in tests never touch config/ and other journeys cannot collide.
 const journeysDir = mkdtempSync(join(tmpdir(), 'journeys-'));
-cpSync('config/journeys', journeysDir, { recursive: true });
+copyFileSync('config/journeys/sample.json', join(journeysDir, 'sample.json'));
 const server = createApp({ journeysDir, usersFile, progressFile, secret: 'test-secret' }).listen(0);
 let base = '';
 beforeAll(() => { base = `http://localhost:${(server.address() as AddressInfo).port}`; });
@@ -141,12 +141,13 @@ describe('admin journey API', () => {
   });
 
   it('rejects an invalid journey with a readable message and keeps the file', async () => {
+    const before = readFileSync(join(journeysDir, 'sample.json'), 'utf8');
     const res = await send('PUT', '/api/journeys/sample', { ...sample, levels: 'nope' }, await tokenFor('admin'));
     expect(res.status).toBe(400);
     const body = await res.json();
     expect(body.error).toBe('invalid_journey');
     expect(body.message).toContain('levels');
-    expect((await fetch(`${base}/api/journeys/sample`)).status).toBe(200);
+    expect(readFileSync(join(journeysDir, 'sample.json'), 'utf8')).toBe(before);
   });
 
   it('rejects an id mismatch and 404s an unknown journey on PUT', async () => {
@@ -157,10 +158,25 @@ describe('admin journey API', () => {
 
   it('creates a journey, then refuses a duplicate or an unsafe id', async () => {
     const token = await tokenFor('admin');
-    const res = await send('POST', '/api/journeys', { ...sample, id: 'production-leader' }, token);
+    const res = await send('POST', '/api/journeys', { ...sample, id: 'test-journey' }, token);
     expect(res.status).toBe(201);
-    expect((await fetch(`${base}/api/journeys/production-leader`)).status).toBe(200);
-    expect((await send('POST', '/api/journeys', { ...sample, id: 'production-leader' }, token)).status).toBe(409);
+    expect((await fetch(`${base}/api/journeys/test-journey`)).status).toBe(200);
+    expect((await send('POST', '/api/journeys', { ...sample, id: 'test-journey' }, token)).status).toBe(409);
     expect((await send('POST', '/api/journeys', { ...sample, id: '../evil' }, token)).status).toBe(400);
+  });
+
+  it('refuses a new id that another file already uses', async () => {
+    writeFileSync(join(journeysDir, 'renamed.json'), JSON.stringify({ ...sample, id: 'taken' }));
+    expect((await send('POST', '/api/journeys', { ...sample, id: 'taken' }, await tokenFor('admin'))).status).toBe(409);
+  });
+
+  it('answers malformed JSON with a JSON 400, not an HTML page', async () => {
+    const res = await fetch(`${base}/api/journeys`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${await tokenFor('admin')}` },
+      body: '{ not json',
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'bad_request' });
   });
 });
