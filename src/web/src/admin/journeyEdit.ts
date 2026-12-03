@@ -113,7 +113,7 @@ export function templateFor(type: MissionType, id: string): Mission {
   switch (type) {
     case 'article': return { ...base, type, config: { body: l('Write the text here.', 'Sem napište text.') } };
     case 'video': return { ...base, type, config: { src: '/media/sample-video.mp4' } };
-    case 'podcast': return { ...base, type, config: { src: '/media/sample-podcast.mp3' } };
+    case 'podcast': return { ...base, type, config: { src: '/media/sample-podcast.m4a' } };
     case 'quiz': return { ...base, type, config: { questions: [{ q: l('Question', 'Otázka'), options: [l('Answer A', 'Odpověď A'), l('Answer B', 'Odpověď B')], correct: 0, explain: l('Why', 'Proč') }] } };
     case 'scenario': return { ...base, type, config: { packId: 'boot-wasser', role: 'meister', chapterId: 'chapter-1' } };
     case 'reflect': return { ...base, type, config: { prompt: l('What did you learn?', 'Co jste se naučili?'), minChars: 80 } };

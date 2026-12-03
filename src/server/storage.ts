@@ -1,6 +1,7 @@
 // JSON file storage. Journeys are committed config, users are generated runtime data.
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { levelsWithoutTest } from '../engine/unlock';
 import { JourneySchema, ProgressSchema } from '../shared/schemas';
 import type { AppEvent, Journey, Progress, User } from '../shared/types';
 
@@ -12,10 +13,15 @@ export const EVENTS_FILE = 'data/runtime/events.jsonl';
 /** A user as stored on disk. The password hash never leaves the server. */
 export interface StoredUser extends User { username: string; passwordHash: string }
 
-const SAFE_ID = /^[a-z0-9-]+$/;
+const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
-/** Reads and validates one journey file. Broken JSON or a schema error is reported and gives null. */
-function loadJourney(file: string): Journey | null {
+/** Reads and validates one journey file. Broken JSON, a schema error or an id that differs from the file name gives null. */
+function loadJourney(file: string, id: string): Journey | null {
+  // Same rule as journeyPath, so the list never shows a journey that GET /api/journeys/:id cannot serve.
+  if (!SAFE_ID.test(id)) {
+    console.error(`Skipping journey ${file}: the file name is not a valid id (1-64 lowercase letters, digits, dashes).`);
+    return null;
+  }
   let raw: unknown;
   try {
     raw = JSON.parse(readFileSync(file, 'utf8'));
@@ -28,6 +34,14 @@ function loadJourney(file: string): Journey | null {
     console.error(`Skipping invalid journey ${file}:`, result.error.issues);
     return null;
   }
+  // A copied or renamed file would otherwise be served under the wrong id. (PUT may still replace it, which makes name and id match.)
+  if (result.data.id !== id) {
+    console.error(`Skipping journey ${file}: its id "${result.data.id}" does not match the file name.`);
+    return null;
+  }
+  // The admin API refuses such a journey; a hand-edited file only gets a warning so it still loads.
+  const stuck = levelsWithoutTest(result.data);
+  if (stuck.length) console.warn(`Journey ${file}: the final test of level ${stuck.join(', ')} has no shown mission, so leaders can never pass it.`);
   return result.data;
 }
 
@@ -37,7 +51,7 @@ export const journeyPath = (dir: string, id: string): string | null =>
 
 export function readJourney(dir: string, id: string): Journey | null {
   const file = journeyPath(dir, id);
-  return file && existsSync(file) ? loadJourney(file) : null;
+  return file && existsSync(file) ? loadJourney(file, id) : null;
 }
 
 /** Saves a journey atomically (temp file + rename). The previous version is kept as `<id>.json.bak`. */
@@ -56,7 +70,7 @@ export function listJourneys(dir: string): Journey[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((f) => f.endsWith('.json'))
-    .flatMap((f) => loadJourney(join(dir, f)) ?? []);
+    .flatMap((f) => loadJourney(join(dir, f), f.slice(0, -'.json'.length)) ?? []);
 }
 
 export function readUsers(file: string): StoredUser[] {

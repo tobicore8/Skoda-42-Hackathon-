@@ -1,8 +1,10 @@
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
-import { listJourneys, readJourney, writeJourney } from './storage';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { journeyPath, listJourneys, readJourney, writeJourney } from './storage';
+
+afterEach(() => { vi.restoreAllMocks(); });
 
 const dirWith = (files: Record<string, string>) => {
   const dir = mkdtempSync(join(tmpdir(), 'journeys-'));
@@ -24,6 +26,39 @@ describe('journey storage', () => {
     expect(readJourney(dir, 'broken')).toBeNull();
     expect(readJourney(dir, 'invalid')).toBeNull();
     expect(readJourney(dir, 'sample')?.id).toBe('sample');
+  });
+
+  it('returns null when the id inside the file does not match the file name', () => {
+    const sample = readFileSync('config/journeys/sample.json', 'utf8');
+    const dir = dirWith({ 'other.json': sample });
+    expect(readJourney(dir, 'other')).toBeNull();
+  });
+
+  it('does not list a journey whose id does not match its file name', () => {
+    const dir = dirWith({ 'other.json': readFileSync('config/journeys/sample.json', 'utf8') });
+    expect(listJourneys(dir).map((j) => j.id)).toEqual(['sample']);
+  });
+
+  it('does not list a file whose name is not a valid journey id', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const sample = JSON.parse(readFileSync('config/journeys/sample.json', 'utf8'));
+    const dir = dirWith({ 'My_Journey.json': JSON.stringify({ ...sample, id: 'My_Journey' }) });
+    expect(listJourneys(dir).map((j) => j.id)).toEqual(['sample']);
+  });
+
+  it('warns about a journey file with a level that can never be passed', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const sample = JSON.parse(readFileSync('config/journeys/sample.json', 'utf8'));
+    sample.id = 'stuck';
+    sample.missions.find((m: { id: string }) => m.id === 'quiz-level-1-test').status = 'draft';
+    expect(readJourney(dirWith({ 'stuck.json': JSON.stringify(sample) }), 'stuck')?.id).toBe('stuck');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('level-1'));
+  });
+
+  it('rejects ids longer than 64 characters', () => {
+    expect(journeyPath('d', 'a'.repeat(64))).not.toBeNull();
+    expect(journeyPath('d', 'a'.repeat(65))).toBeNull();
+    expect(journeyPath('d', '-a')).toBeNull();
   });
 });
 
