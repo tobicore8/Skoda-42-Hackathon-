@@ -10,6 +10,7 @@ interface Props {
   progress: Progress;
   onOpen: (mission: Mission) => void;
   onBack: () => void;
+  onEditProfile: () => void;
 }
 
 const BADGE_KEYS: Partial<Record<MessageKey, true>> = {
@@ -17,7 +18,7 @@ const BADGE_KEYS: Partial<Record<MessageKey, true>> = {
   'badge.streak-3': true, 'badge.scenario-survived': true, 'badge.real-meeting': true,
 };
 
-export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
+export function PathView({ journey, state, progress, onOpen, onBack, onEditProfile }: Props) {
   const { t, l10n } = useT();
   const byId = new Map(journey.missions.map((m) => [m.id, m]));
   const { rank, xpInRank, xpForNext } = rankFor(progress.xp);
@@ -69,6 +70,7 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
             : t('stats.xpMax').replace('{xp}', String(progress.xp))}
         </p>
         <p className="stats">{t('stats.streak').replace('{streak}', String(progress.streakDays))}</p>
+        <button type="button" className="button secondary small" onClick={onEditProfile}>{t('onboarding.edit')}</button>
         {progress.badges.length > 0 && (
           <ul className="badges" aria-label={t('stats.badges')}>
             {progress.badges.map((b) => <li key={b}>{badgeLabel(b)}</li>)}

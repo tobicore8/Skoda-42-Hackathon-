@@ -14,11 +14,15 @@ const seededUsers = buildSeedUsers({
   APP_HR_USER: 'hr', APP_HR_PASSWORD: 'pw',
   APP_MANAGER_USER: 'manager', APP_MANAGER_PASSWORD: 'pw',
   APP_ADMIN_USER: 'admin', APP_ADMIN_PASSWORD: 'pw',
+  APP_MENTOR_USER: 'mentor', APP_MENTOR_PASSWORD: 'pw',
 });
 const leader = seededUsers.find((user) => user.role === 'leader')!;
 writeFileSync(usersFile, JSON.stringify([
   ...seededUsers,
   { ...leader, id: 'user-leader-2', username: 'leader2', displayName: 'Second Test Leader' },
+  { ...leader, id: 'user-leader-3', username: 'leader3', displayName: 'Third Test Leader' },
+  { ...leader, id: 'user-leader-4', username: 'leader4', displayName: 'Fourth Test Leader' },
+  { ...leader, id: 'user-leader-5', username: 'leader5', displayName: 'Fifth Test Leader' },
 ]));
 
 const eventsFile = join(mkdtempSync(join(tmpdir(), 'events-')), 'events.jsonl');
@@ -290,6 +294,94 @@ describe('admin journey API', () => {
     });
   });
 
+  describe('meeting', () => {
+    const auth = (token: string) => ({ 'content-type': 'application/json', authorization: `Bearer ${token}` });
+    const tok = async (user: string) => (await (await login(user, 'pw')).json()).token as string;
+    const verify = (token: string, body: object) =>
+      fetch(`${base}/api/meeting/verify`, { method: 'POST', headers: auth(token), body: JSON.stringify({ journeyId: 'sample', missionId: 'meeting-hrbp', ...body }) });
+    const complete = (token: string) =>
+      fetch(`${base}/api/progress/complete`, { method: 'POST', headers: auth(token), body: JSON.stringify({ journeyId: 'sample', missionId: 'meeting-hrbp', seconds: 0 }) });
+
+    // Completes lessons in order until the meeting mission is the next one.
+    const reachMeeting = async (token: string) => {
+      for (let guard = 0; guard < 30; guard++) {
+        const { state } = await (await fetch(`${base}/api/progress/sample`, { headers: auth(token) })).json();
+        if (state.next === 'meeting-hrbp' || !state.next) return;
+        await fetch(`${base}/api/progress/complete`, { method: 'POST', headers: auth(token), body: JSON.stringify({ journeyId: 'sample', missionId: state.next, seconds: 1 }) });
+      }
+    };
+
+    it('cannot complete a meeting without verification', async () => {
+      const token = await tok('leader4');
+      await reachMeeting(token);
+      expect((await complete(token)).status).toBe(403);
+    });
+
+    it('verifies by QR scan, then the mission can be completed', async () => {
+      const leader = await tok('leader');
+      await reachMeeting(leader);
+      const hr = await (await fetch(`${base}/api/meeting/token`, { headers: auth(await tok('hr')) })).json();
+      expect(hr.qr).toMatch(/^SKODA-MEET:user-hr:/);
+      expect((await verify(leader, { scanned: `${hr.qr}x` })).status).toBe(400);
+      const ok = await verify(leader, { scanned: hr.qr });
+      expect(ok.status).toBe(200);
+      expect((await complete(leader)).status).toBe(200);
+      expect(readEvents(eventsFile).some((e) => e.type === 'meeting_verified' && e.missionId === 'meeting-hrbp')).toBe(true);
+    });
+
+    it('verifies by 6-digit code and rejects the wrong person', async () => {
+      const admin = await tok('leader5');
+      await reachMeeting(admin);
+      const mentor = await (await fetch(`${base}/api/meeting/token`, { headers: auth(await tok('mentor')) })).json();
+      expect((await verify(admin, { scanned: mentor.qr })).status).toBe(403); // a mentor is not an HRBP
+      const hr = await (await fetch(`${base}/api/meeting/token`, { headers: auth(await tok('hr')) })).json();
+      expect((await verify(admin, { code: hr.code })).status).toBe(200);
+      expect((await verify(admin, { code: '000000' })).status).toBe(400);
+    });
+
+    it('is for leaders only', async () => {
+      const hr = await (await fetch(`${base}/api/meeting/token`, { headers: auth(await tok('hr')) })).json();
+      expect((await verify(await tok('admin'), { code: hr.code })).status).toBe(403);
+    });
+
+    it('limits guessing of the 6-digit code', async () => {
+      const token = await tok('mentor');
+      const codes = [];
+      for (let i = 0; i < 11; i++) codes.push((await verify(token, { code: String(100000 + i) })).status);
+      expect(codes.slice(0, 10).every((s) => s !== 429)).toBe(true);
+      expect(codes[10]).toBe(429);
+    });
+  });
+
+  describe('profile', () => {
+    it('stores the answers, filters the path and marks the profile as set', async () => {
+      const token = (await (await login('leader3', 'pw')).json()).token as string;
+      const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+      const before = await (await fetch(`${base}/api/progress/sample`, { headers })).json();
+      expect(before.profileSet).toBe(false);
+      const ids = (b: { state: { levels: { missions: { id: string }[]; test: { id: string }[] }[] } }) =>
+        b.state.levels.flatMap((l) => [...l.missions, ...l.test]).map((m) => m.id);
+      expect(ids(before)).not.toContain('scenario-meister');
+      const res = await fetch(`${base}/api/profile/sample`, { method: 'PUT', headers, body: JSON.stringify({ experience: 'first', environment: 'production' }) });
+      const after = await res.json();
+      expect(after.profileSet).toBe(true);
+      expect(after.progress.profile.environment).toBe('production');
+      expect(ids(after).length).toBeGreaterThan(ids(before).length);
+    });
+
+    it('is for leaders only', async () => {
+      const token = (await (await login('manager', 'pw')).json()).token as string;
+      const res = await fetch(`${base}/api/profile/sample`, { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ experience: 'first', environment: 'office' }) });
+      expect(res.status).toBe(403);
+    });
+
+    it('rejects an invalid profile', async () => {
+      const token = (await (await login('leader3', 'pw')).json()).token as string;
+      const res = await fetch(`${base}/api/profile/sample`, { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ experience: 'x' }) });
+      expect(res.status).toBe(400);
+    });
+  });
+
   describe('level test', () => {
     it('fails, sends the leader back to review, then passes', async () => {
       const token = await tokenFor('leader2'); // progress is for leaders only (#32)
@@ -302,6 +394,11 @@ describe('admin journey API', () => {
       for (let guard = 0; guard < 30; guard++) {
         const next = (await state()).next as string | null;
         if (!next || next === 'quiz-level-1-test') break;
+        if (next.startsWith('meeting-')) {
+          // A meeting needs the other person's code first (#33).
+          const hr = await (await fetch(`${base}/api/meeting/token`, { headers: { authorization: `Bearer ${await tokenFor('hr')}` } })).json();
+          await fetch(`${base}/api/meeting/verify`, { method: 'POST', headers, body: JSON.stringify({ journeyId: 'sample', missionId: next, code: hr.code }) });
+        }
         await complete(next);
       }
       const failed = await complete('quiz-level-1-test', 0.2);
@@ -381,7 +478,7 @@ describe('HR dashboard API', () => {
     const res = await get('/api/hr/overview?journeyId=sample', 'hr');
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.leaders.map((l: { id: string }) => l.id)).toEqual(['user-leader', 'user-leader-2']);
+    expect(body.leaders.map((l: { id: string }) => l.id).sort()).toEqual(['user-leader', 'user-leader-2', 'user-leader-3', 'user-leader-4', 'user-leader-5', 'user-mentor']);
     expect((await (await get('/api/hr/overview', 'admin')).json()).journeyId).toEqual(expect.any(String)); // default journey
     expect((await get('/api/hr/overview?journeyId=sample', 'leader')).status).toBe(403);
     expect((await get('/api/hr/overview?journeyId=sample', 'manager')).status).toBe(403);

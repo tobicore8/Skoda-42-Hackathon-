@@ -4,6 +4,7 @@ import type { AssistantAnswer } from '../../../server/assistant';
 import type { L10n } from '../../../shared/types';
 import { askAssistant } from '../api';
 import { useT, type MessageKey } from '../i18n';
+import { SourceList } from '../runner/SourceList';
 
 interface Props {
   starterPrompts?: L10n[];
@@ -68,9 +69,7 @@ export function AssistantChat({ starterPrompts = [], context, onAnswered }: Prop
           <span className="badge">{t(BADGE[answer.mode])}</span>
           {answer.answer && <p className="answer-text">{answer.answer}</p>}
           {answer.mode === 'retrieval' && locale === 'cs' && <p className="muted small">{t('assistant.englishSource')}</p>}
-          {answer.sources.length > 0 && (
-            <p className="small"><strong>{t('assistant.source')}:</strong> {answer.sources.map((s) => s.label).join(', ')}</p>
-          )}
+          <SourceList ids={answer.sources.map((s) => s.id)} />
           {answer.related.length > 0 && (
             <p className="small muted">{t('assistant.related')}: {answer.related.map((s) => s.label).join(', ')}</p>
           )}
