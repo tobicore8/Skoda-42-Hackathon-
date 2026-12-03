@@ -61,6 +61,7 @@
         "article-new-hire",
         "action-team-manual",
         "reflect-conflict",
+        "scenario-leadership-dilemma",
         "scenario-conflict-shift",
         "meeting-hrbp"
       ],
@@ -1110,6 +1111,35 @@
       ]
     },
     {
+      "id": "scenario-leadership-dilemma",
+      "type": "scenario",
+      "topic": "leadership",
+      "title": {
+        "en": "The Leadership Dilemma: Decision making",
+        "cs": "Dilema vedoucího: rozhodování"
+      },
+      "summary": {
+        "en": "A missed deadline, an angry customer and another project, all at once. Choose what comes first and see the consequences.",
+        "cs": "Zmeškaný termín, rozzlobený zákazník a další projekt, všechno najednou. Vyberte, co má přednost, a uvidíte důsledky."
+      },
+      "xp": 30,
+      "estMinutes": 4,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office"
+        ]
+      },
+      "config": {
+        "packId": "leadership-dilemma",
+        "role": "leader",
+        "chapterId": "week-1"
+      }
+    },
+    {
       "id": "scenario-conflict-shift",
       "type": "scenario",
       "topic": "leadership",
@@ -1129,7 +1159,6 @@
           "experienced"
         ],
         "environment": [
-          "office",
           "production"
         ]
       },

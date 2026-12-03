@@ -57,6 +57,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Reflect and real-life action renderers (private notes in `data/runtime/notes.json`) | Done | #13 |
 | Discovery task renderer (hint lowers the XP to 60%) | Done | #14 |
 | Scenario mission adapter | Planned | #15 |
+| Scenario 'The Leadership Dilemma' (pack `leadership-dilemma`): three days, three issues at once, pick what comes first, meters and lessons show the consequences. Level 3 of 'First 90 days', office leaders | Done | - |
 | Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
 | Mini-games (match and sort) | Done | #34 |
 | Meeting mission: scan the other person's QR code or type their 6-digit code; the mission cannot be completed without it | Done | #33 |
@@ -173,7 +174,8 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - Gemini models are sometimes busy (503); the next model in `LLM_MODEL` is tried, so an answer can take several seconds.
 - Sources under missions and AI answers (#43) show the labels from `data/processed/knowledge.json`. Without `make ingest` they show the bare source id (for example `vacation/slide-2`). Labels are English only.
 - The vacation video is not transcribed, so it is not in the knowledge base.
-- Scenario missions have no player yet (#15). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
+- Boot & Wasser scenario missions have no player yet (#15). Until then the runner offers 'Mark as done', so the unlock flow can be tried. The 'Leadership Dilemma' scenario pack is playable.
+- In 'First 90 days' level 3, office leaders get 'The Leadership Dilemma' and production leaders get the Boot & Wasser scenario, so each profile has 5 tasks.
 - Confirming a meeting is limited to 10 tries a minute per leader, so nobody can guess a 6-digit code.
 - Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
 - Media: `src/web/public/media/sample-podcast.m4a` exists (system text-to-speech, self-made). `sample-video.mp4` does not exist yet: run `sh scripts/make-mock-media.sh` on a Mac with ffmpeg installed to create it (#25).
