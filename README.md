@@ -69,7 +69,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | HR dashboard | Planned | #35 |
 | Management dashboard (aggregated, small units hidden) | Planned | #36 |
 | Daily sprint home | Planned | #31 |
-| Mobile and accessibility pass | Planned | #24 |
+| Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |
 
 ## Team & members
 
