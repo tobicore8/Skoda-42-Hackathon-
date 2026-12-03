@@ -46,8 +46,8 @@ Only features that work today are marked Done. Each PR updates its row.
 | Mission runner, completion and unlock logic (mission types without a renderer show 'Mark as done') | Done | #8 |
 | XP, ranks, badges and day streak (rules and a simple display; XP bar and animations come with #7) | Done | #9 |
 | Quiz renderer | Planned | #11 |
-| Article, video and podcast renderers | Planned | #12 |
-| Reflect and real-life action renderers | Planned | #13 |
+| Article, video and podcast renderers | Done | #12 |
+| Reflect and real-life action renderers (private notes in `data/runtime/notes.json`) | Done | #13 |
 | Discovery task renderer | Planned | #14 |
 | Scenario mission adapter | Planned | #15 |
 | Level final test with retry and review | Planned | #30 |

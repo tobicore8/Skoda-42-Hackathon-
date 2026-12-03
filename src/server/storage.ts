@@ -100,3 +100,24 @@ export function readEvents(file: string): AppEvent[] {
   if (!existsSync(file)) return [];
   return readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line) as AppEvent);
 }
+
+// Private notes (reflections and action proofs), keyed by "<userId>/<journeyId>/<missionId>". Only the owner reads them back.
+type NotesFile = Record<string, { text: string; at: string }>;
+const noteKey = (userId: string, journeyId: string, missionId: string) => `${userId}/${journeyId}/${missionId}`;
+
+function readNotesFile(file: string): NotesFile {
+  if (!existsSync(file)) return {};
+  return JSON.parse(readFileSync(file, 'utf8')) as NotesFile;
+}
+
+export function readNote(file: string, userId: string, journeyId: string, missionId: string): string | null {
+  return readNotesFile(file)[noteKey(userId, journeyId, missionId)]?.text ?? null;
+}
+
+export function writeNote(file: string, userId: string, journeyId: string, missionId: string, text: string): void {
+  const all = readNotesFile(file);
+  all[noteKey(userId, journeyId, missionId)] = { text, at: new Date().toISOString() };
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(`${file}.tmp`, JSON.stringify(all, null, 2));
+  renameSync(`${file}.tmp`, file);
+}
