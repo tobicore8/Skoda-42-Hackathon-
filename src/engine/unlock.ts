@@ -72,6 +72,7 @@ export interface LevelState {
   review: string[];
 }
 export interface JourneyState { levels: LevelState[]; next: string | null }
+export interface UnlockOptions { unlockAll?: boolean }
 
 export const emptyProgress = (userId: string, journeyId: string): Progress => ({
   userId,
@@ -95,14 +96,14 @@ function levelUnlocked(journey: Journey, p: Progress, index: number): boolean {
   return gates.every((id) => levelPassed(p, id));
 }
 
-function computeLevel(journey: Journey, p: Progress, index: number): LevelState {
+function computeLevel(journey: Journey, p: Progress, index: number, options: UnlockOptions = {}): LevelState {
   const level: Level = journey.levels[index];
   const byId = new Map(journey.missions.map((m) => [m.id, m]));
-  const unlocked = levelUnlocked(journey, p, index);
+  const unlocked = options.unlockAll === true || levelUnlocked(journey, p, index);
   const isDone = (id: string) => id in p.completed;
   const visible = (id: string) => {
     const m = byId.get(id);
-    return m !== undefined && isShown(m) && matchesAudience(m.audience, p.profile);
+    return m !== undefined && isShown(m) && (options.unlockAll === true || matchesAudience(m.audience, p.profile));
   };
   // A mission that is not shown to this leader cannot block the ones that require it.
   const requiresDone = (id: string) => (byId.get(id)?.requires ?? []).every((r) => isDone(r) || !visible(r));
@@ -110,14 +111,14 @@ function computeLevel(journey: Journey, p: Progress, index: number): LevelState 
   // Lessons run in fixed order: each one needs the previous visible lesson to be done.
   let previousDone = true;
   const missions = level.missionIds.filter(visible).map((id) => {
-    const status: MissionStatus = isDone(id) ? 'done' : unlocked && previousDone && requiresDone(id) ? 'available' : 'locked';
+    const status: MissionStatus = isDone(id) ? 'done' : unlocked && (options.unlockAll === true || previousDone && requiresDone(id)) ? 'available' : 'locked';
     previousDone = isDone(id);
     return { id, status };
   });
 
   const lessonsDone = missions.every((m) => m.status === 'done');
   const test = level.finalTest.missionIds.filter(visible).map((id) => {
-    const status: MissionStatus = isDone(id) ? 'done' : unlocked && lessonsDone && requiresDone(id) ? 'available' : 'locked';
+    const status: MissionStatus = isDone(id) ? 'done' : unlocked && (options.unlockAll === true || lessonsDone && requiresDone(id)) ? 'available' : 'locked';
     return { id, status };
   });
 
@@ -126,19 +127,19 @@ function computeLevel(journey: Journey, p: Progress, index: number): LevelState 
   return { id: level.id, status, missions, test, review: failed ? reviewLessons(journey, level, p.profile) : [] };
 }
 
-export function journeyState(journey: Journey, progress: Progress): JourneyState {
-  const levels = journey.levels.map((_, i) => computeLevel(journey, progress, i));
+export function journeyState(journey: Journey, progress: Progress, options: UnlockOptions = {}): JourneyState {
+  const levels = journey.levels.map((_, i) => computeLevel(journey, progress, i, options));
   const next = levels.flatMap((lv) => [...lv.missions, ...lv.test]).find((m) => m.status === 'available')?.id ?? null;
   return { levels, next };
 }
 
 /** Status of one mission. 'unknown' means it does not exist or is not placed in any level. */
-export function missionStatus(journey: Journey, progress: Progress, missionId: string): MissionStatus {
+export function missionStatus(journey: Journey, progress: Progress, missionId: string, options: UnlockOptions = {}): MissionStatus {
   const mission = journey.missions.find((m) => m.id === missionId);
   if (!mission) return 'unknown';
   const index = journey.levels.findIndex((l) => l.missionIds.includes(missionId) || l.finalTest.missionIds.includes(missionId));
   if (index < 0) return 'unknown';
-  if (!isShown(mission) || !matchesAudience(mission.audience, progress.profile)) return 'hidden';
-  const level = computeLevel(journey, progress, index);
+  if (!isShown(mission) || (options.unlockAll !== true && !matchesAudience(mission.audience, progress.profile))) return 'hidden';
+  const level = computeLevel(journey, progress, index, options);
   return [...level.missions, ...level.test].find((m) => m.id === missionId)!.status;
 }

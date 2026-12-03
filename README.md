@@ -131,6 +131,7 @@ make run
 ```
 
 - URL: http://localhost:5173 (the API runs on http://localhost:3001; the web app forwards `/api` to it). To move the API, set `PORT` in `.env`. The web port 5173 is fixed: if a port is busy, you get an error, so stop the other program and run `make run` again
+- Development mode (`make run` / `npm run dev`) unlocks every published mission, including audience-specific content, later levels and final tests, for testing and showroom use. Draft and hidden missions stay unavailable, and meeting missions still require verification. Set `APP_UNLOCK_ALL=true` to use the same override outside the development command; leave it `false` for a real deployment.
 - Test login: `leader` / `changeme`. All roles are listed under [Roles and test logins](#roles-and-test-logins).
 - Leaders land on a general journey when one is available. Its daily sprint shows up to three upcoming tasks, the daily goal and the streak. Start or continue the sprint to open the next task. Below it, the topic dashboard shows the ten leadership topics of the brief with progress; a topic lists its missions (locked ones still open in path order). **Show the whole path** switches to the level path. The journey list is available via Back.
 - Demo route and release smoke checklist: [docs/DEMO.md](docs/DEMO.md).

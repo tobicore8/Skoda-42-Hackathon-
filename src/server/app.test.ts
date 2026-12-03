@@ -188,6 +188,34 @@ describe('progress API', () => {
     expect((await complete(token, { journeyId: 'nope', missionId: 'article-welcome', seconds: 5 })).status).toBe(404);
   });
 
+  it('allows later missions through the server in development unlock mode', async () => {
+    const devProgressFile = join(mkdtempSync(join(tmpdir(), 'dev-progress-')), 'progress.json');
+    const devServer = createApp({
+      journeysDir, usersFile, progressFile: devProgressFile, secret: 'test-secret', unlockAll: true,
+      assistant: { knowledgeFile, llm: { models: ['m'] }, system: 'Answer in {{language}}.' },
+    }).listen(0);
+    const devBase = `http://localhost:${(devServer.address() as AddressInfo).port}`;
+    try {
+      const loginRes = await fetch(`${devBase}/api/login`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'leader', password: 'pw' }),
+      });
+      const { token } = await loginRes.json();
+      const progressRes = await fetch(`${devBase}/api/progress/sample`, { headers: { authorization: `Bearer ${token}` } });
+      const state = (await progressRes.json()).state;
+      expect(state.levels.flatMap((level: { missions: unknown[]; test: unknown[] }) => [...level.missions, ...level.test])
+        .every((mission: { status: string }) => mission.status === 'available')).toBe(true);
+
+      const completed = await fetch(`${devBase}/api/progress/complete`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify({ journeyId: 'sample', missionId: 'video-why-rest-matters', seconds: 5 }),
+      });
+      expect(completed.status).toBe(200);
+    } finally {
+      await new Promise<void>((resolve, reject) => devServer.close((error) => error ? reject(error) : resolve()));
+    }
+  });
+
   it('rejects a malformed body with 400', async () => {
     const token = await tokenFor('leader');
     expect((await complete(token, { journeyId: 'sample', missionId: 'article-welcome', seconds: -1 })).status).toBe(400);

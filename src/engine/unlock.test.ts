@@ -109,6 +109,14 @@ describe('journeyState', () => {
     expect(s.levels.map((lv) => lv.status)).toEqual(['passed', 'passed']);
     expect(s.next).toBeNull();
   });
+
+  it('unlocks every visible mission and level in development mode', () => {
+    const s = journeyState(journey, progress([]), { unlockAll: true });
+    expect(s.levels.map((level) => level.status)).toEqual(['open', 'open']);
+    expect(s.levels.flatMap((level) => [...level.missions, ...level.test]).every((mission) => mission.status === 'available')).toBe(true);
+    expect(missionStatus(journey, progress([]), 'b1', { unlockAll: true })).toBe('available');
+    expect(missionStatus(journey, progress([]), 'a3', { unlockAll: true })).toBe('hidden');
+  });
 });
 
 describe('personalization by audience', () => {
@@ -135,6 +143,12 @@ describe('personalization by audience', () => {
 
   it('reports a mission outside the audience as hidden', () => {
     expect(missionStatus(personal, progress([]), 'shop')).toBe('hidden');
+  });
+
+  it('shows missions outside the audience in development mode', () => {
+    const s = journeyState(personal, progress([]), { unlockAll: true });
+    expect(s.levels[0].missions.map((mission) => mission.id)).toEqual(['a', 'shop', 'b']);
+    expect(missionStatus(personal, progress([]), 'shop', { unlockAll: true })).toBe('available');
   });
 });
 
