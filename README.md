@@ -35,6 +35,7 @@ Every user has a personal QR code and a 6-digit code (button 'My QR code' in the
 | manager | Management dashboard, aggregates only | `manager` | `changeme` |
 | admin | Edits journeys and missions | `admin` | `changeme` |
 | mentor (a leader) | Confirms mentor and peer meetings | `mentor` | `changeme` |
+| demo (a leader) | For the live demo: in 'Your first 90 days' everything before the Boot & Wasser scenario is done ([docs/DEMO.md](docs/DEMO.md)) | `demo` | `changeme` |
 
 These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Each role lands on its own home view after login.
 

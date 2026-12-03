@@ -11,9 +11,13 @@ export const SEED_ACCOUNTS: { role: Role; prefix: string; displayName: string; u
   { role: 'admin', prefix: 'APP_ADMIN', displayName: 'Test Admin' },
   // A second leader who confirms 'mentor' and 'peer' meetings. APP_MENTOR_* falls back to defaults so older .env files keep working.
   { role: 'leader', id: 'user-mentor', prefix: 'APP_MENTOR', displayName: 'Test Mentor', unit: 'Unit A', meetingRoles: ['mentor'] },
+  // A leader whose next mission in 'First 90 days' is the Boot & Wasser scenario (scripts/seed-demo.ts), for the live demo (docs/DEMO.md).
+  { role: 'leader', id: 'user-demo', prefix: 'APP_DEMO', displayName: 'Demo Leader', unit: 'Unit A' },
 ];
 
-const DEFAULTS = { APP_MENTOR_USER: 'mentor', APP_MENTOR_PASSWORD: 'changeme' } as Record<string, string>;
+const DEFAULTS = {
+  APP_MENTOR_USER: 'mentor', APP_MENTOR_PASSWORD: 'changeme', APP_DEMO_USER: 'demo', APP_DEMO_PASSWORD: 'changeme',
+} as Record<string, string>;
 
 export function buildSeedUsers(env: Record<string, string | undefined>): StoredUser[] {
   const value = (name: string) => env[name] ?? DEFAULTS[name];
