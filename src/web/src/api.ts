@@ -1,4 +1,5 @@
 import type { CompletionResult } from '../../engine/progress';
+import type { AssistantAnswer, AssistantQuestion } from '../../server/assistant';
 import type { JourneyState } from '../../engine/unlock';
 import type { Journey, Mission, Progress, User } from '../../shared/types';
 
@@ -53,3 +54,5 @@ export interface DraftSource { id: string; label: string; sentences: string[] }
 export const fetchSources = () => request<DraftSource[]>('/api/admin/sources');
 export const draftMission = (body: { sourceId: string; type: 'article' | 'quiz'; sentenceIndex?: number; fact?: string }) =>
   request<Mission>('/api/admin/drafts', { method: 'POST', body: JSON.stringify(body) });
+export const askAssistant = (body: AssistantQuestion) =>
+  request<AssistantAnswer>('/api/assistant', { method: 'POST', body: JSON.stringify(body) });

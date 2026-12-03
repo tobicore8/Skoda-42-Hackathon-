@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app';
 import { buildSeedUsers } from './seed';
 import { readEvents } from './storage';
+import { knowledge } from './test-knowledge';
 
 const usersFile = join(mkdtempSync(join(tmpdir(), 'users-')), 'users.json');
 writeFileSync(usersFile, JSON.stringify(buildSeedUsers({
@@ -20,13 +21,11 @@ const progressFile = join(mkdtempSync(join(tmpdir(), 'progress-')), 'progress.js
 // Copy of the sample journey only, so admin writes in tests never touch config/ and other journeys cannot collide.
 const journeysDir = mkdtempSync(join(tmpdir(), 'journeys-'));
 copyFileSync('config/journeys/sample.json', join(journeysDir, 'sample.json'));
-// Synthetic knowledge written for the test, not organizer material.
 const knowledgeFile = join(mkdtempSync(join(tmpdir(), 'knowledge-')), 'knowledge.json');
-writeFileSync(knowledgeFile, JSON.stringify({ version: 1, units: [], skipped: [], redactions: 0, chunks: [
-  { id: 'vacation/slide-2', unit: 'vacation', kind: 'slide', label: 'Vacation, slide 2', title: 'Planning vacation', text: '', sentences: ['Plan the team vacation in January.'] },
-] }));
+writeFileSync(knowledgeFile, JSON.stringify(knowledge));
 const server = createApp({
-  journeysDir, usersFile, progressFile, eventsFile, knowledgeFile, llm: { models: ['m'] }, secret: 'test-secret',
+  journeysDir, usersFile, progressFile, eventsFile, secret: 'test-secret',
+  assistant: { knowledgeFile, llm: { models: ['m'] }, system: 'Answer in {{language}}.', rateLimit: { max: 3, windowMs: 60_000 } },
 }).listen(0);
 let base = '';
 beforeAll(() => { base = `http://localhost:${(server.address() as AddressInfo).port}`; });
@@ -231,14 +230,49 @@ describe('admin journey API', () => {
   });
 });
 
+describe('assistant API', () => {
+  const ask = async (user: string | null, body: unknown) => {
+    const token = user ? (await (await login(user, 'pw')).json()).token : null;
+    return fetch(`${base}/api/assistant`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+    });
+  };
+
+  it('needs a token', async () => {
+    expect((await ask(null, { question: 'vacation?', locale: 'en' })).status).toBe(401);
+  });
+
+  it('rejects an empty question, an unknown locale and a too long question', async () => {
+    expect((await ask('leader', { question: ' ', locale: 'en' })).status).toBe(400);
+    expect((await ask('leader', { question: 'vacation?', locale: 'de' })).status).toBe(400);
+    expect((await ask('leader', { question: 'x'.repeat(501), locale: 'en' })).status).toBe(400);
+  });
+
+  it('answers from the knowledge base without a key', async () => {
+    const res = await ask('hr', { question: 'When do we plan vacation?', locale: 'en' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ mode: 'retrieval', sources: [{ id: 'vacation/slide-2' }] });
+  });
+
+  it('limits questions per user', async () => {
+    const statuses = [];
+    for (let i = 0; i < 4; i++) statuses.push((await ask('manager', { question: 'vacation?', locale: 'en' })).status);
+    expect(statuses).toEqual([200, 200, 200, 429]);
+    expect((await ask('admin', { question: 'vacation?', locale: 'en' })).status).toBe(200);
+  });
+});
+
 describe('AI mission builder API', () => {
   const as = async (role: string) => ({ authorization: `Bearer ${(await (await login(role, 'pw')).json()).token}`, 'content-type': 'application/json' });
   const draft = async (role: string, body: unknown) =>
     fetch(`${base}/api/admin/drafts`, { method: 'POST', headers: await as(role), body: JSON.stringify(body) });
 
   it('lists source sentences for admin and hr only', async () => {
-    const res = await fetch(`${base}/api/admin/sources`, { headers: await as('hr') });
-    expect(await res.json()).toEqual([{ id: 'vacation/slide-2', label: 'Vacation, slide 2', sentences: ['Plan the team vacation in January.'] }]);
+    const list = await (await fetch(`${base}/api/admin/sources`, { headers: await as('hr') })).json();
+    expect(list[0]).toMatchObject({ id: 'vacation/slide-2', label: 'Label vacation/slide-2' });
+    expect(list[0].sentences[0]).toBe('Plan the team vacation in January.');
     expect((await fetch(`${base}/api/admin/sources`, { headers: await as('leader') })).status).toBe(403);
   });
 
@@ -248,11 +282,22 @@ describe('AI mission builder API', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ type: 'quiz', status: 'draft', origin: 'ai', sources: ['vacation/slide-2'] });
     expect(readFileSync(join(journeysDir, 'sample.json'), 'utf8')).toBe(before);
-    expect((await draft('hr', { sourceId: 'vacation/slide-2', fact: 'Leaders meet their HRBP in week one.', type: 'article' })).status).toBe(200);
     expect((await draft('leader', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'quiz' })).status).toBe(403);
-    expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 5, type: 'quiz' })).status).toBe(404);
+    expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 9, type: 'quiz' })).status).toBe(404);
     expect((await draft('admin', { sourceId: 'nope', sentenceIndex: 0, type: 'quiz' })).status).toBe(404);
     expect((await draft('admin', { sourceId: 'vacation/slide-2', type: 'quiz' })).status).toBe(400);
     expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'meeting' })).status).toBe(400);
+  });
+
+  it('accepts a one-sentence fact only', async () => {
+    const fact = (f: string) => draft('hr', { sourceId: 'vacation/slide-2', fact: f, type: 'article' });
+    expect((await fact('Leaders meet their HRBP in week one.')).status).toBe(200);
+    expect((await fact('Leaders meet their HRBP in week one. They also meet a mentor.')).status).toBe(400);
+  });
+
+  it('limits drafts per user', async () => {
+    const statuses = [];
+    for (let i = 0; i < 3; i++) statuses.push((await draft('hr', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'article' })).status);
+    expect(statuses).toEqual([200, 200, 429]); // hr already drafted once above; the test limit is 3
   });
 });

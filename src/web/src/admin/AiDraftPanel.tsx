@@ -49,8 +49,9 @@ export function AiDraftPanel({ onDraft }: { onDraft: (mission: Mission) => void 
             </select>
           </label>
           <label className="line">{t('admin.aiFact')}
-            <textarea rows={2} maxLength={300} value={fact} onChange={(e) => setFact(e.target.value)} />
+            <textarea rows={2} maxLength={300} aria-describedby="ai-fact-hint" value={fact} onChange={(e) => setFact(e.target.value)} />
           </label>
+          <p id="ai-fact-hint" className="muted">{t('admin.aiFactHint')}</p>
           <div className="row">
             <select aria-label={t('admin.type')} value={type} onChange={(e) => setType(e.target.value as 'article' | 'quiz')}>
               <option value="quiz">quiz</option>

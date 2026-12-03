@@ -1,25 +1,39 @@
 // Express API. Routes follow docs/KICKOFF.md section 4 (API surface): login, current user,
-// journeys (admin can create and replace) and progress. Other routes come with their issues.
+// journeys (admin can create and replace), progress, events, notes and the assistant.
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
 import type { AppEvent, Role } from '../shared/types';
-import type { Knowledge } from '../../pipelines/knowledge';
+import { answerQuestion, RateLimiter } from './assistant';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
-import { buildDraft, DRAFT_TYPES, PROMPT_FILE } from './drafts';
-import { llmConfigFromEnv, type LlmConfig } from './llm';
+import { buildDraft, DRAFT_TYPES, PROMPT_FILE as BUILDER_PROMPT_FILE } from './drafts';
+import { oneSentence, type LlmConfig } from './llm';
+import { buildIndex, loadKnowledge, type KnowledgeIndex } from './retrieval';
 import {
   appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
 } from './storage';
 
+export interface AssistantOptions {
+  knowledgeFile: string;
+  llm: LlmConfig;
+  /** System prompt with a {{language}} placeholder, from config/prompts/assistant.md. */
+  system: string;
+  rateLimit?: { max: number; windowMs: number };
+}
 export interface AppOptions {
   journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string;
-  knowledgeFile?: string; llm?: LlmConfig;
+  assistant: AssistantOptions;
 }
+
+const AskBody = z.object({
+  question: z.string().trim().min(1).max(500),
+  locale: z.enum(['en', 'cs']),
+  context: z.string().trim().max(500).optional(),
+});
 
 const CompleteBody = z.object({
   journeyId: z.string().min(1),
@@ -56,17 +70,17 @@ const DraftBody = z.object({
   sourceId: z.string().min(1),
   type: z.enum(DRAFT_TYPES),
   sentenceIndex: z.number().int().min(0).optional(),
-  fact: z.string().trim().min(10).max(300).optional(),
+  // A typed fact may be pasted organizer text, so it gets the same one-sentence limit as an excerpt.
+  fact: z.string().trim().min(10).max(300).refine((f) => oneSentence(f) === f, 'The fact must be one sentence.').optional(),
 }).refine((b) => (b.sentenceIndex === undefined) !== (b.fact === undefined), 'Give sentenceIndex or fact, not both.');
 
 const MAX_NOTE_CHARS = 5000;
 const ACTION_NOTE_MIN_CHARS = 10;
 
 export function createApp({
-  journeysDir, usersFile, progressFile, secret,
+  journeysDir, usersFile, progressFile, secret, assistant,
   notesFile = join(dirname(progressFile), 'notes.json'),
   eventsFile = join(dirname(progressFile), 'events.jsonl'),
-  knowledgeFile = 'data/processed/knowledge.json', llm = llmConfigFromEnv(),
 }: AppOptions) {
   const app = express();
   app.use(express.json({ limit: '1mb' })); // journeys are larger than the 100 kB default
@@ -200,20 +214,39 @@ export function createApp({
     res.json({ ok: true });
   });
 
-  // AI mission builder (#41). Source sentences stay on this server; Gemini gets one sentence per request.
-  const chunks = (): Knowledge['chunks'] =>
-    existsSync(knowledgeFile) ? (JSON.parse(readFileSync(knowledgeFile, 'utf8')) as Knowledge).chunks : [];
+  // The knowledge index is rebuilt when make ingest has written a newer file, so no restart is needed.
+  let cached: { mtime: number; index: KnowledgeIndex } | null = null;
+  const knowledgeIndex = () => {
+    const mtime = existsSync(assistant.knowledgeFile) ? statSync(assistant.knowledgeFile).mtimeMs : 0;
+    if (!cached || cached.mtime !== mtime) cached = { mtime, index: buildIndex(loadKnowledge(assistant.knowledgeFile)) };
+    return cached.index;
+  };
+  const limit = assistant.rateLimit ?? { max: 10, windowMs: 60_000 };
+  const limiter = new RateLimiter(limit.max, limit.windowMs);
 
-  app.get('/api/admin/sources', auth('admin', 'hr'), (_req, res) => {
-    res.json(chunks().map(({ id, label, sentences }) => ({ id, label, sentences })));
+  // The question is never logged or stored here: it can contain personal details.
+  app.post('/api/assistant', auth(), async (req: AuthedRequest, res) => {
+    const body = AskBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
+    if (!limiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
+    res.json(await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system }));
   });
 
-  app.post('/api/admin/drafts', auth('admin', 'hr'), async (req, res) => {
+  // AI mission builder (#41). Source sentences stay on this server; Gemini gets one sentence per request.
+  const builderPrompt = readFileSync(BUILDER_PROMPT_FILE, 'utf8');
+  const draftLimiter = new RateLimiter(limit.max, limit.windowMs);
+
+  app.get('/api/admin/sources', auth('admin', 'hr'), (_req, res) => {
+    res.json(knowledgeIndex().chunks.map(({ id, label, sentences }) => ({ id, label, sentences })));
+  });
+
+  app.post('/api/admin/drafts', auth('admin', 'hr'), async (req: AuthedRequest, res) => {
     const body = DraftBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', message: z.prettifyError(body.error) });
-    const chunk = chunks().find((c) => c.id === body.data.sourceId);
+    if (!draftLimiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
+    const chunk = knowledgeIndex().chunks.find((c) => c.id === body.data.sourceId);
     if (!chunk || (body.data.sentenceIndex ?? -1) >= chunk.sentences.length) return void res.status(404).json({ error: 'not_found' });
-    res.json(await buildDraft({ chunk, ...body.data }, llm, readFileSync(PROMPT_FILE, 'utf8')));
+    res.json(await buildDraft({ chunk, ...body.data }, assistant.llm, builderPrompt));
   });
 
   // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.

@@ -11,6 +11,9 @@ export const PROMPT_FILE = 'config/prompts/mission-builder.md';
 export const DRAFT_TYPES = ['article', 'quiz'] as const;
 export type DraftType = (typeof DRAFT_TYPES)[number];
 
+/** Stays in the Czech summary until HR removes it, so an unchecked translation is visible even after publishing. */
+export const CS_REVIEW_MARK = '[AI: ke kontrole rodilým mluvčím]';
+
 export interface DraftRequest { chunk: KnowledgeChunk; type: DraftType; sentenceIndex?: number; fact?: string }
 
 const Common = { topic: TopicSchema, title: L10nSchema, summary: L10nSchema };
@@ -41,7 +44,8 @@ export async function buildDraft(request: DraftRequest, llm: LlmConfig, system: 
   if (result.ok) {
     const { topic, title, summary, ...rest } = result.data;
     const config = 'body' in rest ? { body: rest.body } : { questions: [rest.question] };
-    const mission = MissionSchema.safeParse({ ...base, topic, title, summary, config });
+    const marked = { ...summary, cs: `${summary.cs} ${CS_REVIEW_MARK}` };
+    const mission = MissionSchema.safeParse({ ...base, topic, title, summary: marked, config });
     if (mission.success) return mission.data as Mission;
   }
   return mockDraft(base, fact, chunk.title);

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { KnowledgeChunk } from '../../pipelines/knowledge';
 import { MissionSchema } from '../shared/schemas';
-import { buildDraft } from './drafts';
+import { buildDraft, CS_REVIEW_MARK } from './drafts';
 import { MAX_EXCERPT_CHARS } from './llm';
 
 // Synthetic chunk written for the test. Not organizer material.
@@ -48,6 +48,7 @@ describe('buildDraft', () => {
     expect(sent).not.toContain('Approve it by March');
     expect(draft).toMatchObject({ type: 'article', topic: 'hr', title: l('Plan vacation'), status: 'draft', origin: 'ai' });
     expect(draft.type === 'article' && draft.config.body.cs).toBe('Plan it in **January**. (cs)');
+    expect(draft.summary.cs).toBe(`When to plan (cs) ${CS_REVIEW_MARK}`);
   });
 
   it('sends only the first sentence when a chunk sentence holds two', async () => {
