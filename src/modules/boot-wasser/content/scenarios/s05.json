@@ -1,0 +1,68 @@
+{
+  "id": "s05",
+  "number": 5,
+  "title": "My Standards, Their Work",
+  "competency": "Delegation, letting go of individual-contributor habits.",
+  "anchors": [
+    "charan_2011",
+    "hill_2003",
+    "hersey_blanchard_1969",
+    "thompson_vecchio_2009"
+  ],
+  "you": "Team Lead.",
+  "situation": "Leo hands in his part of the package for tomorrow's 10:00 gate review with the chief engineer. It is correct but rough, a solid B−. Before your promotion you delivered this kind of work at A+ level. You could rewrite it tonight in two hours.",
+  "debrief": "The hardest part of the first passage is not new skills but new work values: drawing satisfaction from someone else's growth instead of your own perfect output (Charan, Drotter & Noel, 2011). Situational leadership would suggest matching your involvement to Leo's level; that is a useful heuristic, though its empirical support is weak (Thompson & Vecchio, 2009). Option A wins today and costs you for years. Leo returns in Scenarios 11 and 13.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "leo",
+      "name": "Leo",
+      "position": "Engineer",
+      "details": "Eight months in the team, eager.",
+      "aliases": [
+        "Leo"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Rewrite it overnight",
+      "effects": {
+        "team": -2,
+        "standing": 1,
+        "result": 2
+      },
+      "energy": 3,
+      "outcome": "The chief engineer is impressed. Leo sees the final version and stops taking initiative.",
+      "flag": "LEO_DEPENDENT"
+    },
+    {
+      "id": "B",
+      "label": "Coach two or three key edits",
+      "description": "Spend 20 minutes on the two most important improvements and let Leo make them.",
+      "effects": {
+        "team": 2,
+        "standing": -1,
+        "result": 1
+      },
+      "energy": 2,
+      "outcome": "The package goes out at A− level. In the review, the chief engineer asks you about a weak chart, not Leo.",
+      "flag": "LEO_GROWING"
+    },
+    {
+      "id": "C",
+      "label": "Send it as is",
+      "description": "Let Leo own the result and debrief next week.",
+      "effects": {
+        "team": 1,
+        "standing": -2,
+        "result": -1
+      },
+      "energy": 0,
+      "outcome": "Leo feels trusted. The gate review asks uncomfortable questions, and you're the one in the room.",
+      "flag": "LEO_GROWING"
+    }
+  ],
+  "callbacks": []
+}

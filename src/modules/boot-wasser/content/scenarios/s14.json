@@ -1,0 +1,82 @@
+{
+  "id": "s14",
+  "number": 14,
+  "title": "Silo or Company",
+  "competency": "Enterprise perspective, cross-functional leadership.",
+  "anchors": [
+    "charan_2011"
+  ],
+  "you": "Senior Manager.",
+  "situation": "Sarah: \"If you lend me Alex for three months, we save the launch.\" If you say yes, your department will very likely miss its quarterly target.",
+  "debrief": "Higher passages require an enterprise perspective rather than optimising your own area (Charan, Drotter & Noel, 2011). Option C is the mature compromise, but it depends on the goodwill you built earlier.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "sarah",
+      "name": "Sarah",
+      "position": "Peer senior manager, battery integration",
+      "details": "Her launch is at risk.",
+      "aliases": [
+        "Sarah"
+      ]
+    },
+    {
+      "id": "alex",
+      "name": "Alex",
+      "position": "Your top performer",
+      "details": "Essential to your quarterly targets.",
+      "aliases": [
+        "Alex"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Protect your numbers and refuse",
+      "effects": {
+        "team": 1,
+        "standing": -2,
+        "result": 1
+      },
+      "energy": 0,
+      "outcome": "Your department hits its target. The launch slips, and the executive team notes that you think in silos."
+    },
+    {
+      "id": "B",
+      "label": "Lend Alex immediately, no conditions",
+      "effects": {
+        "team": -2,
+        "standing": 2,
+        "result": -2
+      },
+      "energy": 0,
+      "outcome": "Sarah is grateful. Your team has to absorb Alex's work with no relief."
+    },
+    {
+      "id": "C",
+      "label": "Lend Alex with adjusted targets",
+      "description": "Agree, on condition that you and Sarah jointly ask your VP to adjust your quarterly target, and that Alex gets visible credit.",
+      "effects": {
+        "team": -1,
+        "standing": 1,
+        "result": -1
+      },
+      "energy": 2,
+      "outcome": "The launch is saved. Your team still has to cover part of Alex's work."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "CONTROLLING_BURNED",
+      "options": [
+        "C"
+      ],
+      "set": {
+        "standing": 0,
+        "result": -2
+      },
+      "note": "The VP still remembers the Controlling escalation from your rushed dashboard roll-out and refuses to adjust the target."
+    }
+  ]
+}

@@ -46,7 +46,7 @@ Template facts (verified in this repo):
 - README: prerequisites, setup, run, URL, **test login**, known limitations.
 - Submission **Fri 4.12., 10:30**. The last commit before 10:30 counts. Repo public, or organizers added as collaborators.
 - Before submitting: clone into an empty folder and run it using only the README.
-- Open question for organizers: pre-built material. Boot & Wasser exists from before the event. Ask in the first break and write it in the README either way.
+- Pre-built material: the organizers confirmed on 3 Dec that it is allowed. Boot & Wasser exists from before the event; the README says so.
 
 ## 3. Stack and layout
 
@@ -129,7 +129,8 @@ export interface User { id: string; role: Role; displayName: string; unit?: stri
 export interface AppEvent {
   type: 'login' | 'mission_started' | 'mission_completed' | 'level_passed' | 'level_failed'
       | 'meeting_verified' | 'rating' | 'reminder_sent'
-      | 'assistant_asked';         // payload: { missionId, questionIndex }, never free text
+      | 'assistant_asked'          // payload: { missionId, questionIndex }, never free text
+      | 'assistant_no_answer';     // payload: { topic }, the question normalized (no stop words, max 60 chars)
   userId: string; missionId?: string; levelId?: string; at: string;
   payload?: Record<string, unknown>;
 }
@@ -173,6 +174,8 @@ Rules of the learning design: every mission is at most 5 minutes (`estMinutes <=
 
 Contract change #40 (`contract` PR): `sources`, `status`, `origin` on missions and the event `'assistant_asked'`. The unlock logic treats drafts like hidden missions.
 
+Contract change #79 (`contract` PR): the event `'assistant_no_answer'` with `payload: { topic }`. The server logs it when the assistant finds no answer; HR sees topics that at least 2 different people asked (`GET /api/hr/missing-topics`).
+
 Every area works against `config/journeys/sample.json` until real content arrives. Contract changes only by PR with label `contract` and lead approval, because they break everybody else.
 
 API surface (the server person owns it, others mock it until it exists):
@@ -190,6 +193,7 @@ POST /api/events                      analytics events
 GET  /api/meeting/token               own QR payload and 6-digit code
 POST /api/meeting/verify              { missionId, scanned } -> completes the meeting mission
 GET  /api/dashboard/hr    (hr)        cohort, stuck leaders, content quality
+GET  /api/hr/missing-topics (hr, admin) unanswered assistant topics asked by >= 2 people -> { topic, count, lastAsked }[]
 GET  /api/dashboard/management (manager)  aggregates only, k >= 5
 POST /api/assistant                   { question, locale, context? } -> { answer, sources[], mode: 'llm' | 'retrieval' }
 POST /api/admin/drafts    (admin, hr) { sourceId, sentenceIndex | fact, type } -> Mission (status 'draft', origin 'ai')
@@ -281,7 +285,7 @@ Work on branch <area>/<name>. When done, run build and tests and open a PR "Clos
 
 Draft, 3 minutes:
 
-1. Login as new leader, answer 3 onboarding questions (first-time, production). Path appears, personalized.
+1. Login as new leader (profile first-time, production, set by HR; no questions). Path appears, personalized.
 2. Do a short task, a mini-game ('Who do I call?') and a quiz. XP animation, level test, level unlock.
 3. Open the scenario mission (Meister): play three scenarios, show boat metrics and debrief.
 4. Meeting mission: scan the HRBP's QR code (second device), mission completes. Say: real meetings become part of the journey.

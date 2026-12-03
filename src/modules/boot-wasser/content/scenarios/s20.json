@@ -1,0 +1,112 @@
+{
+  "id": "s20",
+  "number": 20,
+  "title": "The Andon Pull Before Shift End",
+  "competency": "Psychological safety under time pressure, quality vs. output.",
+  "anchors": [
+    "edmondson_1999",
+    "edmondson_2018",
+    "liker_2004"
+  ],
+  "you": "Meister, 45 operators in four groups.",
+  "situation": "Twenty minutes before the end of the late shift. You are already 12 vehicles behind because of a supplier delay. The andon at final trim lights up: Filip has pulled it. The line will stop at the next fixed position unless the problem is resolved. You see a slight trim misalignment. It might pass, or it might cause expensive rework downstream.",
+  "debrief": "In the Toyota logic, stopping to fix a problem is expected, not a disruption (Liker, 2004). How a Meister reacts in those first 30 seconds teaches 45 people whether speaking up is safe (Edmondson, 2018). Option D is the pragmatic middle path that many experienced Meister actually choose. It protects Filip but leaves the cause open until morning.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "filip",
+      "name": "Filip",
+      "position": "Operator at final trim",
+      "details": "Relatively new, conscientious.",
+      "aliases": [
+        "Filip"
+      ]
+    },
+    {
+      "id": "radka",
+      "name": "Radka",
+      "position": "Production manager, your boss",
+      "aliases": [
+        "Radka",
+        "production manager"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Snap at Filip and restart",
+      "description": "\"We're 12 cars down. Don't pull it for something this small!\"",
+      "effects": {
+        "team": -3,
+        "standing": 1,
+        "result": 1
+      },
+      "energy": 0,
+      "delayed": {
+        "effects": {
+          "result": -2
+        },
+        "when": "Three days later",
+        "outcome": "Three days later. Final inspection finds a batch of trim defects. Nobody on the line pulled the andon."
+      },
+      "outcome": "The line restarts. You recover four cars before the end of the shift. Filip doesn't look at you.",
+      "flag": "ANDON_FEAR"
+    },
+    {
+      "id": "B",
+      "label": "Thank Filip and contain the problem",
+      "description": "Thank him openly, check with Quality whether it's a one-off or a drifting fixture, log the stop and restart once the cause is contained.",
+      "effects": {
+        "team": 2,
+        "standing": -1,
+        "result": -1
+      },
+      "energy": 2,
+      "outcome": "The shift misses its target by two more vehicles, and the production manager calls. You have stopped a recurring defect, and the whole shift has seen that \"quality first\" is real."
+    },
+    {
+      "id": "C",
+      "label": "Fix it yourself without logging",
+      "description": "Push the trim part into place yourself and restart without informing Quality.",
+      "effects": {
+        "team": -1,
+        "standing": 1,
+        "result": 1
+      },
+      "energy": 1,
+      "delayed": {
+        "effects": {
+          "result": -1
+        },
+        "when": "Night shift",
+        "outcome": "Night shift. The same misalignment, every few cars. The fixture was drifting all along."
+      },
+      "outcome": "You push the part into place yourself and restart. Nobody else needs to know."
+    },
+    {
+      "id": "D",
+      "label": "Let it run with a hold tag",
+      "description": "Thank Filip, tag the vehicle for rework, log the stop and have Quality look at the fixture in the morning.",
+      "effects": {
+        "team": 1,
+        "standing": 0,
+        "result": -1
+      },
+      "energy": 1,
+      "outcome": "The line keeps moving and the case is documented. Rework downstream costs money, and the fixture keeps drifting until morning."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "RADKA_TRUSTS",
+      "options": [
+        "B"
+      ],
+      "set": {
+        "standing": 0
+      },
+      "note": "Because you once brought Radka data instead of an ultimatum, she backs your decision."
+    }
+  ]
+}

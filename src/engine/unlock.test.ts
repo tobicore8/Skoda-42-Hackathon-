@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { JourneySchema } from '../shared/schemas';
 import type { Journey, Mission, Progress } from '../shared/types';
-import { emptyProgress, journeyState, missionStatus } from './unlock';
+import { emptyProgress, journeyState, leaderView, levelsWithoutTest, missionStatus } from './unlock';
 
 const l = (en: string) => ({ en, cs: en });
 const article = (id: string, extra: Partial<Mission> = {}): Mission => ({
@@ -108,5 +108,83 @@ describe('journeyState', () => {
     const s = journeyState(journey, progress(['a1', 'a2', 't1', 'b1', 't2'], { l1: passed, l2: passed }));
     expect(s.levels.map((lv) => lv.status)).toEqual(['passed', 'passed']);
     expect(s.next).toBeNull();
+  });
+});
+
+describe('personalization by audience', () => {
+  const personal: Journey = JourneySchema.parse({
+    id: 'j', title: l('J'),
+    levels: [{ id: 'l1', title: l('L1'), missionIds: ['a', 'shop', 'b'], finalTest: { missionIds: ['t'], passScore: 0.7, onFail: 'retry' } }],
+    missions: [
+      article('a'),
+      article('shop', { audience: { environment: ['production'] } }),
+      article('b', { requires: ['shop'], audience: { experience: ['first', 'experienced'] } }),
+      article('t'),
+    ],
+  });
+  const ids = (p: Progress) => journeyState(personal, p).levels[0].missions.map((m) => m.id);
+
+  it('leaves out missions that do not match the profile', () => {
+    expect(ids(progress([]))).toEqual(['a', 'b']);
+    expect(ids({ ...progress([]), profile: { experience: 'first', environment: 'production' } })).toEqual(['a', 'shop', 'b']);
+  });
+
+  it('does not let a missing mission block those that require it', () => {
+    expect(missionStatus(personal, progress(['a']), 'b')).toBe('available');
+  });
+
+  it('reports a mission outside the audience as hidden', () => {
+    expect(missionStatus(personal, progress([]), 'shop')).toBe('hidden');
+  });
+});
+
+describe('leaderView', () => {
+  it('removes hidden and draft missions from missions, lessons and final tests', () => {
+    const j = structuredClone(journey);
+    j.missions.find((m) => m.id === 't2')!.status = 'draft';
+    j.missions.find((m) => m.id === 'b1')!.requires = ['a2', 'a3'];
+    const view = leaderView(j);
+    expect(view.missions.find((m) => m.id === 'b1')!.requires).toEqual(['a2']);
+    expect(view.missions.map((m) => m.id)).toEqual(['a1', 'a2', 't1', 'b1']);
+    expect(view.levels[0].missionIds).toEqual(['a1', 'a2']);
+    expect(view.levels[1].finalTest.missionIds).toEqual([]);
+    expect(j.missions).toHaveLength(6); // input untouched
+  });
+});
+
+describe('levelsWithoutTest', () => {
+  it('lists levels whose final test has no shown mission', () => {
+    expect(levelsWithoutTest(journey)).toEqual([]);
+    const j = structuredClone(journey);
+    j.missions.find((m) => m.id === 't2')!.status = 'draft';
+    j.levels[0].finalTest.missionIds = ['a3', 'missing'];
+    expect(levelsWithoutTest(j)).toEqual(['l1', 'l2']);
+  });
+});
+
+describe('levelsWithoutTest and personalization', () => {
+  it('flags a level whose test is empty for one profile', () => {
+    const l = (en: string) => ({ en, cs: en });
+    const m = (id: string, audience?: object) => ({ id, type: 'article', topic: 'hr', title: l(id), summary: l(id), xp: 10, estMinutes: 2, config: { body: l('x') }, ...(audience ? { audience } : {}) });
+    const journey = JourneySchema.parse({
+      id: 'j', title: l('J'),
+      levels: [
+        { id: 'ok', title: l('A'), missionIds: ['a'], finalTest: { missionIds: ['t'], passScore: 0.7, onFail: 'retry' } },
+        { id: 'office-only', title: l('B'), missionIds: ['b'], finalTest: { missionIds: ['to'], passScore: 0.7, onFail: 'retry' } },
+      ],
+      missions: [m('a'), m('t'), m('b'), m('to', { environment: ['office'] })],
+    });
+    expect(levelsWithoutTest(journey)).toEqual(['office-only']);
+  });
+
+  it('checks only the profiles the journey is meant for', () => {
+    const l = (en: string) => ({ en, cs: en });
+    const m = (id: string, audience?: object) => ({ id, type: 'article', topic: 'hr', title: l(id), summary: l(id), xp: 10, estMinutes: 2, config: { body: l('x') }, ...(audience ? { audience } : {}) });
+    const journey = JourneySchema.parse({
+      id: 'j', title: l('J'), audience: { environment: ['production'] },
+      levels: [{ id: 'shop', title: l('A'), missionIds: ['a'], finalTest: { missionIds: ['t'], passScore: 0.7, onFail: 'retry' } }],
+      missions: [m('a'), m('t', { environment: ['production'] })],
+    });
+    expect(levelsWithoutTest(journey)).toEqual([]);
   });
 });

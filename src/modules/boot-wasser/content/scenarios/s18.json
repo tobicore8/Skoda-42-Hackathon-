@@ -1,0 +1,102 @@
+{
+  "id": "s18",
+  "number": 18,
+  "title": "The Broken Rotation",
+  "competency": "Fairness among peers, moderating group norms.",
+  "anchors": [
+    "colquitt_2001"
+  ],
+  "you": "Teamsprecher.",
+  "situation": "Your group has an official two-hour station rotation to prevent repetitive strain. For a month, Zdeněk has taken the easy inspection station at the start of every shift and stayed there all day. Two younger operators take you aside at break: \"Why are we doing the overhead torque gun for four hours straight while Zdeněk sits at inspection?\"",
+  "debrief": "Where allocations are visible to everyone, informal exceptions undermine the group's sense of fairness (Colquitt, 2001). A transparent rule that applies to everyone takes the personal conflict out of enforcing it. Rotation also protects health, which makes it more than a matter of comfort.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "zdenek",
+      "name": "Zdeněk",
+      "position": "Operator",
+      "details": "20 years in the plant, informal leader of the group.",
+      "aliases": [
+        "Zdeněk"
+      ]
+    },
+    {
+      "id": "group9",
+      "name": "The group",
+      "position": "9 operators",
+      "details": "Increasingly frustrated, especially the younger ones.",
+      "aliases": [
+        "group"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Leave it, seniority counts",
+      "effects": {
+        "team": -2,
+        "standing": 0,
+        "result": 0
+      },
+      "energy": 0,
+      "delayed": {
+        "effects": {
+          "result": -1
+        },
+        "when": "A month later",
+        "outcome": "A month later. The rotation has quietly collapsed. Two skilled operators have asked to move to another line."
+      },
+      "outcome": "You tell the two operators that seniority counts. They walk off without a word."
+    },
+    {
+      "id": "B",
+      "label": "Call it out at the next team talk",
+      "description": "Say in front of the group that Zdeněk has to rotate like everyone else.",
+      "effects": {
+        "team": -1,
+        "standing": 1,
+        "result": -1
+      },
+      "energy": 1,
+      "outcome": "The Meister notices that you enforce the rules. Zdeněk feels humiliated and half of the veterans side with him."
+    },
+    {
+      "id": "C",
+      "label": "Private talk first, then a visible rotation board for everyone",
+      "description": "Ask Zdeněk privately whether there is a physical reason. If there is, route it officially through occupational health. Then put a rotation board on the wall that applies to everyone, yourself included.",
+      "effects": {
+        "team": 1,
+        "standing": -1,
+        "result": 0
+      },
+      "energy": 3,
+      "outcome": "Zdeněk keeps his dignity: he either rotates or gets an official exemption. He tells the Meister that the new Teamsprecher \"is making trouble\", and the veterans grumble for weeks.",
+      "flag": "ROTATION_RESET"
+    },
+    {
+      "id": "D",
+      "label": "Hand it to the Meister",
+      "effects": {
+        "team": -1,
+        "standing": -1,
+        "result": 1
+      },
+      "energy": 0,
+      "outcome": "The Meister restores the rotation by instruction. He also tells you this was your job."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "SNITCH_LABEL",
+      "options": [
+        "B",
+        "C"
+      ],
+      "add": {
+        "team": -1
+      },
+      "note": "The veterans already see you as the one who goes upstairs."
+    }
+  ]
+}

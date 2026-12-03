@@ -1,0 +1,105 @@
+{
+  "id": "s13",
+  "number": 13,
+  "title": "The Skip-Level Complaint",
+  "competency": "Respecting management layers, coaching managers.",
+  "anchors": [
+    "charan_2011"
+  ],
+  "you": "Senior Manager.",
+  "situation": "Ines asks for 15 minutes and closes the door: \"I don't want to get Leo into trouble, but he checks every single e-mail I send. Can you tell him to back off?\"",
+  "debrief": "When senior managers solve problems for their team leads, they break the pipeline instead of building it (Charan, Drotter & Noel, 2011). Coaching both preserves the layer and solves the problem, but it is slow.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "leo",
+      "name": "Leo",
+      "position": "Team lead reporting to you",
+      "aliases": [
+        "Leo"
+      ]
+    },
+    {
+      "id": "ines",
+      "name": "Ines",
+      "position": "Engineer in Leo's team",
+      "details": "Talented.",
+      "aliases": [
+        "Ines"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Step in yourself",
+      "description": "Tell Leo directly to stop micromanaging Ines.",
+      "effects": {
+        "team": -1,
+        "standing": 0,
+        "result": 1
+      },
+      "energy": 1,
+      "outcome": "Ines gets quick relief. Leo feels undermined, and Ines learns that she can bypass her boss."
+    },
+    {
+      "id": "B",
+      "label": "Send her back to Leo",
+      "description": "\"Please take this up with Leo directly.\"",
+      "effects": {
+        "team": -2,
+        "standing": 1,
+        "result": -1
+      },
+      "energy": 0,
+      "outcome": "Leo appreciates the support of his role. Ines stops speaking up, and three months later she applies elsewhere."
+    },
+    {
+      "id": "C",
+      "label": "Coach both, separately",
+      "description": "Coach Ines on how to raise it with Leo. Separately, explore Leo's delegation habits with him without revealing that Ines came to you.",
+      "effects": {
+        "team": 1,
+        "standing": 0,
+        "result": -1
+      },
+      "energy": 3,
+      "outcome": "It takes six weeks. Ines's project slows in the meantime."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "LEO_DEPENDENT",
+      "options": "all",
+      "add": {
+        "result": -1
+      },
+      "note": "Leo micromanages because he learned from you that the boss checks and fixes everything: you once rewrote his work overnight."
+    }
+  ],
+  "variants": {
+    "shopfloor": {
+      "you": "Production manager, final assembly.",
+      "situation": "Ines asks for 15 minutes and closes the door: \"I don't want to get Leo into trouble, but he checks every single thing I do at my station. Can you tell him to back off?\"",
+      "cast": [
+        {
+          "id": "leo",
+          "name": "Leo",
+          "position": "Meister reporting to you",
+          "aliases": [
+            "Leo"
+          ]
+        },
+        {
+          "id": "ines",
+          "name": "Ines",
+          "position": "Operator on Leo's shift",
+          "details": "Talented.",
+          "aliases": [
+            "Ines"
+          ]
+        }
+      ]
+    }
+  }
+}

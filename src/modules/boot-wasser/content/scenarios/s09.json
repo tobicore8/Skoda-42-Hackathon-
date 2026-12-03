@@ -1,0 +1,89 @@
+{
+  "id": "s09",
+  "number": 9,
+  "title": "The Coffee-Machine Decision",
+  "competency": "Communicating through formal channels, equal access to information.",
+  "anchors": [
+    "colquitt_2001",
+    "graen_uhlbien_1995"
+  ],
+  "you": "Team Lead.",
+  "situation": "On Thursday the programme brings a gate forward by three weeks. Tasks have to be redistributed, and someone will have to work a Saturday. At the coffee machine you sketch a new split with Sam, Maya and Leo in five minutes. Everyone there agrees. Karin and Tomasz weren't there.",
+  "debrief": "Informal channels quietly create an in-group with better information and better tasks (Graen & Uhl-Bien, 1995). Informational and procedural justice (Colquitt, 2001) depend on everyone getting the same information through the same channel. Formal communication is slower. That is its cost.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "coffee",
+      "name": "Sam, Maya, Leo",
+      "position": "Sit near you",
+      "details": "Always at the coffee machine.",
+      "aliases": [
+        "Sam",
+        "Maya",
+        "Leo"
+      ]
+    },
+    {
+      "id": "karin",
+      "name": "Karin",
+      "position": "Works part-time",
+      "details": "Off on Thursdays.",
+      "aliases": [
+        "Karin"
+      ]
+    },
+    {
+      "id": "tomasz",
+      "name": "Tomasz",
+      "position": "Based at the plant",
+      "details": "Joins remotely.",
+      "aliases": [
+        "Tomasz"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Lock it in, inform the rest via the old chat group",
+      "effects": {
+        "team": -2,
+        "standing": 0,
+        "result": 1
+      },
+      "energy": 0,
+      "outcome": "Karin and Tomasz get the least attractive tasks and the Saturday, and find out second-hand."
+    },
+    {
+      "id": "B",
+      "label": "Short formal meeting with everyone, then a written summary",
+      "effects": {
+        "team": 1,
+        "standing": 0,
+        "result": -1
+      },
+      "energy": 2,
+      "outcome": "The split is fairer and accepted. You lose a day, and the programme manager notices."
+    },
+    {
+      "id": "C",
+      "label": "Decide alone and send a formal e-mail",
+      "effects": {
+        "team": -1,
+        "standing": 1,
+        "result": 1
+      },
+      "energy": 1,
+      "outcome": "Clear and fast, and everyone gets the same information. Nobody had a say."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "DISTANT",
+      "enter": {
+        "team": -1
+      },
+      "note": "Because you switched to the managers' table for good, your team has stopped telling you things."
+    }
+  ]
+}

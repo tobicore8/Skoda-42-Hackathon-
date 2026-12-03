@@ -1,0 +1,56 @@
+{
+  "title": "Přemostěná pojistka",
+  "competency": "Vliv mezi kolegy na bezpečnost bez formální moci.",
+  "you": "Mluvčí týmu ve skupině 10 operátorů. Bez disciplinární pravomoci.",
+  "situation": "Porucha dopravníku dostala tvůj úsek čtyři minuty za takt. Vidíš, jak Petr zaklíní dvouruční bezpečnostní ovládání na lisu, aby ho mohl ovládat jednou rukou. Ušetří tím tři sekundy na cyklus. Nikdo nic neříká. Všichni chtějí splnit cíl směny.",
+  "debrief": "Bezpečnostní klima určuje to, co se toleruje pod časovým tlakem (Zohar, 2000). Jako mluvčí týmu nejsi nadřízený, ale jsi na lince nejviditelnější člověk. Možnost C působí jako nejlepší odpověď mezi kolegy, ale takové riziko se zpravidla musí nahlásit. Možnost D je to, co vyžadují pravidla – a společensky je nejdražší.",
+  "cast": {
+    "petr": {
+      "name": "Petr",
+      "position": "Operátor",
+      "details": "15 let na lince, rychlý, všemi oblíbený.",
+      "aliases": [
+        "Petr",
+        "Petra",
+        "Petrovi",
+        "Petrem"
+      ]
+    },
+    "meister": {
+      "name": "Mistr",
+      "position": "Tvůj vedoucí směny",
+      "aliases": [
+        "mistr",
+        "mistra",
+        "mistrovi",
+        "mistrem",
+        "Mistr"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Tentokrát to nechat být",
+      "outcome": "Úsek dožene takt. Nikdo neřekne ani slovo.",
+      "when": "Příští týden",
+      "later": "Příští týden. Dva mladší operátoři okopírovali Petrův klín. Jeden z nich si pohmoždí ruku. Vyšetřování zjistí, že o přemostění všichni věděli – a že to věděl i mluvčí týmu."
+    },
+    "B": {
+      "label": "Nahlásit Petra mistrovi, aniž bys s ním předtím mluvil/a",
+      "outcome": "Mistr okamžitě zasáhne. Na lince jsi teď „bonzák“ a lidé ti přestanou říkat o problémech."
+    },
+    "C": {
+      "label": "Promluvit s Petrem jako kolega a nechat to tak",
+      "description": "„Petře, vyndej ten klín. Kvůli čtyřem minutám nebudeme riskovat ruku. Mistrovi řeknu, že nás zdržel dopravník.“",
+      "outcome": "Petr zabručí a klín vytáhne. Úsek dokončí směnu mírně za taktem.",
+      "when": "Bezpečnostní audit",
+      "later": "Bezpečnostní audit. Záznam lisu ukazuje přemostění v den, kdy jsi měl/a směnu. Na přímou otázku přiznáš, že jsi o tom věděl/a a nenahlásil/a to."
+    },
+    "D": {
+      "label": "Promluvit s Petrem a nahlásit riziko",
+      "description": "Přiměj Petra vyndat klín. Pak řekni mistrovi, že ovládání lisu jde přemostit a že k tomu žene časový tlak z poruchy dopravníku – aniž bys to stavěl/a na Petrovi osobně.",
+      "outcome": "Údržba doplní na lis kontrolu proti manipulaci. Někteří kolegové mají přesto pocit, že jsi šel/šla nahoru."
+    }
+  },
+  "callbacks": {}
+}

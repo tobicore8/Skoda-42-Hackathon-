@@ -10,9 +10,16 @@ const env = {
 };
 
 describe('buildSeedUsers', () => {
+  it('gives every test leader the profile HR would set', () => {
+    const profiles = Object.fromEntries(buildSeedUsers(env).filter((u) => u.role === 'leader').map((u) => [u.id, u.profile]));
+    expect(profiles['user-leader']).toEqual({ experience: 'first', environment: 'office' });
+    expect(profiles['user-meister']).toEqual({ experience: 'first', environment: 'production' });
+    expect(profiles['user-demo']).toEqual({ experience: 'first', environment: 'production' });
+  });
+
   it('creates one login per role with hashed passwords', () => {
     const users = buildSeedUsers(env);
-    expect(users.map((u) => u.role)).toEqual(['leader', 'hr', 'manager', 'admin']);
+    expect(users.map((u) => u.role)).toEqual(['leader', 'hr', 'manager', 'admin', 'leader', 'leader', 'leader']);
     const hr = users.find((u) => u.role === 'hr')!;
     expect(hr.username).toBe('hr');
     expect(hr.passwordHash).not.toContain('p2');

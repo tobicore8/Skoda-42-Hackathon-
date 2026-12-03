@@ -1,9 +1,63 @@
 // Unlock rules for a journey. Pure functions, used by the server (to reject locked completions)
-// and by the web app (to draw the path). Personalization by audience is #19 and not applied here.
+// and by the web app (to draw the path). Missions whose audience does not match the profile are left out.
 import type { Journey, Level, Mission, Progress } from '../shared/types';
+import { matchesAudience } from './audience';
 
 /** Leaders never see hidden missions or drafts (status missing = published). */
 export const isShown = (m: Mission) => !m.hidden && m.status !== 'draft';
+
+/** Ids from a list that exist in the journey and are shown to leaders. */
+export const shownIds = (journey: Journey, ids: string[]): string[] =>
+  ids.filter((id) => {
+    const m = journey.missions.find((x) => x.id === id);
+    return m !== undefined && isShown(m);
+  });
+
+/** Ids from a list that this leader sees: shown to leaders and matching the profile (personalization, #19). */
+export const visibleIds = (journey: Journey, ids: string[], profile: Progress['profile']): string[] =>
+  shownIds(journey, ids).filter((id) => matchesAudience(journey.missions.find((m) => m.id === id)!.audience, profile));
+
+/**
+ * Lessons to look at again after a failed test: the ones on the same topic as the test missions. All lessons when none match.
+ * With a profile, only the missions this leader sees count.
+ */
+export function reviewLessons(journey: Journey, level: Level, profile?: Progress['profile']): string[] {
+  const ids = (list: string[]) => (profile ? visibleIds(journey, list, profile) : shownIds(journey, list));
+  const topicOf = (id: string) => journey.missions.find((m) => m.id === id)?.topic;
+  const testTopics = new Set(ids(level.finalTest.missionIds).map(topicOf));
+  const lessons = ids(level.missionIds);
+  const matching = lessons.filter((id) => testTopics.has(topicOf(id)));
+  return matching.length ? matching : lessons;
+}
+
+/**
+ * The journey as a leader sees it: hidden missions and drafts removed everywhere, so their content never leaves the server.
+ * A level's lists may end up empty, so the result does not always pass JourneySchema (min 1); do not re-validate it.
+ */
+export function leaderView(journey: Journey): Journey {
+  const shown = new Set(journey.missions.filter(isShown).map((m) => m.id));
+  const keep = (ids: string[]) => ids.filter((id) => shown.has(id));
+  return {
+    ...journey,
+    // Requirements on hidden missions never block (see computeLevel), so dropping them changes no unlock state.
+    missions: journey.missions.filter((m) => shown.has(m.id)).map((m) => (m.requires ? { ...m, requires: keep(m.requires) } : m)),
+    levels: journey.levels.map((l) => ({
+      ...l, missionIds: keep(l.missionIds), finalTest: { ...l.finalTest, missionIds: keep(l.finalTest.missionIds) },
+    })),
+  };
+}
+
+const PROFILES: Progress['profile'][] = (['first', 'experienced'] as const).flatMap((experience) =>
+  (['office', 'production'] as const).map((environment) => ({ experience, environment })));
+
+/**
+ * Ids of levels whose final test has no visible mission for some profile the journey is meant for. Such a level
+ * can never be passed by those leaders, so it blocks all later levels.
+ */
+export function levelsWithoutTest(journey: Journey): string[] {
+  const profiles = PROFILES.filter((p) => matchesAudience(journey.audience, p));
+  return journey.levels.filter((l) => profiles.some((p) => visibleIds(journey, l.finalTest.missionIds, p).length === 0)).map((l) => l.id);
+}
 
 export type MissionStatus = 'unknown' | 'hidden' | 'locked' | 'available' | 'done';
 /** open = lessons to do, test = lessons done and the final test waits, passed = final test passed. */
@@ -14,6 +68,8 @@ export interface LevelState {
   status: LevelStatus;
   missions: { id: string; status: MissionStatus }[];
   test: { id: string; status: MissionStatus }[];
+  /** After a failed test with onFail 'review': the lessons to go through first. Empty otherwise. */
+  review: string[];
 }
 export interface JourneyState { levels: LevelState[]; next: string | null }
 
@@ -44,9 +100,12 @@ function computeLevel(journey: Journey, p: Progress, index: number): LevelState 
   const byId = new Map(journey.missions.map((m) => [m.id, m]));
   const unlocked = levelUnlocked(journey, p, index);
   const isDone = (id: string) => id in p.completed;
-  const visible = (id: string) => byId.has(id) && isShown(byId.get(id)!);
-  // A hidden or draft mission can never be done, so it must not block the missions that require it.
-  const requiresDone = (id: string) => (byId.get(id)?.requires ?? []).filter(visible).every(isDone);
+  const visible = (id: string) => {
+    const m = byId.get(id);
+    return m !== undefined && isShown(m) && matchesAudience(m.audience, p.profile);
+  };
+  // A mission that is not shown to this leader cannot block the ones that require it.
+  const requiresDone = (id: string) => (byId.get(id)?.requires ?? []).every((r) => isDone(r) || !visible(r));
 
   // Lessons run in fixed order: each one needs the previous visible lesson to be done.
   let previousDone = true;
@@ -63,7 +122,8 @@ function computeLevel(journey: Journey, p: Progress, index: number): LevelState 
   });
 
   const status: LevelStatus = !unlocked ? 'locked' : levelPassed(p, level.id) ? 'passed' : lessonsDone ? 'test' : 'open';
-  return { id: level.id, status, missions, test };
+  const failed = p.levelResults[level.id]?.passed === false && level.finalTest.onFail === 'review';
+  return { id: level.id, status, missions, test, review: failed ? reviewLessons(journey, level, p.profile) : [] };
 }
 
 export function journeyState(journey: Journey, progress: Progress): JourneyState {
@@ -78,7 +138,7 @@ export function missionStatus(journey: Journey, progress: Progress, missionId: s
   if (!mission) return 'unknown';
   const index = journey.levels.findIndex((l) => l.missionIds.includes(missionId) || l.finalTest.missionIds.includes(missionId));
   if (index < 0) return 'unknown';
-  if (!isShown(mission)) return 'hidden';
+  if (!isShown(mission) || !matchesAudience(mission.audience, progress.profile)) return 'hidden';
   const level = computeLevel(journey, progress, index);
   return [...level.missions, ...level.test].find((m) => m.id === missionId)!.status;
 }

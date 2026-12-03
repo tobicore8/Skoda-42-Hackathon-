@@ -1,0 +1,66 @@
+{
+  "id": "s06",
+  "number": 6,
+  "title": "The Former Rival",
+  "competency": "Difficult conversations, managing disappointment.",
+  "anchors": [
+    "hill_2003",
+    "colquitt_2001"
+  ],
+  "you": "Team Lead.",
+  "situation": "Three weeks after your promotion, Hannah does the minimum. In meetings she crosses her arms and comments: \"Sure, let's see how that works in practice.\" Others are starting to pick up her tone.",
+  "debrief": "Unspoken resentment spreads. Option C fixes the result but damages perceived fairness for everyone else (Colquitt, 2001). Option B is the approach the literature favours, and it is the most expensive one here. Hannah returns as one of your team leads in Scenario 12.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "hannah",
+      "name": "Hannah",
+      "position": "Senior engineer",
+      "details": "Applied for the same role you got. Highly skilled, visibly disappointed.",
+      "aliases": [
+        "Hannah"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Wait it out",
+      "description": "Assume she needs a few months.",
+      "effects": {
+        "team": -1,
+        "standing": -1,
+        "result": -1
+      },
+      "energy": 0,
+      "flag": "HANNAH_CYNIC"
+    },
+    {
+      "id": "B",
+      "label": "Address it directly, one-on-one",
+      "description": "Acknowledge that she wanted the role, say you value her expertise, and set a clear line on behaviour in meetings.",
+      "effects": {
+        "team": 2,
+        "standing": -1,
+        "result": 0
+      },
+      "energy": 3,
+      "outcome": "The conversation is hard. Afterwards Hannah mentions to your boss that the \"new lead is confronting people\". Over the following weeks, however, the tone in meetings changes.",
+      "flag": "HANNAH_ALLY"
+    },
+    {
+      "id": "C",
+      "label": "Win her over with a prestige project",
+      "description": "Say nothing about the comments and hand her the most visible task.",
+      "effects": {
+        "team": -2,
+        "standing": 1,
+        "result": 1
+      },
+      "energy": 1,
+      "outcome": "The work is excellent. The rest of the team concludes that sarcasm gets rewarded.",
+      "flag": "HANNAH_NEUTRAL"
+    }
+  ],
+  "callbacks": []
+}

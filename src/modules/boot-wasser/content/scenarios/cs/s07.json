@@ -1,0 +1,47 @@
+{
+  "title": "Kamarád a vlajková loď",
+  "competency": "Férová rozhodnutí, přátelství v práci.",
+  "you": "Vedoucí týmu.",
+  "situation": "Musíš nominovat jednoho člověka na šestiměsíční stáž v novém vlajkovém programu. Všichni vědí, že je to kariérní krok. Ben už dvakrát naznačil, že by moc rád jel.",
+  "debrief": "Vedoucí si nevědomky vytvářejí vnitřní skupiny a ty pak dostávají příležitosti (Graen & Uhl-Bien, 1995). Transparentní proces pomáhá přijmout i zklamání (Colquitt, 2001). Možnost A hned nebolí; zvýhodňování tě bude stát později, ve scénáři 16.",
+  "cast": {
+    "ben": {
+      "name": "Ben",
+      "position": "Inženýr, tvůj kamarád",
+      "details": "Tvůj kamarád už léta. Spolehlivý, oblíbený, zábavný.",
+      "aliases": [
+        "Ben",
+        "Bena",
+        "Benovi",
+        "Benem"
+      ]
+    },
+    "jana": {
+      "name": "Jana",
+      "position": "Inženýrka",
+      "details": "Odborně nejsilnější v tvém týmu. Přímá, neoblíbená a tobě osobně připadá vyčerpávající.",
+      "aliases": [
+        "Jana",
+        "Janu",
+        "Janě",
+        "Janou"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Nominovat Bena",
+      "outcome": "Sociální jádro týmu Benovi přeje. Hlavní inženýr vlajkového programu se později ptá, proč jsi neposlal/a svého nejlepšího člověka."
+    },
+    "B": {
+      "label": "Nominovat Janu",
+      "outcome": "Tým vlajkového programu je nadšený. Ben je dotčený a v týmu se reptá, že „jde vždycky jen o techniku“."
+    },
+    "C": {
+      "label": "Nejdřív zveřejnit kritéria",
+      "description": "Před rozhodnutím ohlas týmu kritéria výběru a rozhodni se otevřeně podle nich.",
+      "outcome": "Místo dostane Jana a tým rozhodnutí přijme. Tvůj šéf se ptá, proč jednoduchá nominace trvala tři týdny."
+    }
+  },
+  "callbacks": {}
+}

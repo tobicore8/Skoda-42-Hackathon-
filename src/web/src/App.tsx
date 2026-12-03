@@ -1,16 +1,21 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { MissingTopicsPanel } from './hr/MissingTopicsPanel';
+import { ManagementDashboard } from './dashboard/ManagementDashboard';
+import { MyCode } from './meeting/MyCode';
 import { AssistantPanel } from './assistant/AssistantChat';
+import { HrDashboard } from './hr/HrDashboard';
+import { Illustration } from './components/Illustration';
 import { JourneyList } from './journey/JourneyList';
+import { roleHome } from './role';
 
 export function App() {
   return (
     <I18nProvider>
       <SkipLink />
-      <div className="topbar"><LanguageSwitch /></div>
       <Screens />
     </I18nProvider>
   );
@@ -34,7 +39,15 @@ function Screens() {
   }, []);
 
   if (checking) return null;
-  return user ? <Home user={user} onLogout={() => { clearToken(); setUser(null); }} /> : <Login onLogin={setUser} />;
+  if (user) {
+    return <Home user={user} onLogout={() => { clearToken(); setUser(null); }} />;
+  }
+  return (
+    <>
+      <div className="topbar"><LanguageSwitch /></div>
+      <Login onLogin={setUser} />
+    </>
+  );
 }
 
 function Login({ onLogin }: { onLogin: (user: User) => void }) {
@@ -57,6 +70,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
     <div className="page">
       <main id="main" className="card">
         <h1 className="brand">{t('app.name')}</h1>
+        <Illustration name="login-hero" className="illustration illustration-hero" />
         <h2>{t('login.title')}</h2>
         <form onSubmit={submit} className="form">
           <label>
@@ -71,65 +85,126 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
           <button type="submit" className="button">{t('login.submit')}</button>
         </form>
       </main>
-      <footer className="footer">{t('login.footer')}</footer>
+      <footer className="footer footer-duck">
+        <Illustration name="duck" className="illustration illustration-duck" />
+        <span>{t('login.footer')}</span>
+      </footer>
     </div>
   );
 }
 
 function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
-  const { t, l10n } = useT();
-  const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
+  const { t } = useT();
+  const home = roleHome(user.role);
+  const [adminOpen, setAdminOpen] = useState(home === 'admin');
   const [openJourney, setOpenJourney] = useState<string | null>(null);
-  const [adminOpen, setAdminOpen] = useState(false);
-
-  useEffect(() => {
-    fetchJourneys().then(setJourneys).catch(() => setJourneys([]));
-  }, []);
-
-  if (adminOpen) {
-    return (
-      <div className="page">
-        <main id="main" className="card wide path-card">
-          <AdminPage onBack={() => setAdminOpen(false)} />
-        </main>
-      </div>
-    );
-  }
-
-  if (openJourney) {
-    return (
-      <div className="page">
-        <main id="main" className="card wide path-card">
-          <JourneyList journeyId={openJourney} onBack={() => setOpenJourney(null)} />
-        </main>
-        <AssistantPanel />
-      </div>
-    );
-  }
+  const [hrOpen, setHrOpen] = useState(false);
+  const [choosingJourney, setChoosingJourney] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
 
   return (
+    <div className="app-shell">
+      <header className="app-header">
+        <strong className="header-brand">{t('app.name')}</strong>
+        <div className="header-user">
+          <span>{user.displayName} <span className="role-badge">{t(`role.${user.role}`)}</span></span>
+          <LanguageSwitch />
+          <button type="button" className="button secondary small" aria-pressed={codeOpen} onClick={() => setCodeOpen((open) => !open)}>{t('meeting.myCode')}</button>
+          <button type="button" className="button secondary small" onClick={onLogout}>{t('home.logout')}</button>
+        </div>
+      </header>
+      {codeOpen && (
+        <div className="page"><main id="main" className="card"><MyCode onBack={() => setCodeOpen(false)} /></main></div>
+      )}
+      {!codeOpen && home === 'journey' && (
+        openJourney
+          ? <JourneyScreen journeyId={openJourney} onBack={() => { setOpenJourney(null); setChoosingJourney(true); }} />
+          : <LeaderHome onOpen={setOpenJourney} autoOpen={!choosingJourney} />
+      )}
+      {!codeOpen && home === 'hr-dashboard' && <HrScreen role={user.role}><MissingTopicsPanel /></HrScreen>}
+      {!codeOpen && home === 'management-dashboard' && <div className="page"><main id="main" className="card wide"><ManagementDashboard /></main></div>}
+      {!codeOpen && home === 'admin' && (
+        adminOpen
+          ? <div className="page"><main id="main" className="card wide path-card"><AdminPage onBack={() => setAdminOpen(false)} /></main></div>
+          : hrOpen
+            ? <HrScreen role={user.role} onBack={() => setHrOpen(false)} />
+            : <AdminHome onOpen={() => setAdminOpen(true)} onOpenHr={() => setHrOpen(true)} />
+      )}
+    </div>
+  );
+}
+
+function JourneyScreen({ journeyId, onBack }: { journeyId: string; onBack: () => void }) {
+  return (
     <div className="page">
-      <main id="main" className="card">
-        <h1 className="brand">{t('app.name')}</h1>
-        <p>
-          {t('home.signedInAs')} <strong>{user.displayName}</strong> ({t(`role.${user.role}`)})
-        </p>
-        <h2>{t('home.journeys')}</h2>
-        {journeys?.length === 0 && <p>{t('home.empty')}</p>}
-        <ul>
-          {journeys?.map((j) => (
-            <li key={j.id}>
-              {l10n(j.title)}{' '}
-              <button type="button" className="button small" onClick={() => setOpenJourney(j.id)}>{t('home.open')}</button>
-            </li>
-          ))}
-        </ul>
-        {user.role === 'admin' && (
-          <button type="button" className="button" onClick={() => setAdminOpen(true)}>{t('home.admin')}</button>
-        )}{' '}
-        <button type="button" className="button secondary" onClick={onLogout}>{t('home.logout')}</button>
+      <main id="main" className="card wide path-card">
+        <JourneyList journeyId={journeyId} onBack={onBack} />
       </main>
       <AssistantPanel />
     </div>
   );
 }
+
+// Leaders land straight in their journey (daily sprint, #31). After 'Back' they see the list.
+function LeaderHome({ onOpen, autoOpen }: { onOpen: (id: string) => void; autoOpen: boolean }) {
+  const { t, l10n } = useT();
+  const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title' | 'audience'>[] | null>(null);
+
+  useEffect(() => {
+    fetchJourneys().then((list) => {
+      setJourneys(list);
+      const preferred = list.find((journey) => !journey.audience) ?? list[0];
+      if (autoOpen && preferred) onOpen(preferred.id);
+    }).catch(() => setJourneys([]));
+  }, []);
+
+  return (
+    <div className="page">
+      <main id="main" className="card">
+        <h1 className="brand">{t('app.name')}</h1>
+        <h2>{t('home.journeys')}</h2>
+        {journeys?.length === 0 && (
+          <div className="empty-state">
+            <Illustration name="empty-journeys" className="illustration illustration-empty" />
+            <p>{t('home.empty')}</p>
+          </div>
+        )}
+        <ul>
+          {journeys?.map((j) => (
+            <li key={j.id}>
+              {l10n(j.title)}{' '}
+              <button type="button" className="button small" onClick={() => onOpen(j.id)}>{t('home.open')}</button>
+            </li>
+          ))}
+        </ul>
+      </main>
+      <AssistantPanel />
+    </div>
+  );
+}
+
+function HrScreen({ role, onBack, children }: { role: User['role']; onBack?: () => void; children?: ReactNode }) {
+  return (
+    <div className="page">
+      <main id="main" className="card wide path-card">
+        <HrDashboard role={role} onBack={onBack} />
+        {children}
+      </main>
+    </div>
+  );
+}
+
+function AdminHome({ onOpen, onOpenHr }: { onOpen: () => void; onOpenHr: () => void }) {
+  const { t } = useT();
+  return (
+    <div className="page">
+      <main id="main" className="card">
+        <h1 className="brand">{t('admin.title')}</h1>
+        <button type="button" className="button" onClick={onOpen}>{t('home.admin')}</button>{' '}
+        <button type="button" className="button" onClick={onOpenHr}>{t('home.hr')}</button>
+        <MissingTopicsPanel />
+      </main>
+    </div>
+  );
+}
+

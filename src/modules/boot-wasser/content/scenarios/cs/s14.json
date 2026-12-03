@@ -1,0 +1,49 @@
+{
+  "title": "Silo, nebo firma",
+  "competency": "Celofiremní perspektiva, vedení napříč útvary.",
+  "you": "Senior manažer.",
+  "situation": "Sarah: „Když mi na tři měsíce půjčíš Alexe, zachráníme náběh.“ Když řekneš ano, tvoje oddělení velmi pravděpodobně nesplní čtvrtletní cíl.",
+  "debrief": "Vyšší přechody vyžadují celofiremní perspektivu místo optimalizace vlastního písečku (Charan, Drotter & Noel, 2011). Možnost C je zralý kompromis, ale závisí na dobré vůli, kterou sis vybudoval/a dřív.",
+  "cast": {
+    "sarah": {
+      "name": "Sarah",
+      "position": "Senior manažerka pro integraci baterií",
+      "details": "Její náběh je ohrožený.",
+      "aliases": [
+        "Sarah"
+      ]
+    },
+    "alex": {
+      "name": "Alex",
+      "position": "Tvůj nejlepší člověk",
+      "details": "Nepostradatelný pro tvé čtvrtletní cíle.",
+      "aliases": [
+        "Alex",
+        "Alexe",
+        "Alexovi",
+        "Alexem",
+        "Alexovu"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Chránit svá čísla a odmítnout",
+      "outcome": "Tvoje oddělení cíl splní. Náběh se posune a vedení si poznamená, že myslíš v silech."
+    },
+    "B": {
+      "label": "Půjčit Alexe hned, bez podmínek",
+      "outcome": "Sarah je vděčná. Tvůj tým musí Alexovu práci vstřebat bez jakékoli úlevy."
+    },
+    "C": {
+      "label": "Půjčit Alexe s upravenými cíli",
+      "description": "Souhlas pod podmínkou, že ty a Sarah společně požádáte svého VP o úpravu tvého čtvrtletního cíle a že Alex dostane viditelné uznání.",
+      "outcome": "Náběh je zachráněn. Tvůj tým i tak musí převzít část Alexovy práce."
+    }
+  },
+  "callbacks": {
+    "CONTROLLING_BURNED": {
+      "note": "VP si ještě pamatuje eskalaci controllingu po tvém uspěchaném dashboardu a úpravu cíle odmítne."
+    }
+  }
+}

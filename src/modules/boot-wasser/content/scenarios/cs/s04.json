@@ -1,0 +1,46 @@
+{
+  "title": "Obědový stůl",
+  "competency": "Stanovení hranic, změna identity, budování sítě mezi rovnými.",
+  "you": "Čerstvě povýšený vedoucí týmu Exteriér (do minulého měsíce kolega v tomto týmu).",
+  "situation": "Druhý týden v roli. Ve 12:00 přijdou Sam a Maya: „Jdeme do jídelny? Slyšeli jsme něco o novém vedoucím oddělení.“ Ve stejnou chvíli ti napíše Claire: „Pár nás vedoucích jde spolu na oběd, přidáš se?“",
+  "debrief": "Hill (2003) popisuje, jak se noví manažeři kvůli emoční jistotě drží své staré identity mezi rovnými a jak podceňují význam sítě mezi svými novými kolegy na stejné úrovni. Žádná možnost není zadarmo, protože změna role sama něco stojí. Skutečná otázka je, jakou cenu zaplatíš a kdy.",
+  "cast": {
+    "sam_maya": {
+      "name": "Sam a Maya",
+      "position": "Tví nejbližší kolegové",
+      "details": "Tví nejbližší kolegové posledních tří let.",
+      "aliases": [
+        "Sam",
+        "Maya"
+      ]
+    },
+    "claire": {
+      "name": "Claire",
+      "position": "Vedoucí týmu Interiér",
+      "details": "Zkušená vedoucí sousedního týmu Interiér.",
+      "aliases": [
+        "Claire"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Jít se starým týmem",
+      "description": "Zůstaň jedním z party, ať si nikdo nemyslí, že ti povýšení stouplo do hlavy."
+    },
+    "B": {
+      "label": "Natrvalo přejít k vedoucím",
+      "description": "Zdvořile odmítni a od teď chodí na oběd s ostatními vedoucími týmů."
+    },
+    "C": {
+      "label": "Rozdělit a nastavit znovu",
+      "description": "Dnes jdi s Claire a zaveď pravidelný týmový oběd v pátek. Když se tam začne drbat, poslouchej, ale nepřidávej se.",
+      "outcome": "Sam a Maya cítí tvoje první „ne“. Trvá týdny, než nový rytmus začne působit normálně."
+    },
+    "D": {
+      "label": "Najíst se u stolu",
+      "description": "Řekni, že máš „moc práce“, a rozhodnutí se vyhni."
+    }
+  },
+  "callbacks": {}
+}

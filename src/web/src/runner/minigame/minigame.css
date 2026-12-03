@@ -1,35 +1,44 @@
-.minigame-grid {
-  display: grid;
-  gap: 0.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  list-style: none;
-  padding: 0;
-}
+/* Mini-game: cards on the left, destinations on the right (one column on narrow screens).
+   Square list cards and dashed drop zones (DESIGN 4, 5.3); state is shown by text and icons, not colour alone. */
+.minigame { display: flex; flex-direction: column; gap: var(--space); }
+.minigame > p { margin: 0; }
+.minigame-board { display: grid; gap: calc(var(--space) * 1.5); }
+@media (min-width: 800px) { .minigame-board { grid-template-columns: 1fr 1fr; align-items: start; } }
+.minigame-column { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.minigame-step { margin: 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-emerald); }
+.minigame-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
 
 .minigame-card,
 .minigame-destination {
-  width: 100%;
-  height: 100%;
-  min-height: 44px;
-  padding: 0.65rem 0.85rem;
-  text-align: left;
-  border-radius: var(--radius);
-  overflow-wrap: anywhere;
+  width: 100%; min-height: 56px; display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-start;
+  font: inherit; text-align: left; color: var(--color-text); border-radius: 0; overflow-wrap: anywhere;
+  padding: 0.85rem 1rem; transition: box-shadow var(--m-in) var(--ease-ui), background var(--m-in) var(--ease-ui);
 }
 
+.minigame-card {
+  background: var(--color-bg); border: 2px solid transparent; border-left: 4px solid var(--color-emerald);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); cursor: pointer;
+}
 .minigame-card[draggable='true'] { cursor: grab; }
-.minigame-card[aria-pressed='true'] { background: var(--color-electric); }
-.minigame-placement { display: block; font-weight: 400; }
+.minigame-card:hover { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25); }
+.minigame-card.selected { background: var(--color-emerald); color: var(--color-surface); border-color: var(--color-emerald); border-left-color: var(--color-electric); }
+.minigame-card.placed { box-shadow: none; border-color: var(--color-line); border-left-color: var(--color-line); }
+.minigame-card.placed .minigame-card-text { color: var(--color-muted); }
+.minigame-card-text { font-size: 0.95rem; line-height: 1.4; }
+.minigame-placement { font-size: 0.85rem; font-weight: 700; color: var(--color-emerald); }
+.minigame-card.selected .minigame-placement { color: var(--color-electric); }
 
-.minigame-destination {
-  display: grid;
-  align-content: start;
-  gap: 0.3rem;
-  font: inherit;
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 2px dashed var(--color-muted);
-}
+.minigame-destination { background: var(--color-surface); border: 2px dashed var(--color-border); }
+.minigame-destination.ready { border-style: solid; border-color: var(--color-emerald); cursor: pointer; }
+.minigame-destination.ready:hover { background: var(--color-bg); }
+.minigame-destination-label { display: flex; width: 100%; justify-content: space-between; gap: 0.5rem; font-weight: 700; color: var(--color-emerald); }
+.minigame-hint { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: var(--color-electric); color: var(--color-emerald); padding: 0.1rem 0.5rem; align-self: center; }
+.minigame-chip { font-size: 0.85rem; line-height: 1.35; padding: 0.35rem 0.6rem; background: var(--color-bg); border-left: 3px solid; width: 100%; }
+.minigame-chip.right { border-color: var(--color-emerald); color: var(--color-emerald); }
+.minigame-chip.wrong { border-color: var(--color-error); color: var(--color-error); }
 
-.minigame-destination[aria-disabled='false'] { cursor: pointer; border-style: solid; }
-.minigame-correct { color: var(--color-emerald); }
+.minigame-card:focus-visible,
+.minigame-destination:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); } /* the global ring, here because the cards set their own box-shadow */
+.minigame-status { margin: 0; font-weight: 600; }
+.minigame > .button { align-self: flex-start; }
+@media (prefers-reduced-motion: reduce) { .minigame-card, .minigame-destination { transition: none; } }
