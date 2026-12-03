@@ -1,0 +1,4 @@
+{
+  "comment": "Example first names used in the organizer material. They are replaced with [name] in data/processed/. Emails and phone numbers are masked anyway.",
+  "words": ["Peter"]
+}
