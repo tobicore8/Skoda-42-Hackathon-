@@ -61,6 +61,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Scenario mission: plays 3 scenarios of the team lead or Meister chapter with the boat; a capsized boat gives less XP and can be replayed | Done | #15 |
 | Scenario 'The Leadership Dilemma' (pack `leadership-dilemma`): three days, three issues at once, pick what comes first, meters and lessons show the consequences. Level 3 test of 'First 90 days' (boss level), office leaders | Done | - |
 | Scenario 'Spot the Hazard' (pack `safety-walk`): interactive flat-vector floorplan walk with 5 safety and compliance hazards (shop floor and office), visual fix states and takeaways. Level 1 test of 'First 90 days' and Level 1 of 'Production leader' | Done | #107 |
+| Scenario 'First tough feedback' (pack `feedback-coach`): practise a constructive handover conversation and see clarity and trust change with each choice | Done | #108 |
 | Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
 | Mini-games (match and sort) | Done | #34 |
 | Meeting mission: scan the other person's QR code or type their 6-digit code; the mission cannot be completed without it | Done | #33 |
@@ -134,6 +135,7 @@ make run
 
 - URL: http://localhost:5173 (the API runs on http://localhost:3001; the web app forwards `/api` to it). To move the API, set `PORT` in `.env`. The web port 5173 is fixed: if a port is busy, you get an error, so stop the other program and run `make run` again
 - Showroom mode: set `APP_UNLOCK_ALL=true` in `.env` (or the shell) to unlock every published mission, including audience-specific content, later levels and final tests, for testing or a free-roam showroom. Draft and hidden missions stay unavailable, and meeting missions still require verification. Leave it `false` for normal progression, personalization and the live demo route.
+- To try the feedback game directly in showroom mode, sign in as `leader`, open **First 90 days → Culture and values → First tough feedback**, and choose one phrase per step. In normal progression it follows the Level 3 meeting mission.
 - Test login: `leader` / `changeme`. All roles are listed under [Roles and test logins](#roles-and-test-logins).
 - Leaders land on a general journey when one is available. Its daily sprint shows up to three upcoming tasks, the daily goal and the streak. Start or continue the sprint to open the next task. Below it, the topic dashboard shows the ten leadership topics of the brief with progress; a topic lists its missions (locked ones still open in path order). **Show the whole path** switches to the level path. The journey list is available via Back.
 - Demo route and release smoke checklist: [docs/DEMO.md](docs/DEMO.md).

@@ -64,7 +64,8 @@
         "reflect-conflict",
         "scenario-conflict-shift",
         "scenario-conflict-office",
-        "meeting-hrbp"
+        "meeting-hrbp",
+        "scenario-feedback-coach"
       ],
       "finalTest": {
         "missionIds": [
@@ -1204,6 +1205,30 @@
       "sources": [
         "problem-and-conflict-resolution-in-the-team/narration-2"
       ]
+    },
+    {
+      "id": "scenario-feedback-coach",
+      "type": "scenario",
+      "topic": "culture",
+      "title": {
+        "en": "First tough feedback",
+        "cs": "První náročná zpětná vazba"
+      },
+      "summary": {
+        "en": "Practise giving constructive feedback after two late shift handovers.",
+        "cs": "Vyzkoušejte si, jak dát konstruktivní zpětnou vazbu po dvou opožděných předáních směny."
+      },
+      "xp": 15,
+      "estMinutes": 3,
+      "audience": {
+        "experience": ["first", "experienced"],
+        "environment": ["office", "production"]
+      },
+      "config": {
+        "packId": "feedback-coach",
+        "role": "team-lead",
+        "chapterId": "handover"
+      }
     },
     {
       "id": "meeting-hrbp",
