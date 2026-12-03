@@ -80,7 +80,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   if (openJourney) {
     return (
       <div className="page">
-        <main className="card wide">
+        <main className="card wide path-card">
           <JourneyList journeyId={openJourney} onBack={() => setOpenJourney(null)} />
         </main>
       </div>

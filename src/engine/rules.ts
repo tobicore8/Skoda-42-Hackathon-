@@ -2,6 +2,7 @@
 // The server calls applyCompletion when a mission is finished. #30 calls awardBadges after a level test.
 import type { Journey, Mission, Progress } from '../shared/types';
 import { recordCompletion, type CompletionResult } from './progress';
+import { isShown } from './unlock';
 
 /** Scenario score at or above this counts as "survived" (the boat stayed afloat). */
 export const SURVIVED_SCORE = 0.5;
@@ -69,7 +70,7 @@ export function awardBadges(progress: Progress, journey: Journey): Progress {
   const byId = new Map(journey.missions.map((m) => [m.id, m]));
   const done = Object.entries(progress.completed).flatMap(([id, c]) => (byId.has(id) ? [{ mission: byId.get(id)!, completion: c }] : []));
   const doneTypes = new Set(done.map((d) => d.mission.type));
-  const journeyTypes = new Set(journey.missions.filter((m) => !m.hidden).map((m) => m.type));
+  const journeyTypes = new Set(journey.missions.filter(isShown).map((m) => m.type));
 
   const rules: Record<BadgeId, boolean> = {
     'first-mission': done.length > 0,

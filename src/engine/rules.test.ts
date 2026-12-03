@@ -113,6 +113,15 @@ describe('badges', () => {
     expect(run([['m1', { seconds: 1 }, DAY1]], three).badges).toContain('all-types');
   });
 
+  it('ignores draft missions for all-types', () => {
+    const withVideo = (status: 'draft' | 'published') =>
+      ({ ...journey, missions: [...missions, { ...mission('v1', 'video'), status }] }) as Journey;
+    const done = run([['a1', { seconds: 1 }, DAY1], ['q1', { seconds: 1 }, DAY1], ['s1', { seconds: 1 }, DAY1], ['m1', { seconds: 1 }, DAY1]]);
+    const p = { ...done, badges: [] };
+    expect(awardBadges(p, withVideo('draft')).badges).toContain('all-types');
+    expect(awardBadges(p, withVideo('published')).badges).not.toContain('all-types');
+  });
+
   it('awards streak-3 on the third day in a row', () => {
     const two = run([['a1', { seconds: 1 }, DAY1], ['q1', { seconds: 1 }, DAY2]]);
     expect(two.badges).not.toContain('streak-3');
