@@ -60,6 +60,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Discovery task renderer (hint lowers the XP to 60%) | Done | #14 |
 | Scenario mission: plays 3 scenarios of the team lead or Meister chapter with the boat; a capsized boat gives less XP and can be replayed | Done | #15 |
 | Scenario 'The Leadership Dilemma' (pack `leadership-dilemma`): three days, three issues at once, pick what comes first, meters and lessons show the consequences. Level 3 test of 'First 90 days' (boss level), office leaders | Done | - |
+| Scenario 'Spot the Hazard' (pack `safety-walk`): interactive flat-vector floorplan walk with 5 safety and compliance hazards (shop floor and office), visual fix states and takeaways. Level 1 test of 'First 90 days' and Level 1 of 'Production leader' | Done | #107 |
 | Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
 | Mini-games (match and sort) | Done | #34 |
 | Meeting mission: scan the other person's QR code or type their 6-digit code; the mission cannot be completed without it | Done | #33 |
