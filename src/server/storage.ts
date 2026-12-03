@@ -1,11 +1,12 @@
 // JSON file storage. Journeys are committed config, users are generated runtime data.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { JourneySchema } from '../shared/schemas';
-import type { Journey, User } from '../shared/types';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { JourneySchema, ProgressSchema } from '../shared/schemas';
+import type { Journey, Progress, User } from '../shared/types';
 
 export const JOURNEYS_DIR = 'config/journeys';
 export const USERS_FILE = 'data/runtime/users.json';
+export const PROGRESS_FILE = 'data/runtime/progress.json';
 
 /** A user as stored on disk. The password hash never leaves the server. */
 export interface StoredUser extends User { username: string; passwordHash: string }
@@ -50,3 +51,26 @@ export function readUsers(file: string): StoredUser[] {
 
 export const toPublicUser = ({ id, role, displayName, unit }: StoredUser): User =>
   (unit ? { id, role, displayName, unit } : { id, role, displayName });
+
+// Progress of all users in one file, keyed by "<userId>/<journeyId>". Fine for a demo-sized cohort.
+type ProgressFile = Record<string, Progress>;
+const progressKey = (userId: string, journeyId: string) => `${userId}/${journeyId}`;
+
+function readProgressFile(file: string): ProgressFile {
+  if (!existsSync(file)) return {};
+  return JSON.parse(readFileSync(file, 'utf8')) as ProgressFile;
+}
+
+export function readProgress(file: string, userId: string, journeyId: string): Progress | null {
+  const stored = readProgressFile(file)[progressKey(userId, journeyId)];
+  return stored ? ProgressSchema.parse(stored) : null;
+}
+
+/** Saves one user's progress. Writes a temp file and renames it, so a crash cannot leave half a file. */
+export function writeProgress(file: string, progress: Progress): void {
+  const all = readProgressFile(file);
+  all[progressKey(progress.userId, progress.journeyId)] = progress;
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(`${file}.tmp`, JSON.stringify(all, null, 2));
+  renameSync(`${file}.tmp`, file);
+}

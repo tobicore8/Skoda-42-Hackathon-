@@ -41,7 +41,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | CS/EN language switch (UI text uses EN/CS keys already) | Planned | #4 |
 | Boot & Wasser module | Planned | #6 |
 | Journey path view with levels, locks and XP bar | Planned | #7 |
-| Mission runner, completion and unlock logic | Planned | #8 |
+| Mission runner, completion and unlock logic (mission types without a renderer show 'Mark as done') | Done | #8 |
 | XP, badges and streak engine | Planned | #9 |
 | Quiz renderer | Planned | #11 |
 | Article, video and podcast renderers | Planned | #12 |
@@ -117,8 +117,9 @@ TypeScript everywhere, one npm package.
 
 ```
 src/shared/     Data contract: types.ts and zod schemas.ts. Changes need lead approval.
-src/server/     Express API: login, journeys. Auth with node:crypto (scrypt, signed tokens).
-src/web/        React + Vite app. Login page and start page so far.
+src/engine/     Game rules as pure functions, used by server and web: unlock state, recording completions.
+src/server/     Express API: login, journeys, progress. Auth with node:crypto (scrypt, signed tokens).
+src/web/        React + Vite app: login, start page, a plain journey list and the mission runner.
 src/modules/    Self-contained modules, e.g. the Boot & Wasser scenario engine (planned).
 config/         Journeys as JSON (committed, edited by the admin UI later), prompts.
 pipelines/      make ingest: data/raw/ -> data/processed/.
@@ -126,7 +127,7 @@ scripts/        Seed script for test logins; GitHub issue creation script.
 data/           raw/ (Slack files), processed/ (generated), runtime/ (users, progress). All gitignored.
 ```
 
-Data flow: journeys are loaded from `config/journeys/*.json` and validated with the zod schema on every read. A journey that fails validation is skipped and logged, so one bad file cannot break the app. Users and, later, progress and events are stored in `data/runtime/`.
+Data flow: journeys are loaded from `config/journeys/*.json` and validated with the zod schema on every read. A journey that fails validation is skipped and logged, so one bad file cannot break the app. Users and progress are stored in `data/runtime/` (`users.json`, `progress.json`). The server checks the unlock rules before it saves a completion, so a locked mission cannot be completed.
 
 ## Team workflow
 
@@ -144,6 +145,9 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - Most features are still planned. See [Status](#status).
 - All roles see the same start page after sign-in. Role-based views come with #32.
 - `make ingest` is a stub and the AI assistant does not exist yet.
+- No mission type has its own player yet (#11-#15, #21, #33, #34). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
+- A level is passed only once the level test is scored (#30). Until then the next level stays locked.
+- The journey screen is a plain list. The path view comes with #7.
 - Video and podcast sources in the sample journey point to placeholder paths. There are no media files yet (#25).
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language follows the browser setting until the language switch (#4) exists.

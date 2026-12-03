@@ -1,11 +1,22 @@
 // Express API. Routes follow docs/KICKOFF.md section 4 (API surface). This is the scaffold stub:
-// login, current user and read-only journeys. Other routes come with their issues.
+// login, current user, read-only journeys and progress. Other routes come with their issues.
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { z } from 'zod';
+import { recordCompletion } from '../engine/progress';
+import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
 import type { Role } from '../shared/types';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
-import { listJourneys, readJourney, readUsers, toPublicUser } from './storage';
+import { listJourneys, readJourney, readProgress, readUsers, toPublicUser, writeProgress } from './storage';
 
-export interface AppOptions { journeysDir: string; usersFile: string; secret: string }
+export interface AppOptions { journeysDir: string; usersFile: string; progressFile: string; secret: string }
+
+const CompleteBody = z.object({
+  journeyId: z.string().min(1),
+  missionId: z.string().min(1),
+  seconds: z.number().nonnegative(),
+  score: z.number().min(0).max(1).optional(),
+  rating: z.union([z.literal(1), z.literal(-1)]).optional(),
+});
 
 export type AuthedRequest = Request & { auth?: TokenPayload };
 
@@ -20,7 +31,7 @@ export const requireAuth = (secret: string, ...roles: Role[]) =>
     next();
   };
 
-export function createApp({ journeysDir, usersFile, secret }: AppOptions) {
+export function createApp({ journeysDir, usersFile, progressFile, secret }: AppOptions) {
   const app = express();
   app.use(express.json());
 
@@ -53,6 +64,32 @@ export function createApp({ journeysDir, usersFile, secret }: AppOptions) {
     const journey = readJourney(journeysDir, req.params.id);
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     res.json(journey);
+  });
+
+  const progressOf = (userId: string, journeyId: string) =>
+    readProgress(progressFile, userId, journeyId) ?? emptyProgress(userId, journeyId);
+
+  // Progress of the signed-in user, plus the computed unlock state so the client does not repeat the rules.
+  app.get('/api/progress/:journeyId', auth(), (req: AuthedRequest, res) => {
+    const journey = readJourney(journeysDir, String(req.params.journeyId));
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const progress = progressOf(req.auth!.sub, journey.id);
+    res.json({ progress, state: journeyState(journey, progress) });
+  });
+
+  app.post('/api/progress/complete', auth(), (req: AuthedRequest, res) => {
+    const body = CompleteBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
+    const { journeyId, missionId, ...result } = body.data;
+    const journey = readJourney(journeysDir, journeyId);
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const before = progressOf(req.auth!.sub, journey.id);
+    const status = missionStatus(journey, before, missionId);
+    if (status === 'unknown' || status === 'hidden') return void res.status(404).json({ error: 'not_found' });
+    if (status === 'locked') return void res.status(409).json({ error: 'mission_locked' });
+    const progress = recordCompletion(before, missionId, result);
+    writeProgress(progressFile, progress);
+    res.json({ progress, state: journeyState(journey, progress) });
   });
 
   return app;

@@ -1,4 +1,6 @@
-import type { Journey, User } from '../../shared/types';
+import type { CompletionResult } from '../../engine/progress';
+import type { JourneyState } from '../../engine/unlock';
+import type { Journey, Progress, User } from '../../shared/types';
 
 const TOKEN_KEY = 'nlj.token';
 
@@ -30,3 +32,9 @@ export async function login(username: string, password: string): Promise<User> {
 
 export const fetchMe = () => request<User>('/api/me');
 export const fetchJourneys = () => request<Pick<Journey, 'id' | 'title' | 'audience'>[]>('/api/journeys');
+
+export const fetchJourney = (id: string) => request<Journey>(`/api/journeys/${encodeURIComponent(id)}`);
+export const fetchProgress = (journeyId: string) =>
+  request<{ progress: Progress; state: JourneyState }>(`/api/progress/${encodeURIComponent(journeyId)}`);
+export const completeMission = (body: { journeyId: string; missionId: string } & CompletionResult) =>
+  request<{ progress: Progress; state: JourneyState }>('/api/progress/complete', { method: 'POST', body: JSON.stringify(body) });
