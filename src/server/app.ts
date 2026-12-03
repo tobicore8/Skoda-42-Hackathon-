@@ -2,7 +2,7 @@
 // journeys (admin can create and replace), progress, events, notes and the assistant.
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { applyLevelTest } from '../engine/levelTest';
 import { applyCompletion } from '../engine/rules';
@@ -13,7 +13,8 @@ import { buildManagement } from './management';
 import { canConfirm, currentCode, findByCode, qrPayload, verifyQr } from './meeting';
 import { answerQuestion, RateLimiter } from './assistant';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
-import type { LlmConfig } from './llm';
+import { buildDraft, DRAFT_TYPES, PROMPT_FILE as BUILDER_PROMPT_FILE } from './drafts';
+import { oneSentence, type LlmConfig } from './llm';
 import { buildIndex, loadKnowledge, type KnowledgeIndex } from './retrieval';
 import {
   appendEvent, readAllProgress, readEvents, isMeetingVerified, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeNote, writeProgress,
@@ -78,6 +79,14 @@ export const requireAuth = (secret: string, ...roles: Role[]) =>
     req.auth = payload;
     next();
   };
+
+const DraftBody = z.object({
+  sourceId: z.string().min(1),
+  type: z.enum(DRAFT_TYPES),
+  sentenceIndex: z.number().int().min(0).optional(),
+  // A typed fact may be pasted organizer text, so it gets the same one-sentence limit as an excerpt.
+  fact: z.string().trim().min(10).max(300).refine((f) => oneSentence(f) === f, 'The fact must be one sentence.').optional(),
+}).refine((b) => (b.sentenceIndex === undefined) !== (b.fact === undefined), 'Give sentenceIndex or fact, not both.');
 
 const MAX_NOTE_CHARS = 5000;
 const ACTION_NOTE_MIN_CHARS = 10;
@@ -314,6 +323,23 @@ export function createApp({
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     if (!limiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
     res.json(await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system }));
+  });
+
+  // AI mission builder (#41). Source sentences stay on this server; Gemini gets one sentence per request.
+  const builderPrompt = readFileSync(BUILDER_PROMPT_FILE, 'utf8');
+  const draftLimiter = new RateLimiter(limit.max, limit.windowMs);
+
+  app.get('/api/admin/sources', auth('admin', 'hr'), (_req, res) => {
+    res.json(knowledgeIndex().chunks.map(({ id, label, sentences }) => ({ id, label, sentences })));
+  });
+
+  app.post('/api/admin/drafts', auth('admin', 'hr'), async (req: AuthedRequest, res) => {
+    const body = DraftBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', message: z.prettifyError(body.error) });
+    const chunk = knowledgeIndex().chunks.find((c) => c.id === body.data.sourceId);
+    if (!chunk || (body.data.sentenceIndex ?? -1) >= chunk.sentences.length) return void res.status(404).json({ error: 'not_found' });
+    if (!draftLimiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
+    res.json(await buildDraft({ chunk, ...body.data }, assistant.llm, builderPrompt));
   });
 
   // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.

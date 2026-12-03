@@ -498,3 +498,46 @@ describe('assistant API', () => {
     expect((await ask('admin', { question: 'vacation?', locale: 'en' })).status).toBe(200);
   });
 });
+
+describe('AI mission builder API', () => {
+  const as = async (role: string) => ({ authorization: `Bearer ${(await (await login(role, 'pw')).json()).token}`, 'content-type': 'application/json' });
+  const draft = async (role: string, body: unknown) =>
+    fetch(`${base}/api/admin/drafts`, { method: 'POST', headers: await as(role), body: JSON.stringify(body) });
+
+  it('lists source sentences for admin and hr only', async () => {
+    const list = await (await fetch(`${base}/api/admin/sources`, { headers: await as('hr') })).json();
+    expect(list[0]).toMatchObject({ id: 'vacation/slide-2', label: 'Label vacation/slide-2' });
+    expect(list[0].sentences[0]).toBe('Plan the team vacation in January.');
+    expect((await fetch(`${base}/api/admin/sources`, { headers: await as('leader') })).status).toBe(403);
+  });
+
+  it('drafts a mission without saving it, and refuses leaders and bad input', async () => {
+    const before = readFileSync(join(journeysDir, 'sample.json'), 'utf8');
+    const res = await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'quiz' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ type: 'quiz', status: 'draft', origin: 'ai', sources: ['vacation/slide-2'] });
+    expect(readFileSync(join(journeysDir, 'sample.json'), 'utf8')).toBe(before);
+    expect((await draft('leader', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'quiz' })).status).toBe(403);
+    expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 9, type: 'quiz' })).status).toBe(404);
+    expect((await draft('admin', { sourceId: 'nope', sentenceIndex: 0, type: 'quiz' })).status).toBe(404);
+    expect((await draft('admin', { sourceId: 'vacation/slide-2', type: 'quiz' })).status).toBe(400);
+    expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 0, fact: 'Leaders meet their HRBP.', type: 'quiz' })).status).toBe(400);
+    expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'meeting' })).status).toBe(400);
+  });
+
+  it('accepts a one-sentence fact only', async () => {
+    const fact = (f: string) => draft('hr', { sourceId: 'vacation/slide-2', fact: f, type: 'article' });
+    expect((await fact('Leaders meet their HRBP in week one.')).status).toBe(200);
+    expect((await fact('Leaders meet their HRBP in week one. They also meet a mentor.')).status).toBe(400);
+  });
+
+  it('limits drafts per user', async () => {
+    // Independent of earlier tests: the test limit is 3 per minute, so a 429 comes within 4 calls and then stays.
+    const statuses = [];
+    for (let i = 0; i < 5; i++) statuses.push((await draft('hr', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'article' })).status);
+    expect(statuses.slice(-2)).toEqual([429, 429]);
+    expect(statuses.filter((s) => s === 200).length).toBeLessThanOrEqual(3);
+    // Unknown sources are refused before the limit, so they do not use it up and still say 404.
+    expect((await draft('hr', { sourceId: 'nope', sentenceIndex: 0, type: 'article' })).status).toBe(404);
+  });
+});

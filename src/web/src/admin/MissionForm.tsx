@@ -2,6 +2,7 @@
 import type { Mission, Topic } from '../../../shared/types';
 import { TopicSchema } from '../../../shared/schemas';
 import { useT } from '../i18n';
+import { SourceList } from '../runner/SourceList';
 import { ConfigEditor } from './ConfigEditor';
 
 const TOPICS = TopicSchema.options as Topic[];
@@ -22,6 +23,13 @@ export function MissionForm({ mission, others, onChange }: { mission: Mission; o
   return (
     <div className="mission-form">
       <p className="muted">{t('admin.type')}: <strong>{t(`missionType.${mission.type}`)}</strong></p>
+      {mission.status === 'draft' && (
+        <div className="notice row">
+          <span>{t(mission.origin === 'ai' ? 'admin.aiReview' : 'admin.draftNote')}</span>
+          <button type="button" className="button small" onClick={() => set({ status: 'published' })}>{t('admin.publish')}</button>
+        </div>
+      )}
+      {mission.sources?.length ? <SourceList ids={mission.sources} /> : null}
       <label className="line">id<input value={mission.id} onChange={(e) => set({ id: e.target.value })} /></label>
       {(['title', 'summary'] as const).map((key) => (
         <fieldset key={key} className="l10n">
