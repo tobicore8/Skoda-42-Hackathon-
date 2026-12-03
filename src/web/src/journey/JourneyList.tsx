@@ -1,9 +1,9 @@
 // Loads a journey and its progress, shows the topic dashboard or the path and opens missions in the runner.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { LevelTestResult } from '../../../engine/levelTest';
 import type { JourneyState } from '../../../engine/unlock';
 import type { Journey, Mission, Progress, Topic } from '../../../shared/types';
-import { completeMission, fetchJourney, fetchProgress } from '../api';
+import { completeMission, fetchJourney, fetchProgress, postEvent } from '../api';
 import { useT } from '../i18n';
 import { MissionRunner } from '../runner/MissionRunner';
 import { DailySprint } from './DailySprint';
@@ -30,6 +30,15 @@ export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyI
       .then(([j, p]) => { setJourney(j); setState(p.state); setProgress(p.progress); })
       .catch(() => setError(true));
   }, [journeyId, unlockAll]);
+
+  // HR's "most often left unfinished" needs to know a mission was opened (#121). Once per opened mission,
+  // not for missions already done; the ref also stops React's dev double effect from sending it twice.
+  const startedSent = useRef<string | null>(null);
+  useEffect(() => {
+    if (!open || !progress || open.id in progress.completed || startedSent.current === open.id) return;
+    startedSent.current = open.id;
+    postEvent({ type: 'mission_started', missionId: open.id }).catch(() => {});
+  }, [open, progress]);
 
   if (error) return <p className="error" role="alert">{t('error.network')}</p>;
   if (!journey || !state || !progress) return null;
