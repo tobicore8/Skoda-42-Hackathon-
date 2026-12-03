@@ -1,0 +1,87 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { AppEventSchema, JourneySchema, MissionSchema, UserSchema } from './schemas';
+
+const sample = JSON.parse(readFileSync('config/journeys/sample.json', 'utf8'));
+const clone = () => structuredClone(sample);
+const mission = (id: string) => structuredClone(sample.missions.find((m: { id: string }) => m.id === id));
+
+describe('sample journey', () => {
+  it('passes the journey schema', () => {
+    const result = JourneySchema.safeParse(sample);
+    expect(result.error?.issues ?? []).toEqual([]);
+  });
+
+  it('has at least one mission of every type', () => {
+    const types = new Set(sample.missions.map((m: { type: string }) => m.type));
+    for (const t of ['article', 'video', 'podcast', 'quiz', 'scenario', 'reflect', 'action',
+      'discovery', 'assistant', 'minigame', 'meeting']) {
+      expect(types, t).toContain(t);
+    }
+  });
+});
+
+describe('estMinutes limit', () => {
+  it('rejects a quiz longer than 5 minutes', () => {
+    const quiz = { ...mission('quiz-team-basics'), estMinutes: 6 };
+    expect(MissionSchema.safeParse(quiz).success).toBe(false);
+  });
+
+  it.each(['meeting-hrbp', 'action-team-manual'])('allows %s to take longer than 5 minutes', (id) => {
+    expect(MissionSchema.safeParse({ ...mission(id), estMinutes: 45 }).success).toBe(true);
+  });
+});
+
+describe('mission checks', () => {
+  it('rejects a quiz answer index that does not exist', () => {
+    const quiz = mission('quiz-team-basics');
+    quiz.config.questions[0].correct = 9;
+    expect(MissionSchema.safeParse(quiz).success).toBe(false);
+  });
+
+  it('rejects a match minigame item with an unknown target', () => {
+    const game = mission('minigame-who-to-call');
+    game.config.items[0].target = 'nobody';
+    expect(MissionSchema.safeParse(game).success).toBe(false);
+  });
+
+  it('rejects a meeting with an unknown role', () => {
+    const meeting = mission('meeting-hrbp');
+    meeting.config.withRole = 'ceo';
+    expect(MissionSchema.safeParse(meeting).success).toBe(false);
+  });
+
+  it('rejects missing Czech text', () => {
+    const article = mission('article-welcome');
+    article.title.cs = '';
+    expect(MissionSchema.safeParse(article).success).toBe(false);
+  });
+});
+
+describe('journey references', () => {
+  it('rejects a level that points to an unknown mission', () => {
+    const j = clone();
+    j.levels[0].missionIds.push('does-not-exist');
+    expect(JourneySchema.safeParse(j).success).toBe(false);
+  });
+
+  it('rejects duplicate mission ids', () => {
+    const j = clone();
+    j.missions.push(structuredClone(j.missions[0]));
+    expect(JourneySchema.safeParse(j).success).toBe(false);
+  });
+});
+
+describe('users and events', () => {
+  it('accepts the four roles and nothing else', () => {
+    for (const role of ['leader', 'hr', 'manager', 'admin']) {
+      expect(UserSchema.safeParse({ id: 'u1', role, displayName: 'Test User' }).success).toBe(true);
+    }
+    expect(UserSchema.safeParse({ id: 'u1', role: 'guest', displayName: 'Test User' }).success).toBe(false);
+  });
+
+  it('accepts a meeting_verified event', () => {
+    const event = { type: 'meeting_verified', userId: 'u1', missionId: 'meeting-hrbp', at: new Date().toISOString() };
+    expect(AppEventSchema.safeParse(event).success).toBe(true);
+  });
+});

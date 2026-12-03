@@ -1,0 +1,260 @@
+{
+  "id": "sample",
+  "title": { "en": "Sample journey", "cs": "Ukázková cesta" },
+  "levels": [
+    {
+      "id": "level-1",
+      "title": { "en": "Level 1: Your first weeks", "cs": "Úroveň 1: Vaše první týdny" },
+      "missionIds": [
+        "article-welcome",
+        "video-why-rest-matters",
+        "podcast-first-week",
+        "quiz-team-basics",
+        "minigame-who-to-call",
+        "discovery-intranet",
+        "assistant-ask-hr",
+        "reflect-first-month",
+        "scenario-teamsprecher",
+        "action-team-manual",
+        "meeting-hrbp"
+      ],
+      "finalTest": {
+        "missionIds": ["quiz-level-1-test"],
+        "passScore": 0.7,
+        "onFail": "review"
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "article-welcome",
+      "type": "article",
+      "topic": "transition",
+      "title": { "en": "Welcome to your new role", "cs": "Vítejte v nové roli" },
+      "summary": { "en": "What the first 90 days look like.", "cs": "Jak vypadá prvních 90 dní." },
+      "xp": 10,
+      "estMinutes": 3,
+      "config": {
+        "body": {
+          "en": "## Your first 90 days\n\nListen first, then act. In the first month, meet every team member one to one. In the second month, agree on priorities. In the third month, deliver one visible improvement.",
+          "cs": "## Vašich prvních 90 dní\n\nNejdřív naslouchejte, pak jednejte. V prvním měsíci se setkejte s každým členem týmu osobně. Ve druhém měsíci se dohodněte na prioritách. Ve třetím měsíci dotáhněte jedno viditelné zlepšení."
+        }
+      }
+    },
+    {
+      "id": "video-why-rest-matters",
+      "type": "video",
+      "topic": "hr",
+      "title": { "en": "Why rest matters for your team", "cs": "Proč je odpočinek pro tým důležitý" },
+      "summary": { "en": "A two-minute video on planning time off.", "cs": "Dvouminutové video o plánování volna." },
+      "xp": 10,
+      "estMinutes": 3,
+      "config": {
+        "src": "/media/sample-video.mp4",
+        "transcript": {
+          "en": "Rested people make fewer mistakes. Plan time off early in the year and agree on it as a team.",
+          "cs": "Odpočatí lidé dělají méně chyb. Naplánujte volno na začátku roku a dohodněte se na něm jako tým."
+        }
+      }
+    },
+    {
+      "id": "podcast-first-week",
+      "type": "podcast",
+      "topic": "leadership",
+      "title": { "en": "A leader's first week", "cs": "První týden lídra" },
+      "summary": { "en": "Two experienced leaders share what they would do again.", "cs": "Dva zkušení lídři sdílejí, co by udělali znovu." },
+      "xp": 10,
+      "estMinutes": 5,
+      "config": {
+        "src": "/media/sample-podcast.mp3",
+        "transcript": {
+          "en": "Ask your team what they need from you before you tell them what you need from them.",
+          "cs": "Zeptejte se týmu, co potřebuje od vás, dříve než řeknete, co potřebujete vy od něj."
+        }
+      }
+    },
+    {
+      "id": "quiz-team-basics",
+      "type": "quiz",
+      "topic": "team",
+      "title": { "en": "Quick check: team basics", "cs": "Rychlý test: základy vedení týmu" },
+      "summary": { "en": "Two questions on your first weeks.", "cs": "Dvě otázky k vašim prvním týdnům." },
+      "xp": 15,
+      "estMinutes": 2,
+      "config": {
+        "questions": [
+          {
+            "q": { "en": "What should you do first with a new team?", "cs": "Co byste měli s novým týmem udělat jako první?" },
+            "options": [
+              { "en": "Change the processes", "cs": "Změnit procesy" },
+              { "en": "Meet each person one to one", "cs": "Setkat se s každým osobně" },
+              { "en": "Set new targets", "cs": "Stanovit nové cíle" }
+            ],
+            "correct": 1,
+            "explain": { "en": "Listening first builds trust and shows you what really needs to change.", "cs": "Naslouchání buduje důvěru a ukáže vám, co je opravdu potřeba změnit." }
+          },
+          {
+            "q": { "en": "How do you thank your team at year end?", "cs": "Jak na konci roku poděkovat týmu?" },
+            "options": [
+              { "en": "One general thank-you email", "cs": "Jeden obecný děkovný e-mail" },
+              { "en": "A specific example for each person", "cs": "Konkrétní příklad pro každého" }
+            ],
+            "correct": 1,
+            "explain": { "en": "Specific recognition shows that you noticed each person's work.", "cs": "Konkrétní uznání ukazuje, že jste si práce každého všimli." }
+          }
+        ]
+      }
+    },
+    {
+      "id": "minigame-who-to-call",
+      "type": "minigame",
+      "topic": "communication",
+      "title": { "en": "Who do I call?", "cs": "Komu zavolám?" },
+      "summary": { "en": "Match each situation to the right contact.", "cs": "Přiřaďte každou situaci ke správnému kontaktu." },
+      "xp": 15,
+      "estMinutes": 2,
+      "config": {
+        "variant": "match",
+        "prompt": { "en": "Drag each situation to the person who can help.", "cs": "Přetáhněte každou situaci k člověku, který může pomoct." },
+        "passScore": 0.75,
+        "targets": [
+          { "id": "hrbp", "label": { "en": "HR Business Partner", "cs": "HR Business Partner" } },
+          { "id": "it", "label": { "en": "IT service desk", "cs": "IT service desk" } },
+          { "id": "safety", "label": { "en": "Safety officer", "cs": "Bezpečnostní technik" } },
+          { "id": "manager", "label": { "en": "Your line manager", "cs": "Váš nadřízený" } }
+        ],
+        "items": [
+          { "id": "new-position", "label": { "en": "You want to open a new position", "cs": "Chcete otevřít novou pozici" }, "target": "hrbp" },
+          { "id": "laptop", "label": { "en": "A new colleague has no laptop access", "cs": "Nový kolega nemá přístup do notebooku" }, "target": "it" },
+          { "id": "near-miss", "label": { "en": "A near miss on the shop floor", "cs": "Skoronehoda na pracovišti" }, "target": "safety" },
+          { "id": "budget", "label": { "en": "Your team needs more budget", "cs": "Tým potřebuje vyšší rozpočet" }, "target": "manager" }
+        ]
+      }
+    },
+    {
+      "id": "discovery-intranet",
+      "type": "discovery",
+      "topic": "digital",
+      "title": { "en": "Find the working-hours rules", "cs": "Najděte pravidla pracovní doby" },
+      "summary": { "en": "Know where the rules live before you need them.", "cs": "Vězte, kde pravidla najdete, dřív než je budete potřebovat." },
+      "xp": 15,
+      "estMinutes": 3,
+      "config": {
+        "question": { "en": "Which intranet holds the working-hours methodology?", "cs": "Na kterém intranetu najdete metodiku pracovní doby?" },
+        "hint": { "en": "It is the company intranet. Its name ends with Space.", "cs": "Je to firemní intranet. Jeho název končí slovem Space." },
+        "accepted": ["Škoda Space", "Skoda Space"]
+      }
+    },
+    {
+      "id": "assistant-ask-hr",
+      "type": "assistant",
+      "topic": "hr",
+      "title": { "en": "Ask the assistant", "cs": "Zeptejte se asistenta" },
+      "summary": { "en": "Use the AI assistant for an HR question.", "cs": "Použijte AI asistenta k otázce na HR." },
+      "xp": 10,
+      "estMinutes": 3,
+      "config": {
+        "task": { "en": "Ask how and when your team plans its vacation.", "cs": "Zeptejte se, jak a kdy tým plánuje dovolenou." },
+        "starterPrompts": [
+          { "en": "When do we plan vacation for next year?", "cs": "Kdy plánujeme dovolenou na příští rok?" },
+          { "en": "What do I do if someone needs to move their vacation?", "cs": "Co dělat, když někdo potřebuje přesunout dovolenou?" }
+        ]
+      }
+    },
+    {
+      "id": "reflect-first-month",
+      "type": "reflect",
+      "topic": "transition",
+      "title": { "en": "Your first month", "cs": "Váš první měsíc" },
+      "summary": { "en": "Write down what you have learned.", "cs": "Zapište si, co jste se naučili." },
+      "xp": 15,
+      "estMinutes": 4,
+      "config": {
+        "prompt": { "en": "Write down your three biggest learnings from your first month.", "cs": "Zapište tři největší poznatky z vašeho prvního měsíce." },
+        "minChars": 80
+      }
+    },
+    {
+      "id": "scenario-teamsprecher",
+      "type": "scenario",
+      "topic": "leadership",
+      "title": { "en": "Boot & Wasser: first shift as team speaker", "cs": "Boot & Wasser: první směna mluvčího týmu" },
+      "summary": { "en": "Keep the boat afloat through three situations.", "cs": "Udržte loď nad vodou ve třech situacích." },
+      "xp": 30,
+      "estMinutes": 5,
+      "audience": { "environment": ["production"] },
+      "config": { "packId": "boot-wasser", "role": "teamsprecher", "chapterId": "chapter-1" }
+    },
+    {
+      "id": "action-team-manual",
+      "type": "action",
+      "topic": "team",
+      "title": { "en": "Write your team manual", "cs": "Napište svůj týmový manuál" },
+      "summary": { "en": "One page on how to work with you.", "cs": "Jedna stránka o tom, jak s vámi spolupracovat." },
+      "xp": 40,
+      "estMinutes": 30,
+      "config": {
+        "instruction": {
+          "en": "Write one page on how you like to work: when you are reachable, how you prefer feedback and what helps you most. Share it with your team.",
+          "cs": "Napište jednu stránku o tom, jak rádi pracujete: kdy jste k zastižení, jakou formu zpětné vazby preferujete a co vám nejvíc pomáhá. Sdílejte ji s týmem."
+        },
+        "proof": "note"
+      }
+    },
+    {
+      "id": "meeting-hrbp",
+      "type": "meeting",
+      "topic": "hr",
+      "title": { "en": "Meet your HR Business Partner", "cs": "Setkejte se se svým HR Business Partnerem" },
+      "summary": { "en": "A first talk with your HR contact, confirmed by QR code.", "cs": "První rozhovor s vaším kontaktem na HR, potvrzený QR kódem." },
+      "xp": 50,
+      "estMinutes": 30,
+      "requires": ["article-welcome"],
+      "config": {
+        "withRole": "hrbp",
+        "instruction": {
+          "en": "Book 30 minutes with your HR Business Partner. At the end, scan their QR code to complete the mission.",
+          "cs": "Domluvte si 30 minut se svým HR Business Partnerem. Na konci naskenujte jeho QR kód a misi dokončíte."
+        },
+        "talkingPoints": [
+          { "en": "Open positions and hiring plans in your team", "cs": "Otevřené pozice a plán náboru ve vašem týmu" },
+          { "en": "Vacation planning for the year", "cs": "Plánování dovolené na celý rok" },
+          { "en": "Who to contact for which HR topic", "cs": "Na koho se obrátit s jakým HR tématem" }
+        ],
+        "verify": "qr"
+      }
+    },
+    {
+      "id": "quiz-level-1-test",
+      "type": "quiz",
+      "topic": "transition",
+      "title": { "en": "Level 1 test", "cs": "Test úrovně 1" },
+      "summary": { "en": "Pass this test to unlock the next level.", "cs": "Splňte test a odemkněte další úroveň." },
+      "xp": 30,
+      "estMinutes": 4,
+      "config": {
+        "questions": [
+          {
+            "q": { "en": "Who helps you open a new position?", "cs": "Kdo vám pomůže otevřít novou pozici?" },
+            "options": [
+              { "en": "IT service desk", "cs": "IT service desk" },
+              { "en": "HR Business Partner", "cs": "HR Business Partner" },
+              { "en": "Safety officer", "cs": "Bezpečnostní technik" }
+            ],
+            "correct": 1,
+            "explain": { "en": "Your HR Business Partner knows the hiring process and the current strategy.", "cs": "Váš HR Business Partner zná náborový proces i aktuální strategii." }
+          },
+          {
+            "q": { "en": "What is a team manual for?", "cs": "K čemu slouží týmový manuál?" },
+            "options": [
+              { "en": "Rules everyone must follow", "cs": "Pravidla, která musí všichni dodržovat" },
+              { "en": "Understanding how each person likes to work", "cs": "Porozumění tomu, jak kdo rád pracuje" }
+            ],
+            "correct": 1,
+            "explain": { "en": "It makes work styles visible so the team can work together better.", "cs": "Zviditelní pracovní styly, aby tým lépe spolupracoval." }
+          }
+        ]
+      }
+    }
+  ]
+}
