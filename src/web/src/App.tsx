@@ -8,10 +8,16 @@ import { JourneyList } from './journey/JourneyList';
 export function App() {
   return (
     <I18nProvider>
+      <SkipLink />
       <div className="topbar"><LanguageSwitch /></div>
       <Screens />
     </I18nProvider>
   );
+}
+
+function SkipLink() {
+  const { t } = useT();
+  return <a className="skip" href="#main">{t('a11y.skip')}</a>;
 }
 
 function Screens() {
@@ -48,7 +54,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
 
   return (
     <div className="page">
-      <main className="card">
+      <main id="main" className="card">
         <h1 className="brand">{t('app.name')}</h1>
         <h2>{t('login.title')}</h2>
         <form onSubmit={submit} className="form">
@@ -82,7 +88,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   if (adminOpen) {
     return (
       <div className="page">
-        <main className="card wide path-card">
+        <main id="main" className="card wide path-card">
           <AdminPage onBack={() => setAdminOpen(false)} />
         </main>
       </div>
@@ -92,7 +98,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   if (openJourney) {
     return (
       <div className="page">
-        <main className="card wide path-card">
+        <main id="main" className="card wide path-card">
           <JourneyList journeyId={openJourney} onBack={() => setOpenJourney(null)} />
         </main>
       </div>
@@ -101,7 +107,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
 
   return (
     <div className="page">
-      <main className="card">
+      <main id="main" className="card">
         <h1 className="brand">{t('app.name')}</h1>
         <p>
           {t('home.signedInAs')} <strong>{user.displayName}</strong> ({t(`role.${user.role}`)})

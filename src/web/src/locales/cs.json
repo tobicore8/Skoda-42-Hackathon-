@@ -81,6 +81,8 @@
   "admin.saved": "Uloženo. Vedoucí změnu vidí hned.",
   "admin.saveFailed": "Uložení se nezdařilo. Jste přihlášeni jako admin?",
   "admin.save": "Uložit",
+  "a11y.skip": "Přeskočit na obsah",
+  "stats.xp": "XP",
   "lang.label": "Jazyk",
   "error.network": "Server není dostupný. Běží make run?"
 }
