@@ -141,7 +141,7 @@ AI assistant (`POST /api/assistant`, signed in): search runs on our server over 
 
 Admin API (role `admin`): `POST /api/journeys` creates a journey, `PUT /api/journeys/:id` replaces one. Both validate with the zod schema and answer 400 with a readable `message` on errors. Writes are atomic (temp file + rename) and keep the previous version as `config/journeys/<id>.json.bak` (gitignored). Journeys saved this way change committed files: commit them if you want to keep them.
 
-Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics grouped with count and last asked date, shown only when at least 2 different leaders asked (no user ids). HR and admin see them in a "Missing topics" panel on the home page; `make setup` seeds a few for the demo. Plug-in points: the HR dashboard (#35) can render `MissingTopicsPanel` (`src/web/src/hr/`), and the AI mission builder (#41) passes `onCreate(topic)` to it, which shows a "Create mission" button per topic with the topic to prefill. Until #41 is merged the button is hidden.
+Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics grouped with count and last asked date, shown only when at least 2 different people asked (no user ids). A topic is a short free-text phrase, so HR may still see a name if 2 people typed the same one. HR and admin see them in a "Missing topics" panel on the home page; `make setup` seeds a few for the demo. Plug-in points: the HR dashboard (#35) can render `MissingTopicsPanel` (`src/web/src/hr/`), and the AI mission builder (#41) passes `onCreate(topic)` to it, which shows a "Create mission" button per topic with the topic to prefill. Until #41 is merged the button is hidden.
 
 ## Team workflow
 

@@ -117,7 +117,7 @@
   "quiz.tagCorrect": "Správná odpověď",
   "quiz.tagYours": "Vaše odpověď",
   "missingTopics.title": "Chybějící témata",
-  "missingTopics.intro": "Otázky, na které asistent neznal odpověď. Téma se zobrazí, jakmile se na něj zeptají alespoň 2 vedoucí.",
+  "missingTopics.intro": "Otázky, na které asistent neznal odpověď. Téma se zobrazí, jakmile se na něj zeptají alespoň 2 různí lidé.",
   "missingTopics.empty": "Zatím žádná chybějící témata.",
   "missingTopics.failed": "Chybějící témata se nepodařilo načíst.",
   "missingTopics.asked": "Počet dotazů: {n}, naposledy {date}",

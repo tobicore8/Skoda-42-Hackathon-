@@ -228,7 +228,7 @@ export function createApp({
     res.json(answer);
   });
 
-  // Topics the assistant could not answer, asked by at least 2 different leaders. No user ids.
+  // Topics the assistant could not answer, asked by at least 2 different people. No user ids.
   app.get('/api/hr/missing-topics', auth('hr', 'admin'), (_req, res) => {
     res.json(missingTopics(readEvents(eventsFile)));
   });

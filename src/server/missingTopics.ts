@@ -1,5 +1,5 @@
 // Missing topics (#79): questions the assistant could not answer, counted so HR can add a mission for them.
-// Only the normalized question is stored, and HR sees a topic only once 2 different leaders asked it.
+// Only the normalized question is stored, and HR sees a topic only once 2 different people asked it.
 import type { AppEvent } from '../shared/types';
 
 export const MAX_TOPIC_CHARS = 60;
