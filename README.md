@@ -59,7 +59,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Journey 'Production leader' | Planned | #23 |
 | Personalization (first-time or experienced, office or production) | Planned | #19 |
 | Ingest pipeline (today a stub that writes an empty knowledge base) | Planned | #20 |
-| Gemini client with timeout and mock fallback | Planned | #39 |
+| Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
 | AI assistant with sources (Gemini, retrieval fallback) | Planned | #21 |
 | Contract fields for sources, drafts and AI origin | Planned | #40 |
 | AI mission builder for HR (Gemini drafts EN/CS, HR publishes) | Planned | #41 |
@@ -90,7 +90,7 @@ Only features that work today are marked Done. Each PR updates its row.
    ```sh
    make setup
    ```
-4. Optional: edit `.env`, for example to set `LLM_API_KEY` (a Google Gemini API key) or other passwords, then run `make setup` again. Without a key the AI features run in mock mode.
+4. Optional: edit `.env`, for example to set `LLM_API_KEY` (a Google Gemini API key) or other passwords, then run `make setup` again. Without a key the AI features run in mock mode. Check a key with `npm run llm:check` (prints model and time, never the key).
 
 Use synthetic or mock data only. Do not use real Skoda or personal data. Keep secrets in `.env`, never in Git. Document every required variable with a dummy value in `.env.example`.
 
