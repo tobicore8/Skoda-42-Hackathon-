@@ -10,19 +10,20 @@ export const sourceLabels = (ids: string[], labels: Record<string, string>) =>
 // One request per page load: labels change only when make ingest runs.
 let cache: Promise<Record<string, string>> | undefined;
 // An empty map (make ingest not run yet) or an error is not kept, so the next mission asks again.
-const loadLabels = () => (cache ??= fetchSourceLabels()
+export const loadLabels = () => (cache ??= fetchSourceLabels()
   .catch(() => ({}))
   .then((labels) => { if (!Object.keys(labels).length) cache = undefined; return labels; }));
 
 export function SourceList({ ids }: { ids?: string[] }) {
   const { t } = useT();
   const [labels, setLabels] = useState<Record<string, string>>({});
+  const hasIds = Boolean(ids?.length); // not [ids]: callers may pass a new array on every render
   useEffect(() => {
-    if (!ids?.length) return;
+    if (!hasIds) return;
     let live = true;
     loadLabels().then((l) => { if (live) setLabels(l); });
     return () => { live = false; };
-  }, [ids]);
+  }, [hasIds]);
 
   if (!ids?.length) return null;
   return (

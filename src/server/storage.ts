@@ -5,7 +5,6 @@ import { JourneySchema, ProgressSchema } from '../shared/schemas';
 import type { AppEvent, Journey, Progress, User } from '../shared/types';
 
 export const JOURNEYS_DIR = 'config/journeys';
-export const KNOWLEDGE_FILE = 'data/processed/knowledge.json';
 export const USERS_FILE = 'data/runtime/users.json';
 export const PROGRESS_FILE = 'data/runtime/progress.json';
 export const EVENTS_FILE = 'data/runtime/events.jsonl';

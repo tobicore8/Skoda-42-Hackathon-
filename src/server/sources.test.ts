@@ -23,7 +23,7 @@ writeFileSync(knowledgeFile, JSON.stringify({
 
 const start = (file: string) => {
   const server = createApp({ journeysDir: 'config/journeys', usersFile, progressFile: join(dir, 'progress.json'),
-    secret: 's', knowledgeFile: file }).listen(0);
+    secret: 's', assistant: { knowledgeFile: file, llm: { models: ['m'] }, system: '' } }).listen(0);
   return { server, base: `http://localhost:${(server.address() as AddressInfo).port}` };
 };
 const withData = start(knowledgeFile);

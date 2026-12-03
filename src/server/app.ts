@@ -1,22 +1,38 @@
 // Express API. Routes follow docs/KICKOFF.md section 4 (API surface): login, current user,
-// journeys (admin can create and replace) and progress. Other routes come with their issues.
+// journeys (admin can create and replace), progress, events, notes and the assistant.
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
-import type { Knowledge } from '../../pipelines/knowledge';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
 import type { AppEvent, Role } from '../shared/types';
+import { answerQuestion, RateLimiter } from './assistant';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
+import type { LlmConfig } from './llm';
+import { buildIndex, loadKnowledge, type KnowledgeIndex } from './retrieval';
 import {
-  KNOWLEDGE_FILE, appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
+  appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
 } from './storage';
 
-export interface AppOptions {
-  journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string; knowledgeFile?: string;
+export interface AssistantOptions {
+  knowledgeFile: string;
+  llm: LlmConfig;
+  /** System prompt with a {{language}} placeholder, from config/prompts/assistant.md. */
+  system: string;
+  rateLimit?: { max: number; windowMs: number };
 }
+export interface AppOptions {
+  journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string;
+  assistant: AssistantOptions;
+}
+
+const AskBody = z.object({
+  question: z.string().trim().min(1).max(500),
+  locale: z.enum(['en', 'cs']),
+  context: z.string().trim().max(500).optional(),
+});
 
 const CompleteBody = z.object({
   journeyId: z.string().min(1),
@@ -53,10 +69,9 @@ const MAX_NOTE_CHARS = 5000;
 const ACTION_NOTE_MIN_CHARS = 10;
 
 export function createApp({
-  journeysDir, usersFile, progressFile, secret,
+  journeysDir, usersFile, progressFile, secret, assistant,
   notesFile = join(dirname(progressFile), 'notes.json'),
   eventsFile = join(dirname(progressFile), 'events.jsonl'),
-  knowledgeFile = KNOWLEDGE_FILE,
 }: AppOptions) {
   const app = express();
   app.use(express.json({ limit: '1mb' })); // journeys are larger than the 100 kB default
@@ -190,16 +205,33 @@ export function createApp({
     res.json({ ok: true });
   });
 
+  // The knowledge index is rebuilt when make ingest has written a newer file, so no restart is needed.
+  let cached: { mtime: number; index: KnowledgeIndex } | null = null;
+  const knowledgeIndex = () => {
+    const mtime = existsSync(assistant.knowledgeFile) ? statSync(assistant.knowledgeFile).mtimeMs : 0;
+    if (!cached || cached.mtime !== mtime) cached = { mtime, index: buildIndex(loadKnowledge(assistant.knowledgeFile)) };
+    return cached.index;
+  };
+  const limit = assistant.rateLimit ?? { max: 10, windowMs: 60_000 };
+  const limiter = new RateLimiter(limit.max, limit.windowMs);
+
   // Source labels for missions and AI answers (#43). Labels only: the organizer text stays on the server.
   app.get('/api/sources', auth(), (_req, res) => {
     try {
-      const { chunks } = JSON.parse(readFileSync(knowledgeFile, 'utf8')) as Knowledge;
-      res.json(Object.fromEntries(chunks.map((c) => [c.id, c.label])));
-    } catch (error) {
-      // No knowledge.json yet (make ingest not run) or a broken one: missions show the bare ids.
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.warn(`Cannot read ${knowledgeFile}. Run: make ingest`);
+      res.json(Object.fromEntries(knowledgeIndex().chunks.map((c) => [c.id, c.label])));
+    } catch {
+      // A broken knowledge.json: missions show the bare ids. A missing one gives an empty index.
+      console.warn(`Cannot read ${assistant.knowledgeFile}. Run: make ingest`);
       res.json({});
     }
+  });
+
+  // The question is never logged or stored here: it can contain personal details.
+  app.post('/api/assistant', auth(), async (req: AuthedRequest, res) => {
+    const body = AskBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
+    if (!limiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
+    res.json(await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system }));
   });
 
   // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.
