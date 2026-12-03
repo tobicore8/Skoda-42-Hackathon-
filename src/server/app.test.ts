@@ -302,6 +302,29 @@ describe('admin journey API', () => {
     });
   });
 
+  describe('management dashboard', () => {
+    const get = async (user: string) => {
+      const { token } = await (await login(user, 'pw')).json();
+      return fetch(`${base}/api/dashboard/management`, { headers: { authorization: `Bearer ${token}` } });
+    };
+
+    it('is only for managers', async () => {
+      expect((await get('leader')).status).toBe(403);
+      expect((await get('hr')).status).toBe(403);
+      expect((await get('manager')).status).toBe(200);
+    });
+
+    it('shows only units with at least 5 leaders and no names or ids', async () => {
+      const body = await (await get('manager')).json();
+      for (const unit of body.units) expect(unit.kpis.leaders).toBeGreaterThanOrEqual(body.k);
+      const json = JSON.stringify(body);
+      for (const user of JSON.parse(readFileSync(usersFile, 'utf8'))) {
+        expect(json).not.toContain(user.id);
+        expect(json).not.toContain(user.displayName);
+      }
+    });
+  });
+
   describe('meeting', () => {
     const auth = (token: string) => ({ 'content-type': 'application/json', authorization: `Bearer ${token}` });
     const tok = async (user: string) => (await (await login(user, 'pw')).json()).token as string;

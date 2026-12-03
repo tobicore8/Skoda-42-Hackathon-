@@ -291,3 +291,23 @@ h2 { font-size: 1.15rem; }
 .scanner { width: 100%; max-width: 320px; }
 .big-code { font-size: 2.5rem; font-weight: 800; letter-spacing: 0.15em; margin: 0; font-variant-numeric: tabular-nums; }
 .my-code img { background: #fff; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: var(--radius); max-width: 100%; height: auto; }
+/* Management dashboard (#36) */
+.mgmt { display: flex; flex-direction: column; gap: 0.75rem; align-items: stretch; }
+.mgmt .notice { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+.mgmt table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.mgmt th, .mgmt td { text-align: right; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--color-line); }
+.mgmt th:first-child, .mgmt thead th:first-child { text-align: left; }
+.mgmt thead th { font-weight: 700; }
+.mgmt tbody th { font-weight: 400; }
+.bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.bars li { display: grid; grid-template-columns: 9rem 1fr 3.5rem; gap: 0.5rem; align-items: center; }
+.bar-track { height: 10px; background: var(--color-bg); border-radius: 999px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--color-emerald); border-radius: 999px; }
+.bar-value { text-align: right; font-variant-numeric: tabular-nums; }
+.trend { width: 100%; max-width: 480px; height: auto; }
+.trend rect { fill: var(--color-emerald); }
+.trend rect:hover { fill: var(--color-muted); }
+.trend text { fill: var(--color-muted); font-size: 9px; }
+@media (max-width: 480px) { .bars li { grid-template-columns: 6rem 1fr 3rem; } }

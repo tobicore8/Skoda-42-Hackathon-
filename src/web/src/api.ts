@@ -2,6 +2,7 @@ import type { CompletionResult } from '../../engine/progress';
 import type { LevelTestResult } from '../../engine/levelTest';
 import type { AssistantAnswer, AssistantQuestion } from '../../server/assistant';
 import type { JourneyState } from '../../engine/unlock';
+import type { Management } from '../../server/management';
 import type { AppEvent, Journey, Progress, User } from '../../shared/types';
 
 const TOKEN_KEY = 'nlj.token';
@@ -50,6 +51,8 @@ export const saveJourney = (journey: Journey) =>
   request<Journey>(`/api/journeys/${encodeURIComponent(journey.id)}`, { method: 'PUT', body: JSON.stringify(journey) });
 export const createJourney = (journey: Journey) =>
   request<Journey>('/api/journeys', { method: 'POST', body: JSON.stringify(journey) });
+
+export const fetchManagement = () => request<Management>('/api/dashboard/management');
 
 export interface MeetingToken { qr: string; code: string; expiresAt: string }
 export const fetchMeetingToken = () => request<MeetingToken>('/api/meeting/token');

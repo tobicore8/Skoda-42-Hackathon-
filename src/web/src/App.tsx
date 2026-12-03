@@ -3,6 +3,7 @@ import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { ManagementDashboard } from './dashboard/ManagementDashboard';
 import { MyCode } from './meeting/MyCode';
 import { AssistantPanel } from './assistant/AssistantChat';
 import { JourneyList } from './journey/JourneyList';
@@ -113,7 +114,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
           : <LeaderHome onOpen={setOpenJourney} autoOpen={!choosingJourney} />
       )}
       {!codeOpen && home === 'hr-dashboard' && <RolePlaceholder title={t('dashboard.hr.title')} description={t('dashboard.hr.description')} />}
-      {!codeOpen && home === 'management-dashboard' && <RolePlaceholder title={t('dashboard.manager.title')} description={t('dashboard.manager.description')} />}
+      {!codeOpen && home === 'management-dashboard' && <div className="page"><main id="main" className="card wide"><ManagementDashboard /></main></div>}
       {!codeOpen && home === 'admin' && (
         adminOpen
           ? <div className="page"><main id="main" className="card wide path-card"><AdminPage onBack={() => setAdminOpen(false)} /></main></div>

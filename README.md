@@ -17,6 +17,9 @@ Example journeys we plan to ship. Another journey is one JSON file in `config/jo
 
 `config/journeys/sample.json` holds one mission of every type for development, including both mini-game variants. `config/journeys/production-leader.json` is the shop-floor journey (2 levels, synthetic content, EN and CS).
 
+## Management dashboard and privacy
+
+Sign in as `manager`: the start page is the management dashboard. It shows only aggregates per unit: no names, no user ids. A unit with fewer than 5 leaders is never shown on its own. Small units are merged into one group; if that group is still under 5 leaders it is left out of every number, including the totals, so a total cannot be used to work out a small unit. Topics need at least 5 quiz answers to appear. The API is `GET /api/dashboard/management` (role `manager` only). With only the test logins every unit has fewer than 5 leaders, so the page is empty until the synthetic cohort is seeded (`make setup`).
 ## Meeting missions
 
 Every user has a personal QR code and a 6-digit code (button 'My QR code' in the header). To confirm a meeting, the leader scans the other person's QR code or types their code. The code changes every minute and is accepted for about 2 minutes. The camera needs HTTPS or localhost, so the code works on every device. The other person must have the right role: `hr` is the HR Business Partner, `manager` the manager, `mentor` the mentor, any other leader a peer. Try it with two browsers, one signed in as `leader` and one as `hr`.
@@ -71,7 +74,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Sources under missions and AI answers (labels only via `GET /api/sources`, one `SourceList` component). AI drafts follow with #41 | Partial | #43 |
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
 | HR dashboard | Planned | #35 |
-| Management dashboard (aggregated, small units hidden) | Planned | #36 |
+| Management dashboard (aggregated per unit, units under 5 leaders merged or hidden, KPIs, topic gaps, 8-week trend) | Done | #36 |
 | Daily sprint home | Done | #31 |
 | Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |
 

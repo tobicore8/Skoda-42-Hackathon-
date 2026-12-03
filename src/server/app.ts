@@ -9,13 +9,14 @@ import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, leaderView, levelsWithoutTest, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
 import type { AppEvent, Role } from '../shared/types';
+import { buildManagement } from './management';
 import { canConfirm, currentCode, findByCode, qrPayload, verifyQr } from './meeting';
 import { answerQuestion, RateLimiter } from './assistant';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
 import type { LlmConfig } from './llm';
 import { buildIndex, loadKnowledge, type KnowledgeIndex } from './retrieval';
 import {
-  appendEvent, isMeetingVerified, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeNote, writeProgress,
+  appendEvent, readAllProgress, readEvents, isMeetingVerified, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeNote, writeProgress,
 } from './storage';
 
 export interface AssistantOptions {
@@ -240,6 +241,16 @@ export function createApp({
     writeMeeting(meetingsFile, me.id, journeyId, missionId, other.id);
     log({ type: 'meeting_verified', userId: me.id, missionId, payload: { withRole: mission.config.withRole, withUserId: other.id } });
     res.json({ ok: true, with: other.displayName });
+  });
+
+  // Aggregates for managers: per unit, no names, small units merged or hidden (see management.ts).
+  app.get('/api/dashboard/management', auth('manager'), (req, res) => {
+    const journeys = listJourneys(journeysDir).sort((a, b) => b.levels.length - a.levels.length);
+    const journey = (typeof req.query.journeyId === 'string' ? journeys.find((j) => j.id === req.query.journeyId) : journeys[0]);
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const events = readEvents(eventsFile);
+    const now = Math.max(Date.now(), ...events.map((e) => Date.parse(e.at)));
+    res.json(buildManagement(journey, readUsers(usersFile), readAllProgress(progressFile), events, now));
   });
 
   // Analytics events from the web app. The user id and time always come from the server.
