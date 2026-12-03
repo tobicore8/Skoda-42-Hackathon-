@@ -36,7 +36,7 @@ export function DailySprint({ tasks, progress, session, onContinue }: Props) {
           aria-valuemax={goal}
           aria-valuenow={Math.min(minutes, goal)}
           aria-valuetext={goalProgress}
-          style={{ backgroundImage: `conic-gradient(var(--color-emerald) ${fraction}turn, #b8c7c1 ${fraction}turn)` }}
+          style={{ backgroundImage: `conic-gradient(var(--color-emerald) ${fraction}turn, var(--color-line) ${fraction}turn)` }}
         >
           <span aria-hidden="true">{goalProgress}</span>
         </div>

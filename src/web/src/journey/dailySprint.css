@@ -4,7 +4,7 @@
   gap: var(--space);
   margin-bottom: var(--space);
   padding: var(--space);
-  border: 1px solid #b8c7c1;
+  border: 1px solid var(--color-line);
   border-radius: var(--radius);
   background: var(--color-bg);
   overflow-wrap: anywhere;

@@ -20,6 +20,7 @@ export function isCorrect(config: GameConfig, item: number, destination: number 
 }
 
 export function gameResult(config: GameConfig, placements: Placements) {
+  if (config.items.length < 2) return { correct: 0, score: 0, filled: false, passed: false };
   const correct = config.items.filter((_, item) => isCorrect(config, item, placements[item])).length;
   const score = correct / config.items.length;
   const filled = config.items.every((_, item) => placements[item] !== undefined);
@@ -32,7 +33,7 @@ export function shuffledItemIndexes(length: number): number[] {
     const swap = Math.floor(Math.random() * (index + 1));
     [indexes[index], indexes[swap]] = [indexes[swap], indexes[index]];
   }
-  if (indexes.every((item, index) => item === index)) {
+  if (length > 1 && indexes.every((item, index) => item === index)) {
     [indexes[0], indexes[1]] = [indexes[1], indexes[0]];
   }
   return indexes;
