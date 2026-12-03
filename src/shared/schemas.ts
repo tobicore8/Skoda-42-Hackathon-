@@ -30,6 +30,9 @@ const missionBase = z.object({
   audience: AudienceSchema.optional(),
   requires: z.array(text).optional(),
   hidden: z.boolean().optional(),
+  sources: z.array(text).optional(),
+  status: z.enum(['draft', 'published']).optional(),
+  origin: z.enum(['team', 'ai']).optional(),
 });
 
 const variant = <T extends string, C extends z.ZodType>(type: T, config: C) =>
@@ -163,12 +166,18 @@ export const UserSchema = z.object({ id: text, role: RoleSchema, displayName: te
 
 export const AppEventSchema = z.object({
   type: z.enum(['login', 'mission_started', 'mission_completed', 'level_passed', 'level_failed',
-    'meeting_verified', 'rating', 'reminder_sent']),
+    'meeting_verified', 'rating', 'reminder_sent', 'assistant_asked']),
   userId: text,
   missionId: text.optional(),
   levelId: text.optional(),
   at: z.iso.datetime(),
   payload: z.record(z.string(), z.unknown()).optional(),
+}).superRefine((e, ctx) => {
+  // The quiz help event (#42) may only name the question, never carry the leader's own text.
+  const assistantPayload = z.strictObject({ missionId: text, questionIndex: z.number().int().nonnegative() });
+  if (e.type === 'assistant_asked' && !assistantPayload.safeParse(e.payload).success) {
+    ctx.addIssue({ code: 'custom', path: ['payload'], message: 'assistant_asked needs exactly { missionId, questionIndex }' });
+  }
 });
 
 export const CompletionSchema = z.object({
