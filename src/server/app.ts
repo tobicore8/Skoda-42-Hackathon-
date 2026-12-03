@@ -208,8 +208,9 @@ export function createApp({
   // Anything else: log it and answer with JSON, never Express's HTML page with a stack trace.
   app.use((error: unknown, req: Request, res: Response, next: NextFunction) => {
     if (res.headersSent) return next(error);
-    // Name only: a JSON parse error message quotes the file it read (for example users.json with password hashes).
-    console.error(`Internal error on ${req.method} ${req.path}: ${error instanceof Error ? error.name : 'unknown'}`);
+    // A JSON parse error message quotes the file it read (for example users.json with password hashes): log its name only.
+    const detail = !(error instanceof Error) ? 'unknown' : error instanceof SyntaxError ? error.name : error.stack;
+    console.error(`Internal error on ${req.method} ${req.path}: ${detail}`);
     res.status(500).json({ error: 'internal_error' });
   });
 

@@ -39,6 +39,13 @@ describe('journey storage', () => {
     expect(listJourneys(dir).map((j) => j.id)).toEqual(['sample']);
   });
 
+  it('does not list a file whose name is not a valid journey id', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const sample = JSON.parse(readFileSync('config/journeys/sample.json', 'utf8'));
+    const dir = dirWith({ 'My_Journey.json': JSON.stringify({ ...sample, id: 'My_Journey' }) });
+    expect(listJourneys(dir).map((j) => j.id)).toEqual(['sample']);
+  });
+
   it('warns about a journey file with a level that can never be passed', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const sample = JSON.parse(readFileSync('config/journeys/sample.json', 'utf8'));

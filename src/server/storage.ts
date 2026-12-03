@@ -17,6 +17,11 @@ const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 /** Reads and validates one journey file. Broken JSON, a schema error or an id that differs from the file name gives null. */
 function loadJourney(file: string, id: string): Journey | null {
+  // Same rule as journeyPath, so the list never shows a journey that GET /api/journeys/:id cannot serve.
+  if (!SAFE_ID.test(id)) {
+    console.error(`Skipping journey ${file}: the file name is not a valid id (1-64 lowercase letters, digits, dashes).`);
+    return null;
+  }
   let raw: unknown;
   try {
     raw = JSON.parse(readFileSync(file, 'utf8'));
@@ -29,7 +34,7 @@ function loadJourney(file: string, id: string): Journey | null {
     console.error(`Skipping invalid journey ${file}:`, result.error.issues);
     return null;
   }
-  // A copied or renamed file would otherwise serve (and on PUT overwrite) a journey under the wrong id.
+  // A copied or renamed file would otherwise be served under the wrong id. (PUT may still replace it, which makes name and id match.)
   if (result.data.id !== id) {
     console.error(`Skipping journey ${file}: its id "${result.data.id}" does not match the file name.`);
     return null;
