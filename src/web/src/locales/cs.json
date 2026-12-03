@@ -82,5 +82,6 @@
   "admin.saveFailed": "Uložení se nezdařilo. Jste přihlášeni jako admin?",
   "admin.save": "Uložit",
   "lang.label": "Jazyk",
-  "error.network": "Server není dostupný. Běží make run?"
+  "error.network": "Server není dostupný. Běží make run?",
+  "sources.label": "Zdroj:"
 }

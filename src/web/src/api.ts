@@ -48,3 +48,6 @@ export const saveJourney = (journey: Journey) =>
   request<Journey>(`/api/journeys/${encodeURIComponent(journey.id)}`, { method: 'PUT', body: JSON.stringify(journey) });
 export const createJourney = (journey: Journey) =>
   request<Journey>('/api/journeys', { method: 'POST', body: JSON.stringify(journey) });
+
+/** Source labels by knowledge.json id, e.g. { "vacation/slide-3": "Vacation, slide 3" }. */
+export const fetchSourceLabels = () => request<Record<string, string>>('/api/sources');

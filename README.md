@@ -64,7 +64,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Contract fields for sources, drafts and AI origin | Done | #40 |
 | AI mission builder for HR (Gemini drafts EN/CS, HR publishes) | Planned | #41 |
 | Quiz help: 'Not sure? Ask the assistant' | Planned | #42 |
-| Sources shown under missions | Planned | #43 |
+| Sources shown under missions (labels only via `GET /api/sources`; AI answers and drafts follow with #21, #41) | Done | #43 |
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
 | HR dashboard | Planned | #35 |
 | Management dashboard (aggregated, small units hidden) | Planned | #36 |
@@ -154,6 +154,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - Most features are still planned. See [Status](#status).
 - All roles see the same start page after sign-in. Role-based views come with #32.
 - The AI assistant does not exist yet (#21). `make ingest` builds its knowledge base already.
+- Mission sources (#43) show the labels from `data/processed/knowledge.json`. Without `make ingest` they show the bare source id (for example `vacation/slide-2`). Labels are English only.
 - The vacation video is not transcribed, so it is not in the knowledge base.
 - No mission type has its own player yet (#11-#15, #21, #33, #34). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
 - A level is passed only once the level test is scored (#30). Until then the next level stays locked.

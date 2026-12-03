@@ -82,5 +82,6 @@
   "admin.saveFailed": "Saving failed. Are you signed in as admin?",
   "admin.save": "Save",
   "lang.label": "Language",
-  "error.network": "The server is not reachable. Is make run running?"
+  "error.network": "The server is not reachable. Is make run running?",
+  "sources.label": "Source:"
 }

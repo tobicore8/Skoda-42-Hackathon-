@@ -2,19 +2,20 @@
 // journeys (admin can create and replace) and progress. Other routes come with their issues.
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
+import type { Knowledge } from '../../pipelines/knowledge';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
 import type { AppEvent, Role } from '../shared/types';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
 import {
-  appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
+  KNOWLEDGE_FILE, appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
 } from './storage';
 
 export interface AppOptions {
-  journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string;
+  journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string; knowledgeFile?: string;
 }
 
 const CompleteBody = z.object({
@@ -55,6 +56,7 @@ export function createApp({
   journeysDir, usersFile, progressFile, secret,
   notesFile = join(dirname(progressFile), 'notes.json'),
   eventsFile = join(dirname(progressFile), 'events.jsonl'),
+  knowledgeFile = KNOWLEDGE_FILE,
 }: AppOptions) {
   const app = express();
   app.use(express.json({ limit: '1mb' })); // journeys are larger than the 100 kB default
@@ -186,6 +188,18 @@ export function createApp({
     if (text.length < minChars || text.length > MAX_NOTE_CHARS) return void res.status(400).json({ error: 'invalid_text' });
     writeNote(notesFile, req.auth!.sub, journeyId, missionId, text);
     res.json({ ok: true });
+  });
+
+  // Source labels for missions and AI answers (#43). Labels only: the organizer text stays on the server.
+  app.get('/api/sources', auth(), (_req, res) => {
+    try {
+      const { chunks } = JSON.parse(readFileSync(knowledgeFile, 'utf8')) as Knowledge;
+      res.json(Object.fromEntries(chunks.map((c) => [c.id, c.label])));
+    } catch (error) {
+      // No knowledge.json yet (make ingest not run) or a broken one: missions show the bare ids.
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.warn(`Cannot read ${knowledgeFile}. Run: make ingest`);
+      res.json({});
+    }
   });
 
   // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.

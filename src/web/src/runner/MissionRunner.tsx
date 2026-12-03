@@ -6,6 +6,7 @@ import { useT } from '../i18n';
 import { JourneyIdContext } from './context';
 import { pickRenderer, type RendererResult } from './pick';
 import { renderers } from './registry';
+import { SourceList } from './SourceList';
 
 interface Props {
   mission: Mission;
@@ -59,6 +60,7 @@ export function MissionRunner({ mission, journeyId, onComplete, onClose }: Props
         )}
         {pick.kind === 'unknown' && <p className="error" role="alert">{t('runner.unknown')}</p>}
       </ErrorCard>
+      <SourceList ids={mission.sources} />
       {failed && <p className="error" role="alert">{t('runner.saveFailed')}</p>}
     </section>
   );
