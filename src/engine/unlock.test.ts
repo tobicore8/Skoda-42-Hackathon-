@@ -93,3 +93,30 @@ describe('journeyState', () => {
     expect(s.next).toBeNull();
   });
 });
+
+describe('personalization by audience', () => {
+  const personal: Journey = JourneySchema.parse({
+    id: 'j', title: l('J'),
+    levels: [{ id: 'l1', title: l('L1'), missionIds: ['a', 'shop', 'b'], finalTest: { missionIds: ['t'], passScore: 0.7, onFail: 'retry' } }],
+    missions: [
+      article('a'),
+      article('shop', { audience: { environment: ['production'] } }),
+      article('b', { requires: ['shop'], audience: { experience: ['first', 'experienced'] } }),
+      article('t'),
+    ],
+  });
+  const ids = (p: Progress) => journeyState(personal, p).levels[0].missions.map((m) => m.id);
+
+  it('leaves out missions that do not match the profile', () => {
+    expect(ids(progress([]))).toEqual(['a', 'b']);
+    expect(ids({ ...progress([]), profile: { experience: 'first', environment: 'production' } })).toEqual(['a', 'shop', 'b']);
+  });
+
+  it('does not let a missing mission block those that require it', () => {
+    expect(missionStatus(personal, progress(['a']), 'b')).toBe('available');
+  });
+
+  it('reports a mission outside the audience as hidden', () => {
+    expect(missionStatus(personal, progress([]), 'shop')).toBe('hidden');
+  });
+});

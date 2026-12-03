@@ -18,6 +18,11 @@ const CompleteBody = z.object({
   rating: z.union([z.literal(1), z.literal(-1)]).optional(),
 });
 
+const ProfileBody = z.object({
+  experience: z.enum(['first', 'experienced']),
+  environment: z.enum(['office', 'production']),
+});
+
 export type AuthedRequest = Request & { auth?: TokenPayload };
 
 /** Middleware: rejects requests without a valid token. Pass roles to also restrict by role. */
@@ -74,7 +79,18 @@ export function createApp({ journeysDir, usersFile, progressFile, secret }: AppO
     const journey = readJourney(journeysDir, String(req.params.journeyId));
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     const progress = progressOf(req.auth!.sub, journey.id);
-    res.json({ progress, state: journeyState(journey, progress) });
+    res.json({ progress, state: journeyState(journey, progress), profileSet: readProgress(progressFile, req.auth!.sub, journey.id) !== null });
+  });
+
+  // Answers of the onboarding questions. The path is filtered by them, see engine/audience.ts.
+  app.put('/api/profile/:journeyId', auth(), (req: AuthedRequest, res) => {
+    const body = ProfileBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
+    const journey = readJourney(journeysDir, String(req.params.journeyId));
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const progress = { ...progressOf(req.auth!.sub, journey.id), profile: body.data };
+    writeProgress(progressFile, progress);
+    res.json({ progress, state: journeyState(journey, progress), profileSet: true });
   });
 
   app.post('/api/progress/complete', auth(), (req: AuthedRequest, res) => {

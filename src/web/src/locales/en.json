@@ -42,6 +42,16 @@
   "badge.streak-3": "3 days in a row",
   "badge.scenario-survived": "Kept the boat afloat",
   "badge.real-meeting": "First real meeting",
+  "onboarding.title": "Tell us about you",
+  "onboarding.experience": "Have you led a team before?",
+  "onboarding.first": "No, this is my first time",
+  "onboarding.experienced": "Yes, I have led a team",
+  "onboarding.environment": "Where do you work?",
+  "onboarding.office": "In the office",
+  "onboarding.production": "In production (shop floor)",
+  "onboarding.save": "Show my path",
+  "onboarding.edit": "Change my answers",
+  "onboarding.failed": "Your answers were not saved. Try again.",
   "lang.label": "Language",
   "error.network": "The server is not reachable. Is make run running?"
 }

@@ -1,6 +1,7 @@
 // Unlock rules for a journey. Pure functions, used by the server (to reject locked completions)
-// and by the web app (to draw the path). Personalization by audience is #19 and not applied here.
+// and by the web app (to draw the path). Missions whose audience does not match the profile are left out.
 import type { Journey, Level, Progress } from '../shared/types';
+import { matchesAudience } from './audience';
 
 export type MissionStatus = 'unknown' | 'hidden' | 'locked' | 'available' | 'done';
 /** open = lessons to do, test = lessons done and the final test waits, passed = final test passed. */
@@ -41,8 +42,12 @@ function computeLevel(journey: Journey, p: Progress, index: number): LevelState 
   const byId = new Map(journey.missions.map((m) => [m.id, m]));
   const unlocked = levelUnlocked(journey, p, index);
   const isDone = (id: string) => id in p.completed;
-  const requiresDone = (id: string) => (byId.get(id)?.requires ?? []).every(isDone);
-  const visible = (id: string) => byId.has(id) && !byId.get(id)!.hidden;
+  const visible = (id: string) => {
+    const m = byId.get(id);
+    return m !== undefined && !m.hidden && matchesAudience(m.audience, p.profile);
+  };
+  // A mission that is not shown to this leader cannot block the ones that require it.
+  const requiresDone = (id: string) => (byId.get(id)?.requires ?? []).every((r) => isDone(r) || !visible(r));
 
   // Lessons run in fixed order: each one needs the previous visible lesson to be done.
   let previousDone = true;
@@ -74,7 +79,7 @@ export function missionStatus(journey: Journey, progress: Progress, missionId: s
   if (!mission) return 'unknown';
   const index = journey.levels.findIndex((l) => l.missionIds.includes(missionId) || l.finalTest.missionIds.includes(missionId));
   if (index < 0) return 'unknown';
-  if (mission.hidden) return 'hidden';
+  if (mission.hidden || !matchesAudience(mission.audience, progress.profile)) return 'hidden';
   const level = computeLevel(journey, progress, index);
   return [...level.missions, ...level.test].find((m) => m.id === missionId)!.status;
 }

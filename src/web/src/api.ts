@@ -35,6 +35,9 @@ export const fetchJourneys = () => request<Pick<Journey, 'id' | 'title' | 'audie
 
 export const fetchJourney = (id: string) => request<Journey>(`/api/journeys/${encodeURIComponent(id)}`);
 export const fetchProgress = (journeyId: string) =>
-  request<{ progress: Progress; state: JourneyState }>(`/api/progress/${encodeURIComponent(journeyId)}`);
+  request<{ progress: Progress; state: JourneyState; profileSet: boolean }>(`/api/progress/${encodeURIComponent(journeyId)}`);
 export const completeMission = (body: { journeyId: string; missionId: string } & CompletionResult) =>
   request<{ progress: Progress; state: JourneyState }>('/api/progress/complete', { method: 'POST', body: JSON.stringify(body) });
+
+export const saveProfile = (journeyId: string, profile: Progress['profile']) =>
+  request<{ progress: Progress; state: JourneyState }>(`/api/profile/${encodeURIComponent(journeyId)}`, { method: 'PUT', body: JSON.stringify(profile) });

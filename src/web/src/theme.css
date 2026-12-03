@@ -131,3 +131,9 @@ h2 { font-size: 1.15rem; }
 @keyframes unlock-pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(120, 250, 174, 0.8); } 50% { box-shadow: 0 0 0 12px rgba(120, 250, 174, 0); } }
 @media (prefers-reduced-motion: reduce) { .node.available, .node.current { animation: none; } .xp-fill { transition: none; } }
+
+/* Onboarding questions (#19) */
+.onboarding { display: flex; flex-direction: column; gap: var(--space); }
+.onboarding fieldset { border: 1px solid #b8c7c1; border-radius: 8px; display: flex; flex-direction: column; gap: 0.4rem; }
+.onboarding legend { font-weight: 700; padding: 0 0.4rem; }
+.row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
