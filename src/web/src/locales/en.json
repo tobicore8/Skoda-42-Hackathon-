@@ -1,4 +1,14 @@
 {
+  "minigame.controls": "Drag a card to its destination, or select the card and then its destination.",
+  "minigame.cards": "Cards",
+  "minigame.destinations": "Destinations",
+  "minigame.position": "Position {number}",
+  "minigame.correct": "Correct",
+  "minigame.incorrect": "Incorrect",
+  "minigame.score": "{correct} of {total} correct.",
+  "minigame.required": "Pass mark {percent}.",
+  "minigame.retry": "Move cards to improve your score.",
+  "minigame.finish": "Finish game",
   "app.name": "New Leader Journey",
   "login.title": "Sign in",
   "login.username": "Username",
@@ -81,6 +91,8 @@
   "admin.saved": "Saved. Leaders see the change now.",
   "admin.saveFailed": "Saving failed. Are you signed in as admin?",
   "admin.save": "Save",
+  "a11y.skip": "Skip to content",
+  "stats.xp": "XP",
   "lang.label": "Language",
   "assistant.open": "Ask the assistant",
   "assistant.close": "Close the assistant",
@@ -96,5 +108,12 @@
   "assistant.rateLimited": "Too many questions in a short time. Please wait a minute.",
   "assistant.done": "I'm done",
   "assistant.askFirst": "Ask the assistant at least once to finish this mission.",
-  "error.network": "The server is not reachable. Is make run running?"
+  "error.network": "The server is not reachable. Is make run running?",
+  "quiz.progress": "Question {n} of {total}",
+  "quiz.correct": "Correct!",
+  "quiz.wrong": "Not quite.",
+  "quiz.next": "Next question",
+  "quiz.finish": "Finish quiz",
+  "quiz.tagCorrect": "Right answer",
+  "quiz.tagYours": "Your answer"
 }

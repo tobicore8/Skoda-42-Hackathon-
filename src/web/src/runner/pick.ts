@@ -8,6 +8,7 @@ export interface RendererResult { score?: number }
 export interface RendererProps<T extends MissionType = MissionType> {
   mission: Extract<Mission, { type: T }>;
   onComplete: (result: RendererResult) => void;
+  saving?: boolean;
 }
 
 export type RendererRegistry = { [T in MissionType]?: ComponentType<RendererProps<T>> };
