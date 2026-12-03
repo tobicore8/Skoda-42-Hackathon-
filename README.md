@@ -38,8 +38,7 @@ Only features that work today are marked Done. Each PR updates its row.
 |---|---|---|
 | Scaffold: `make setup / ingest / run / test / build` | Done | #1 |
 | Data contract, zod schemas, sample journey with all 11 mission types | Done | #3 |
-| Login with seeded test users for the 4 roles | Done | #32 |
-| Role-based views and API role checks | Planned | #32 |
+| Login, seeded test users, role-based home views and API role checks | Done | #32 |
 | CS/EN language switch (UI text uses EN/CS keys already) | Planned | #4 |
 | Boot & Wasser module | Planned | #6 |
 | Journey path view with levels, locks and XP bar | Done | #7 |
@@ -156,7 +155,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 ## Known limitations
 
 - Most features are still planned. See [Status](#status).
-- All roles see the same start page after sign-in. Role-based views come with #32.
+- HR and manager home pages are role-specific placeholders; their dashboards come with #35 and #36.
 - The AI assistant sees one sentence of the material per question (organizer rule). Answers can be short or partial; the source label shows where to read more. The material is English, so without a key Czech questions work only for common words and the passage is shown in English.
 - Gemini models are sometimes busy (503); the next model in `LLM_MODEL` is tried, so an answer can take several seconds.
 - The vacation video is not transcribed, so it is not in the knowledge base.
