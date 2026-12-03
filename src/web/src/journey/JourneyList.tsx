@@ -29,6 +29,7 @@ export function JourneyList({ journeyId, onBack }: { journeyId: string; onBack: 
       <MissionRunner
         key={open.id}
         mission={open}
+        journeyId={journeyId}
         onClose={() => setOpen(null)}
         onComplete={async (result) => {
           const saved = await completeMission({ journeyId, missionId: open.id, ...result });
