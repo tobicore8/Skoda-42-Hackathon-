@@ -61,6 +61,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Discovery task renderer (hint lowers the XP to 60%) | Done | #14 |
 | Scenario mission: plays 3 scenarios of the team lead or Meister chapter with the boat; a capsized boat gives less XP and can be replayed | Done | #15 |
 | Scenario 'The Leadership Dilemma' (pack `leadership-dilemma`): three days, three issues at once, pick what comes first, meters and lessons show the consequences. Level 3 test of 'First 90 days' (boss level), office leaders | Done | - |
+| Scenario 'Build Your Dream Team' (pack `dream-team`, topic Team development): pick 4 of 7 colleagues, balance skills, experience and personalities, delegate one task each (a stretch task with a mentor counts as development), debrief with feedback. Level 2 test of 'First 90 days' (boss level), every leader | Done | - |
 | Scenario 'Spot the Hazard' (pack `safety-walk`): interactive flat-vector floorplan walk with 5 safety and compliance hazards (shop floor and office), visual fix states and takeaways. Level 1 test of 'First 90 days' and Level 1 of 'Production leader' | Done | #107 |
 | Scenario 'First tough feedback' (pack `feedback-coach`): practise a constructive handover conversation and see clarity and trust change with each choice | Done | #108 |
 | Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
@@ -224,6 +225,7 @@ All people and the company Nordwerk Automotive in the scenarios are fictional.
 - The vacation video is not transcribed, so it is not in the knowledge base.
 - Scenario missions play one part of a chapter, so decisions do not carry over from one scenario mission to the next. The Czech texts new for the journey are marked `TODO: native check` in `src/modules/boot-wasser/strings.ts`.
 - In 'First 90 days' level 3, 'The Leadership Dilemma' is part of the level test for office leaders (boss level): their test score is the average of the quiz and the Dilemma. Production leaders take the quiz only.
+- In 'First 90 days' level 2, 'Build Your Dream Team' is part of the level test for every leader (boss level), because each level already has its maximum of short tasks. The test score is the average of the quiz and the game.
 - Confirming a meeting is limited to 10 tries a minute per leader, so nobody can guess a 6-digit code.
 - Signing in is limited to 10 tries a minute per username (a correct login resets the count). The counter is in memory, so a server restart clears it; it is per username, not per IP address.
 - Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
