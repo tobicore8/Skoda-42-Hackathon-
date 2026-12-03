@@ -17,7 +17,16 @@ export type MeetingRole = 'hrbp' | 'mentor' | 'manager' | 'peer';
  * A user as stored on disk. The password hash never leaves the server.
  * profile: experience and work environment of a leader, set by HR (or seeded). It filters the path (engine/audience.ts).
  */
-export interface StoredUser extends User { username: string; passwordHash: string; meetingRoles?: MeetingRole[]; profile?: Progress['profile'] }
+export interface StoredUser extends User {
+  username: string;
+  passwordHash: string;
+  meetingRoles?: MeetingRole[];
+  profile?: Progress['profile'];
+  /** Allowed to toggle showroom/unlock-all mode at runtime (dev test login only). */
+  canUnlockAll?: boolean;
+  /** Per-user showroom unlock-all toggle state. */
+  unlockAll?: boolean;
+}
 
 const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
@@ -90,6 +99,17 @@ export function writeUserProfile(file: string, userId: string, profile: Progress
   const user = users.find((u) => u.id === userId && u.role === 'leader');
   if (!user) return false;
   user.profile = profile;
+  writeFileSync(`${file}.tmp`, `${JSON.stringify(users, null, 2)}\n`);
+  renameSync(`${file}.tmp`, file);
+  return true;
+}
+
+/** Toggles per-user showroom unlock-all mode. Only allowed for users with canUnlockAll enabled. */
+export function writeUserUnlockAll(file: string, userId: string, enabled: boolean): boolean {
+  const users = readUsers(file);
+  const user = users.find((u) => u.id === userId && u.canUnlockAll === true);
+  if (!user) return false;
+  user.unlockAll = enabled;
   writeFileSync(`${file}.tmp`, `${JSON.stringify(users, null, 2)}\n`);
   renameSync(`${file}.tmp`, file);
   return true;

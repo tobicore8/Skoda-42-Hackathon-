@@ -379,5 +379,7 @@
   "hazard.better": "Silnější reakce",
   "hazard.takeaways": "Co si odnést",
   "hazard.again": "Projít znovu",
-  "hazard.finish": "Dokončit"
+  "hazard.finish": "Dokončit",
+  "dev.unlockAllOn": "Všechny hry: ZAP",
+  "dev.unlockAllOff": "Všechny hry: VYP"
 }

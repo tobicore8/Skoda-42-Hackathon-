@@ -25,8 +25,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export async function login(username: string, password: string): Promise<User> {
-  const { token, user } = await request<{ token: string; user: User }>('/api/login', {
+export interface SessionUser extends User {
+  canUnlockAll?: boolean;
+  unlockAll?: boolean;
+}
+
+export async function login(username: string, password: string): Promise<SessionUser> {
+  const { token, user } = await request<{ token: string; user: SessionUser }>('/api/login', {
     method: 'POST',
     body: JSON.stringify({ username, password }),
   });
@@ -34,7 +39,9 @@ export async function login(username: string, password: string): Promise<User> {
   return user;
 }
 
-export const fetchMe = () => request<User>('/api/me');
+export const fetchMe = () => request<SessionUser>('/api/me');
+export const setDevUnlockAll = (enabled: boolean) =>
+  request<{ unlockAll: boolean }>('/api/dev/unlock-all', { method: 'PUT', body: JSON.stringify({ enabled }) });
 export const fetchJourneys = () => request<Pick<Journey, 'id' | 'title' | 'audience'>[]>('/api/journeys');
 
 export const fetchJourney = (id: string) => request<Journey>(`/api/journeys/${encodeURIComponent(id)}`);
