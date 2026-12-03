@@ -155,5 +155,8 @@
   "quiz.finish": "Finish quiz",
   "quiz.tagCorrect": "Right answer",
   "quiz.tagYours": "Your answer",
+  "quiz.help": "Not sure? Ask the assistant",
+  "quiz.helpHint": "Tap the question to ask it, or type your own. This does not change your XP.",
+  "quiz.empty": "This quiz has no questions yet.",
   "sources.label": "Source:"
 }
