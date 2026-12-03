@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { Journey, Role } from '../../../shared/types';
 import { fetchHrOverview, fetchJourneys, fetchLeaderDetail, saveLeaderProfile, sendReminder, type HrOverview, type LeaderDetail } from '../api';
 import { useT } from '../i18n';
+import { Illustration } from '../components/Illustration';
 import { ProfileForm } from './ProfileForm';
 
 const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
@@ -95,7 +96,14 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack?: () => void 
       {actionFailed && <p className="error" role="alert">{t('hr.actionFailed')}</p>}
       {!data && !failed && <p className="muted">{t('hr.loading')}</p>}
 
-      {data && (
+      {data && data.leaders.length === 0 && (
+        <div className="empty-state">
+          <Illustration name="empty-answer" className="illustration illustration-empty" />
+          <p>{t('hr.noLeaders')}</p>
+        </div>
+      )}
+
+      {data && data.leaders.length > 0 && (
         <>
           <p className="hr-kpis">
             <span><strong>{data.leaders.length}</strong> {t('hr.kpiLeaders')}</span>
