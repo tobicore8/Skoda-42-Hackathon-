@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- App icon: an emerald square with an electric path node (DESIGN.md palette). Not the Škoda logo. -->
+  <rect width="32" height="32" fill="#0E3A2F"/>
+  <circle cx="16" cy="16" r="9" fill="#78FAAE"/>
+  <circle cx="16" cy="16" r="4" fill="#0E3A2F"/>
+</svg>

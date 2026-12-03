@@ -1,7 +1,7 @@
 // Admin view: tree of levels and missions, mission form, live validation, preview and save.
 import { useEffect, useMemo, useState } from 'react';
 import { JourneySchema } from '../../../shared/schemas';
-import type { Journey, Mission, MissionType } from '../../../shared/types';
+import type { Journey, Mission, MissionType, L10n } from '../../../shared/types';
 import { createJourney, fetchJourney, fetchJourneys, saveJourney } from '../api';
 import { LoadingBar, Skeleton, SuccessCheck } from '../components/Motion';
 import { useT } from '../i18n';
@@ -17,7 +17,7 @@ type Saved = 'idle' | 'saving' | 'saved' | 'failed';
 
 export function AdminPage({ onBack }: { onBack: () => void }) {
   const { t, l10n } = useT();
-  const [journeys, setJourneys] = useState<{ id: string }[]>([]);
+  const [journeys, setJourneys] = useState<{ id: string; title?: L10n }[]>([]);
   const [original, setOriginal] = useState<Journey | null>(null);
   const [draft, setDraft] = useState<Journey | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -78,7 +78,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
     };
     try {
       await createJourney(created);
-      setJourneys([...journeys, { id }]);
+      setJourneys([...journeys, { id, title: created.title }]);
       open(id);
     } catch {
       setSaved('failed');
@@ -116,7 +116,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
       <div className="row">
         <button type="button" className="button secondary small" onClick={onBack}>{t('runner.close')}</button>
         <select aria-label={t('admin.journey')} value={draft.id} onChange={(e) => open(e.target.value)}>
-          {journeys.map((j) => <option key={j.id} value={j.id}>{j.id}</option>)}
+          {journeys.map((j) => <option key={j.id} value={j.id}>{j.title ? l10n(j.title) : j.id}</option>)}
         </select>
         <button type="button" className="button secondary small" onClick={newJourney}>{t('admin.newJourney')}</button>
       </div>

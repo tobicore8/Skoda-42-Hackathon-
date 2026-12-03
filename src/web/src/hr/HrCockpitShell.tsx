@@ -338,7 +338,8 @@ export function HrCockpitShell({
           aria-label={t('hr.journey')}
           value={journeyId}
           onChange={(e) => onJourneyChange(e.target.value)}
-          style={compact ? { maxWidth: 230 } : undefined}
+          style={compact ? { maxWidth: 'min(320px, 100%)' } : undefined}
+          title={l10n(journeys.find((j) => j.id === journeyId)?.title ?? { en: '', cs: '' })}
         >
           {journeys.map((j) => (
             <option key={j.id} value={j.id}>
