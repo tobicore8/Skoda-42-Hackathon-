@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120" role="img" aria-hidden="true">
+  <rect x="0" y="0" width="240" height="120" fill="#E5EBE8"/>
+  <!-- Folded flat map panels -->
+  <polygon points="36,24 88,16 88,96 36,104" fill="#FFFFFF"/>
+  <polygon points="88,16 144,24 144,104 88,96" fill="#0E3A2F"/>
+  <polygon points="144,24 204,16 204,96 144,104" fill="#FFFFFF"/>
+  <!-- Stepping nodes across map -->
+  <circle cx="62" cy="72" r="7" fill="#0E3A2F"/>
+  <rect x="74" y="69" width="14" height="5" fill="#78FAAE"/>
+  <circle cx="116" cy="58" r="10" fill="#78FAAE"/>
+  <rect x="132" y="55" width="12" height="5" fill="#78FAAE"/>
+  <circle cx="172" cy="46" r="14" fill="#78FAAE"/>
+  <circle cx="172" cy="46" r="6" fill="#0E3A2F"/>
+  <!-- Subtle map bars -->
+  <rect x="46" y="34" width="30" height="5" fill="#E5EBE8"/>
+  <rect x="156" y="76" width="34" height="5" fill="#E5EBE8"/>
+</svg>

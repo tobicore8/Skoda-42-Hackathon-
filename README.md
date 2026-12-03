@@ -70,6 +70,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Management dashboard (aggregated, small units hidden) | Planned | #36 |
 | Daily sprint home | Planned | #31 |
 | Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |
+| Flat illustrations for welcome, empty states and rubber duck mascot (level-intro/level-passed and HR empty state wait for #30 and #35) | In progress | #87 |
 
 ## Team & members
 
@@ -162,6 +163,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - A level is passed only once the level test is scored (#30). Until then the next level stays locked.
 - The path view has no daily-goal ring yet (#31).
 - Media: `src/web/public/media/sample-podcast.m4a` exists (system text-to-speech, self-made). `sample-video.mp4` does not exist yet: run `sh scripts/make-mock-media.sh` on a Mac with ffmpeg installed to create it (#25).
+- Illustrations (`src/web/public/illustrations/`): `login-hero.svg`, `empty-journeys.svg`, `empty-answer.svg`, and `duck.svg` are self-made flat vector SVGs created for this project (CC0 / repository licence) using only the `DESIGN.md` palette.
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language follows the browser setting until the language switch (#4) exists.
 

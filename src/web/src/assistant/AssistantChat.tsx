@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import type { AssistantAnswer } from '../../../server/assistant';
 import type { L10n } from '../../../shared/types';
 import { askAssistant } from '../api';
+import { Illustration } from '../components/Illustration';
 import { useT, type MessageKey } from '../i18n';
 
 interface Props {
@@ -66,6 +67,7 @@ export function AssistantChat({ starterPrompts = [], context, onAnswered }: Prop
       {answer && !loading && (
         <div className={`answer ${answer.mode}`} aria-live="polite">
           <span className="badge">{t(BADGE[answer.mode])}</span>
+          {answer.mode === 'none' && <Illustration name="empty-answer" className="illustration illustration-empty" />}
           {answer.answer && <p className="answer-text">{answer.answer}</p>}
           {answer.mode === 'retrieval' && locale === 'cs' && <p className="muted small">{t('assistant.englishSource')}</p>}
           {answer.sources.length > 0 && (

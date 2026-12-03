@@ -4,6 +4,7 @@ import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
 import { AssistantPanel } from './assistant/AssistantChat';
+import { Illustration } from './components/Illustration';
 import { JourneyList } from './journey/JourneyList';
 
 export function App() {
@@ -57,6 +58,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
     <div className="page">
       <main id="main" className="card">
         <h1 className="brand">{t('app.name')}</h1>
+        <Illustration name="login-hero" className="illustration illustration-hero" />
         <h2>{t('login.title')}</h2>
         <form onSubmit={submit} className="form">
           <label>
@@ -71,7 +73,10 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
           <button type="submit" className="button">{t('login.submit')}</button>
         </form>
       </main>
-      <footer className="footer">{t('login.footer')}</footer>
+      <footer className="footer footer-duck">
+        <Illustration name="duck" className="illustration illustration-duck" />
+        <span>{t('login.footer')}</span>
+      </footer>
     </div>
   );
 }
@@ -115,7 +120,12 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
           {t('home.signedInAs')} <strong>{user.displayName}</strong> ({t(`role.${user.role}`)})
         </p>
         <h2>{t('home.journeys')}</h2>
-        {journeys?.length === 0 && <p>{t('home.empty')}</p>}
+        {journeys?.length === 0 && (
+          <div className="empty-state">
+            <Illustration name="empty-journeys" className="illustration illustration-empty" />
+            <p>{t('home.empty')}</p>
+          </div>
+        )}
         <ul>
           {journeys?.map((j) => (
             <li key={j.id}>
