@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { journeyState } from '../engine/unlock';
+import { applyCompletion } from '../engine/rules';
+import { journeyState, missionStatus } from '../engine/unlock';
 import { ProgressSchema } from '../shared/schemas';
 import { buildDemoProgress } from './demoProgress';
 import { readJourney } from './storage';
@@ -10,7 +11,7 @@ const now = new Date('2026-12-04T08:00:00Z');
 
 describe('buildDemoProgress', () => {
   it('passes the first levels and stops right before the given mission', () => {
-    const progress = buildDemoProgress(journey, 'user-demo', profile, 'scenario-conflict-shift', now);
+    const progress = buildDemoProgress(journey, 'user-demo', profile, 'scenario-conflict-shift', { now });
     expect(ProgressSchema.parse(progress)).toEqual(progress);
     expect(progress.levelResults).toMatchObject({ 'level-1': { passed: true }, 'level-2': { passed: true } });
     const state = journeyState(journey, progress);
@@ -22,16 +23,39 @@ describe('buildDemoProgress', () => {
   });
 
   it('completes only missions this profile sees', () => {
-    const progress = buildDemoProgress(journey, 'user-demo', profile, 'scenario-conflict-shift', now);
+    const progress = buildDemoProgress(journey, 'user-demo', profile, 'scenario-conflict-shift', { now });
     expect(progress.completed).toHaveProperty('quiz-safety-basics');
     expect(progress.completed).not.toHaveProperty('quiz-safety-office');
   });
 
+  it('opens the level 3 test after the live scenario and meeting', () => {
+    const scenario = journey.missions.find(({ id }) => id === 'scenario-conflict-shift')!;
+    const meeting = journey.missions.find(({ id }) => id === 'meeting-hrbp')!;
+    const test = 'quiz-level-3-test';
+    const progress = buildDemoProgress(journey, 'user-demo', profile, scenario.id, { now, alsoComplete: 'scenario-feedback-coach' });
+    expect(ProgressSchema.parse(progress)).toEqual(progress);
+    expect(journeyState(journey, progress).next).toBe(scenario.id);
+    expect(missionStatus(journey, progress, meeting.id)).toBe('locked');
+
+    const afterScenario = applyCompletion(progress, journey, scenario, { seconds: 120, score: 0.75 }, now);
+    expect(journeyState(journey, afterScenario).next).toBe(meeting.id);
+    expect(missionStatus(journey, afterScenario, test)).toBe('locked');
+
+    const afterMeeting = applyCompletion(afterScenario, journey, meeting, { seconds: 60 }, now);
+    expect(journeyState(journey, afterMeeting).next).toBe(test);
+    expect(missionStatus(journey, afterMeeting, test)).toBe('available');
+    expect(progress.completed).toHaveProperty('scenario-feedback-coach');
+    expect(progress.completed).not.toHaveProperty(scenario.id);
+    expect(progress.completed).not.toHaveProperty(meeting.id);
+  });
+
   it('rejects a mission that is not in the journey', () => {
-    expect(() => buildDemoProgress(journey, 'user-demo', profile, 'nope', now)).toThrow();
+    expect(() => buildDemoProgress(journey, 'user-demo', profile, 'nope', { now })).toThrow();
   });
 
   it('is deterministic', () => {
-    expect(buildDemoProgress(journey, 'user-demo', profile, 'scenario-conflict-shift', now)).toEqual(buildDemoProgress(journey, 'user-demo', profile, 'scenario-conflict-shift', now));
+    const options = { now, alsoComplete: 'scenario-feedback-coach' };
+    expect(buildDemoProgress(journey, 'user-demo', profile, 'scenario-conflict-shift', options))
+      .toEqual(buildDemoProgress(journey, 'user-demo', profile, 'scenario-conflict-shift', options));
   });
 });

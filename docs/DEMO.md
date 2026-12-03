@@ -23,7 +23,7 @@ Logins (all passwords `changeme`, from `.env.example`):
 |---|---|
 | `meister` | Fresh first-time production leader: level 1 of **Your first 90 days**. |
 | `leader` | Fresh first-time office leader: the same journey with office missions. |
-| `demo` | First-time production leader in **Your first 90 days**: levels 1 and 2 passed, level 3 done up to the Boot & Wasser scenario. Seeded by `make setup`. |
+| `demo` | First-time production leader in **Your first 90 days**. Levels 1 and 2 are passed. **Boot & Wasser** comes next, followed by the HRBP meeting. **First tough feedback** is pre-completed so the Level 3 test opens right after the meeting. Seeded by `make setup`. |
 | `hr` | HR dashboard. Its **My QR code** confirms the leader's HR meeting. |
 | `manager` | Management dashboard. |
 | `admin` | Content editor with **Draft with AI**. |
