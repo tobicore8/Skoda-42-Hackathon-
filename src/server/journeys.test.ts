@@ -12,11 +12,19 @@ describe('first-90-days journey', () => {
     expect(JourneySchema.safeParse(journey).error?.issues ?? []).toEqual([]);
   });
 
-  it('has 3 levels of 4 to 5 short tasks and a final test', () => {
+  it('has 3 levels of 4 to 5 short tasks per leader profile and a final test', () => {
     expect(journey.levels).toHaveLength(3);
     for (const level of journey.levels) {
-      expect(level.missionIds.length, level.id).toBeGreaterThanOrEqual(4);
-      expect(level.missionIds.length, level.id).toBeLessThanOrEqual(5);
+      for (const experience of ['first', 'experienced'] as const) {
+        for (const environment of ['office', 'production'] as const) {
+          const visible = level.missionIds.filter((id) => {
+            const a = byId.get(id)!.audience;
+            return (a?.experience ?? [experience]).includes(experience) && (a?.environment ?? [environment]).includes(environment);
+          });
+          expect(visible.length, `${level.id} ${experience} ${environment}`).toBeGreaterThanOrEqual(4);
+          expect(visible.length, `${level.id} ${experience} ${environment}`).toBeLessThanOrEqual(5);
+        }
+      }
       expect(level.finalTest.missionIds.length, level.id).toBeGreaterThan(0);
       for (const id of level.missionIds) {
         const m = byId.get(id)!;
@@ -34,6 +42,18 @@ describe('first-90-days journey', () => {
       expect(types, t).toContain(t);
     }
     for (const m of journey.missions) expect(m.audience, m.id).toBeDefined();
+  });
+
+  it('narrows the audience by each experience and environment value', () => {
+    for (const key of ['experience', 'environment'] as const) {
+      for (const value of key === 'experience' ? ['first'] : ['office', 'production']) {
+        const only = journey.missions.filter((m) => {
+          const tags: string[] | undefined = m.audience?.[key];
+          return tags?.length === 1 && tags[0] === value;
+        });
+        expect(only.length, `${key}=${value}`).toBeGreaterThan(0);
+      }
+    }
   });
 
   it('places every mission in exactly one level', () => {
