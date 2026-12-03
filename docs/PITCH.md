@@ -30,7 +30,7 @@ Full steps, expected screens and the smoke matrix are in [`docs/DEMO.md`](DEMO.m
 
 | # | Seconds | Step | Ready? |
 |---|---|---|---|
-| 1 | 15 | Sign in as the leader. Answer the two onboarding questions. The path appears, filtered for the answers | Onboarding is in PR #56 (closed, needs re-opening) |
+| 1 | 15 | Sign in as `meister`. HR set the profile (first-time, production), so the path is already filtered: no form to fill in | Yes (#19, profile set by HR) |
 | 2 | 20 | Finish a short article. XP bar moves, next node unlocks | Yes |
 | 3 | 15 | Mini-game "Who do I call?" | Yes |
 | 4 | 15 | Quiz, then the level test | Quiz yes; level test PR #70 open |

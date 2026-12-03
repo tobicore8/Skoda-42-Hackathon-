@@ -21,7 +21,8 @@ Logins (all passwords `changeme`, from `.env.example`):
 
 | Login | Where it starts |
 |---|---|
-| `leader` | Fresh: answers the onboarding questions, then level 1 of **Your first 90 days**. |
+| `meister` | Fresh first-time production leader: level 1 of **Your first 90 days**. |
+| `leader` | Fresh first-time office leader: the same journey with office missions. |
 | `demo` | First-time production leader in **Your first 90 days**: levels 1 and 2 passed, level 3 done up to the Boot & Wasser scenario. Seeded by `make setup`. |
 | `hr` | HR dashboard. Its **My QR code** confirms the leader's HR meeting. |
 | `manager` | Management dashboard. |
@@ -35,12 +36,12 @@ but not yet clicked through.
 
 | Time | Window | Step | Expected screen | Status |
 |---|---|---|---|---|
-| 0:00 | A | Sign in as `leader`. Answer **No, this is my first time** and **In production (shop floor)**, then **Show my path**. | **Your first 90 days** opens with **Today's sprint** (goal ring, streak) above the path. Level 1 shows the shop-floor safety quiz, not the office one. | Recheck |
+| 0:00 | A | Sign in as `meister`. Say: HR set this leader's profile (first-time, production); nobody fills in a form. | **Your first 90 days** opens with **Today's sprint** (goal ring, streak) above the path. Level 1 shows the shop-floor safety quiz, not the office one (`leader` would see the office one). | Recheck |
 | 0:20 | A | **Start sprint**. In **Your first 90 days as a new leader** choose **Mark as done**; then play **Who do you call?** (match every situation). | XP goes up after each mission, the next node unlocks, the mini-game gives instant right/wrong feedback. | Recheck |
 | 0:45 | A | **Sign out**, sign in as `demo`. Open **Boot & Wasser: trouble in the team**. Play the 3 scenarios: pick an option, read **What happens** and **What research says**, **Continue**. Then **Finish mission**. | Levels 1 and 2 passed, level 3 open. The boat moves with Team, Standing and Result; delayed consequences appear before the next scenario. XP scales with how well the boat did. | Recheck |
 | 1:35 | A + B | Open **Meet your HR Business Partner**, choose **Enter their code instead**. In B, tap **My QR code** and read out the 6-digit code; type it in A and **Confirm**. | A shows **Meeting confirmed with Test HR Partner.** and the mission is done. (With a phone camera on HTTPS: **Scan their QR code** instead.) | Recheck |
 | 2:00 | A | Start the **Level 3 test**. On one question tap **Not sure? Ask the assistant**, tap the question, read the answer and its **Source**, then answer and finish. | An answer labelled **From the onboarding material** (no key) or **AI answer** (with key), with the source label. After the test: level passed. | Recheck |
-| 2:25 | B | Close **My QR code**. Show **Leaders who need a nudge** (press **Send reminder** once), **Most asked quiz questions** and **Missing topics**. | Dashboard of the synthetic cohort; the reminder is logged only. | Recheck |
+| 2:25 | B | Close **My QR code**. Show **Leaders who need a nudge** (press **Send reminder** once), **Most asked quiz questions** and **Missing topics**. Open a leader: **Profile for the path** is where HR sets experience and work environment. | Dashboard of the synthetic cohort; the reminder is logged only. | Recheck |
 | 2:40 | B | **Sign out**, sign in as `manager`. | **Onboarding results**: aggregates per unit only, no names; the note explains that small units are merged or left out. | Recheck |
 | 2:50 | B | **Sign out**, sign in as `admin`, **Edit content**. In **Draft with AI** pick a source and a key sentence, **Draft with AI**, then **Publish** and **Save**. | A draft mission in EN and CS appears at the chosen place (without a key it is labelled as built without AI). After **Save**: **Saved. Leaders see the change now.** | Recheck |
 

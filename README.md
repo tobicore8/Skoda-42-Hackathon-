@@ -30,14 +30,15 @@ Every user has a personal QR code and a 6-digit code (button 'My QR code' in the
 
 | Role | What the role is for | Username | Password |
 |---|---|---|---|
-| leader | Follows the journey | `leader` | `changeme` |
+| leader | Follows the journey. Profile: first-time, office | `leader` | `changeme` |
 | hr | HR dashboard | `hr` | `changeme` |
 | manager | Management dashboard, aggregates only | `manager` | `changeme` |
 | admin | Edits journeys and missions | `admin` | `changeme` |
-| mentor (a leader) | Confirms mentor and peer meetings | `mentor` | `changeme` |
-| demo (a leader) | For the live demo: in 'Your first 90 days' everything before the Boot & Wasser scenario is done ([docs/DEMO.md](docs/DEMO.md)) | `demo` | `changeme` |
+| mentor (a leader) | Confirms mentor and peer meetings. Profile: experienced, office | `mentor` | `changeme` |
+| meister (a leader) | A new shop-floor team lead. Profile: first-time, production | `meister` | `changeme` |
+| demo (a leader) | Profile: first-time, production. For the live demo: in 'Your first 90 days' everything before the Boot & Wasser scenario is done ([docs/DEMO.md](docs/DEMO.md)) | `demo` | `changeme` |
 
-These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Each role lands on its own home view after login.
+These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Each role lands on its own home view after login. Leaders are not asked about themselves: HR sets each leader's profile (experience, work environment) in the HR dashboard's leader view, and the path shows only the missions for that profile. The test leaders get theirs from `make setup`.
 
 ## Status
 
@@ -65,7 +66,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Admin UI: move, hide, add (form per type), remove missions, reorder levels, EN/CS side by side, live validation, preview | Done | #18 |
 | Journey 'First 90 days' | Done | #17 |
 | Journey 'Production leader' (`config/journeys/production-leader.json`, pure JSON) | Done | #23 |
-| Personalization: 2 onboarding questions (experience, environment) filter the path by `audience`; the 'top priority topic' question needs a contract change | Done | #19 |
+| Personalization: HR sets each leader's profile (experience, environment; `PUT /api/hr/leaders/:id/profile`), which filters the path by `audience`. Leaders get no questions | Done | #19 |
 | Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
 | Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
 | AI assistant with sources (Gemini, retrieval fallback) | Done | #21 |
