@@ -1,13 +1,21 @@
-.PHONY: setup ingest run
+.PHONY: setup ingest run test build
 
+# Install dependencies, create .env from .env.example if missing, seed the test logins.
 setup:
-	@echo "TODO: Implement project setup"
-	@exit 1
+	npm ci
+	@test -f .env || (cp .env.example .env && echo "Created .env from .env.example")
+	npm run seed
 
+# Process data/raw/ into data/processed/.
 ingest:
-	@echo "TODO: Implement the data pipeline"
-	@exit 1
+	npm run ingest
 
+# Start the API (port 3001) and the web app (http://localhost:5173).
 run:
-	@echo "TODO: Implement the app startup"
-	@exit 1
+	npm run dev
+
+test:
+	npm test
+
+build:
+	npm run build
