@@ -185,6 +185,10 @@ Teams may use these resources for inspiration or create their own design. Using 
   - Emerald Green: `#0E3A2F`
   - Electric Green: `#78FAAE`
 
+### Illustrations
+
+The flat drawings in `src/web/public/illustrations/` (`login-hero`, `level-intro`, `level-passed`, `empty-journeys`, `empty-answer`, `duck`) are hand-written SVGs. Source: self-made, team. Licence: self-made, team (no third-party material). Show them with `<Illustration name height />` from `src/web/src/ui/Illustration.tsx`; it renders nothing if a file is missing.
+
 ## Submission
 
 The last commit before Friday 4 December 2026 at 10:30 counts. Make the repository public or give the organizers access as collaborators. Their GitHub usernames are shared on Slack.

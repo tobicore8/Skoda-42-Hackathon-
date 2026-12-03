@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#0E3A2F"/>
+  <circle cx="252" cy="62" r="30" fill="#78FAAE"/>
+  <path d="M0 196h320v44H0z" fill="#E8FFF1"/>
+  <rect x="60" y="188" width="200" height="4" fill="#78FAAE"/>
+  <!-- person: long hair, skirt -->
+  <rect x="80" y="104" width="22" height="30" rx="11" fill="#E8FFF1"/>
+  <circle cx="91" cy="108" r="11" fill="#FFFFFF"/>
+  <path d="M76 132h30l6 40H70z" fill="#78FAAE"/>
+  <rect x="80" y="172" width="7" height="18" fill="#FFFFFF"/><rect x="95" y="172" width="7" height="18" fill="#FFFFFF"/>
+  <!-- person: older, wider, helmet and vest -->
+  <circle cx="150" cy="104" r="12" fill="#FFFFFF"/>
+  <path d="M137 102a13 13 0 0126 0z" fill="#78FAAE"/>
+  <rect x="134" y="120" width="32" height="44" rx="6" fill="#E8FFF1"/>
+  <rect x="140" y="120" width="20" height="44" fill="#78FAAE"/>
+  <rect x="138" y="164" width="9" height="26" fill="#FFFFFF"/><rect x="153" y="164" width="9" height="26" fill="#FFFFFF"/>
+  <!-- person: short hair, tall, raised arm -->
+  <circle cx="210" cy="96" r="11" fill="#FFFFFF"/>
+  <path d="M199 93a11 11 0 0122 0z" fill="#E8FFF1"/>
+  <rect x="199" y="112" width="22" height="50" rx="6" fill="#E8FFF1"/>
+  <rect x="219" y="84" width="7" height="34" rx="3.5" fill="#E8FFF1" transform="rotate(20 222 118)"/>
+  <rect x="201" y="162" width="7" height="28" fill="#FFFFFF"/><rect x="212" y="162" width="7" height="28" fill="#FFFFFF"/>
+</svg>
