@@ -45,6 +45,7 @@
 
 .feedback-coach-choices .button {
   width: 100%;
+  border-radius: var(--radius);
   text-align: left;
   white-space: normal;
   line-height: 1.5;
