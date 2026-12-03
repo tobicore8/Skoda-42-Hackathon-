@@ -30,10 +30,10 @@ export function MissionForm({ mission, others, onChange }: { mission: Mission; o
         </div>
       )}
       {mission.sources?.length ? <SourceList ids={mission.sources} /> : null}
-      <label className="line">id<input value={mission.id} onChange={(e) => set({ id: e.target.value })} /></label>
+      <label className="line">{t('admin.field.id')}<input value={mission.id} onChange={(e) => set({ id: e.target.value })} /></label>
       {(['title', 'summary'] as const).map((key) => (
         <fieldset key={key} className="l10n">
-          <legend>{key}</legend>
+          <legend>{t(`admin.field.${key}`)}</legend>
           {(['en', 'cs'] as const).map((lang) => (
             <label key={lang}>
               <span lang={lang}>{lang.toUpperCase()}</span>
@@ -43,13 +43,13 @@ export function MissionForm({ mission, others, onChange }: { mission: Mission; o
         </fieldset>
       ))}
       <div className="row">
-        <label className="line">topic
+        <label className="line">{t('admin.field.topic')}
           <select value={mission.topic} onChange={(e) => set({ topic: e.target.value })}>
             {TOPICS.map((tp) => <option key={tp} value={tp}>{tp}</option>)}
           </select>
         </label>
-        <label className="line">xp<input type="number" min={0} value={mission.xp} onChange={(e) => set({ xp: Number(e.target.value) })} /></label>
-        <label className="line">estMinutes<input type="number" min={1} step="any" value={mission.estMinutes} onChange={(e) => set({ estMinutes: Number(e.target.value) })} /></label>
+        <label className="line">{t('admin.field.xp')}<input type="number" min={0} value={mission.xp} onChange={(e) => set({ xp: Number(e.target.value) })} /></label>
+        <label className="line">{t('admin.field.estMinutes')}<input type="number" min={1} step="any" value={mission.estMinutes} onChange={(e) => set({ estMinutes: Number(e.target.value) })} /></label>
       </div>
       <fieldset>
         <legend>{t('admin.audience')}</legend>

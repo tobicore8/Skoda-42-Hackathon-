@@ -232,6 +232,7 @@ All people and the company Nordwerk Automotive in the scenarios are fictional.
 - Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
 - Media: `src/web/public/media/sample-podcast.m4a` (system text-to-speech) and `sample-video.mp4` (plain title cards) are self-made placeholders, no third-party material. Recreate them with `sh scripts/make-mock-media.sh` (macOS, needs ffmpeg and Pillow) (#25).
 - Illustrations (`src/web/public/illustrations/`): `login-hero.svg`, `empty-journeys.svg`, `empty-answer.svg`, `duck.svg`, `level-intro.svg` and `level-passed.svg` are self-made flat vector SVGs created for this project (CC0 / repository licence) using only the `DESIGN.md` palette. No third-party material.
+- App icon (`src/web/public/favicon.svg`, `favicon.ico`): self-made, an emerald square with an electric path node; not the Škoda logo.
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language switch covers UI text and mission content; the organizer material the assistant quotes stays English.
 

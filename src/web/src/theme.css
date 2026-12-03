@@ -168,7 +168,8 @@ h2 { font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; color: var(--e
 /* Language switch (#4) */
 .topbar { display: flex; justify-content: flex-end; padding: 0.5rem var(--space); }
 .lang-switch { display: flex; gap: 0.25rem; }
-.lang-switch .button[aria-pressed='true'] { background: var(--emerald); color: var(--white); }
+/* Active language: emerald with white text, also on hover (the secondary hover fill would hide the white text). */
+.lang-switch .button[aria-pressed='true'], .lang-switch .button[aria-pressed='true']:hover:enabled { background: var(--emerald); border-color: var(--emerald); color: var(--white); }
 
 /* Article and media renderers (#12) */
 .article, .media { display: flex; flex-direction: column; gap: var(--space); align-items: flex-start; }
