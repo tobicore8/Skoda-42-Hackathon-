@@ -24,24 +24,25 @@ export function QuizRenderer({ mission, onComplete }: RendererProps<'quiz'>) {
           return (
             <button key={i} type="button" className={`quiz-option${state}`} aria-pressed={i === picked}
               onClick={() => setAnswers([...answers.slice(0, index), i])}>
-              {l10n(option)}
+              {state === ' correct' ? '✓ ' : state === ' wrong' ? '✗ ' : ''}{l10n(option)}
             </button>
           );
         })}
       </fieldset>
-      {answered && (
-        <div className="notice" role="status">
+      {/* Status region stays mounted so screen readers announce the feedback. */}
+      <div role="status">{answered && (
+        <div className="notice">
           <p><strong>{t(picked === question.correct ? 'quiz.correct' : 'quiz.wrong')}</strong></p>
           <p>{l10n(question.explain)}</p>
           {last ? (
-            <button type="button" className="button" onClick={() => onComplete({ score: quizScore(questions, answers) })}>
+            <button type="button" className="button" autoFocus onClick={() => onComplete({ score: quizScore(questions, answers) })}>
               {t('quiz.finish')}
             </button>
           ) : (
-            <button type="button" className="button" onClick={() => setIndex(index + 1)}>{t('quiz.next')}</button>
+            <button type="button" className="button" autoFocus onClick={() => setIndex(index + 1)}>{t('quiz.next')}</button>
           )}
         </div>
-      )}
+      )}</div>
     </div>
   );
 }

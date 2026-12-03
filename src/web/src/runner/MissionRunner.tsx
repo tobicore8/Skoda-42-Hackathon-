@@ -16,9 +16,12 @@ interface Props {
 export function MissionRunner({ mission, onComplete, onClose }: Props) {
   const started = useRef(Date.now());
   const [saving, setSaving] = useState(false);
+  const busy = useRef(false); // blocks a double click before the saving state re-renders
   const [failed, setFailed] = useState(false);
 
   async function finish({ score }: RendererResult) {
+    if (busy.current) return;
+    busy.current = true;
     setSaving(true);
     setFailed(false);
     const seconds = Math.round((Date.now() - started.current) / 1000);
@@ -27,6 +30,7 @@ export function MissionRunner({ mission, onComplete, onClose }: Props) {
     } catch {
       setFailed(true);
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   }
