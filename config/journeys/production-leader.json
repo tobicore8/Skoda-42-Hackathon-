@@ -343,7 +343,7 @@
         ]
       },
       "config": {
-        "src": "/media/sample-podcast.mp3",
+        "src": "/media/sample-podcast.m4a",
         "transcript": {
           "en": "A good handover names what is running, what is open and what is risky. Write it down, do not rely on memory.",
           "cs": "Dobré předání říká, co běží, co je otevřené a co je riziko. Napište to, nespoléhejte na paměť."
