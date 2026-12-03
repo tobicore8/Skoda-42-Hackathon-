@@ -221,6 +221,14 @@ describe('admin journey API', () => {
       expect(last).toMatchObject({ type: 'rating', userId: user.id, missionId: 'quiz-team-basics' });
     });
 
+    it('accepts assistant_asked from quiz help, but no free text in it', async () => {
+      const { token } = await (await login('leader', 'pw')).json();
+      const payload = { missionId: 'quiz-team-basics', questionIndex: 0 };
+      const event = { type: 'assistant_asked', missionId: payload.missionId, payload };
+      expect((await post(token, event)).status).toBe(201);
+      expect((await post(token, { ...event, payload: { ...payload, question: 'typed text' } })).status).toBe(400);
+    });
+
     it('rejects events the client may not send, bad ratings and missing tokens', async () => {
       const { token } = await (await login('leader', 'pw')).json();
       expect((await post(token, { type: 'level_passed', levelId: 'x' })).status).toBe(400);
