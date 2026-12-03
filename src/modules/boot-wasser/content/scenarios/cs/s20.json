@@ -1,0 +1,62 @@
+{
+  "title": "Zatažení za andon před koncem směny",
+  "competency": "Psychologické bezpečí pod časovým tlakem, kvalita vs. výkon.",
+  "you": "Mistr, 45 operátorů ve čtyřech skupinách.",
+  "situation": "Dvacet minut před koncem odpolední směny. Kvůli zpoždění dodavatele jsi už 12 vozů pozadu. Na finální montáži se rozsvítí andon: zatáhl Filip. Linka se zastaví na další pevné pozici, pokud se problém nevyřeší. Vidíš mírné nesouosé usazení obložení. Může projít – nebo dál po proudu způsobit drahé přepracování.",
+  "debrief": "V logice Toyoty je zastavení kvůli opravě problému očekávané, ne narušení (Liker, 2004). Jak mistr zareaguje v prvních 30 sekundách, naučí 45 lidí, jestli je bezpečné ozvat se (Edmondson, 2018). Možnost D je pragmatická střední cesta, kterou mnoho zkušených mistrů opravdu volí. Chrání Filipa, ale příčinu nechává otevřenou do rána.",
+  "cast": {
+    "filip": {
+      "name": "Filip",
+      "position": "Operátor na finální montáži interiéru",
+      "details": "Poměrně nový, svědomitý.",
+      "aliases": [
+        "Filip",
+        "Filipa",
+        "Filipovi",
+        "Filipem"
+      ]
+    },
+    "radka": {
+      "name": "Radka",
+      "position": "Vedoucí výroby, tvoje šéfová",
+      "aliases": [
+        "Radka",
+        "Radce",
+        "Radku",
+        "Radkou",
+        "vedoucí výroby"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Okřiknout Filipa a znovu spustit",
+      "description": "„Jsme 12 aut pozadu. Netahej za to kvůli takové maličkosti!“",
+      "outcome": "Linka se znovu rozjede. Do konce směny doženeš čtyři auta. Filip se na tebe nepodívá.",
+      "when": "O tři dny později",
+      "later": "O tři dny později. Výstupní kontrola najde sérii vad na obložení. Nikdo na lince nezatáhl za andon."
+    },
+    "B": {
+      "label": "Poděkovat Filipovi a problém zachytit",
+      "description": "Otevřeně mu poděkuj, ověř s kvalitou, jestli jde o jednorázovou chybu, nebo se ujíždí přípravek, zapiš zastavení a znovu spusť, až bude příčina zachycená.",
+      "outcome": "Směna nesplní cíl o další dvě vozidla a volá vedoucí výroby. Zastavil/a jsi opakující se vadu a celá směna viděla, že „kvalita na prvním místě“ platí doopravdy."
+    },
+    "C": {
+      "label": "Opravit to sám/sama bez záznamu",
+      "description": "Zatlač díl obložení na místo sám/sama a spusť linku bez informování kvality.",
+      "outcome": "Díl zatlačíš na místo sám/sama a linku znovu spustíš. Nikdo jiný to nemusí vědět.",
+      "when": "Noční směna",
+      "later": "Noční směna. Stejné nesouosé usazení, každých pár aut. Přípravek se celou dobu rozjížděl."
+    },
+    "D": {
+      "label": "Nechat jet s visačkou k přepracování",
+      "description": "Poděkuj Filipovi, označ vůz k přepracování, zapiš zastavení a nech kvalitu ráno zkontrolovat přípravek.",
+      "outcome": "Linka jede dál a případ je zdokumentovaný. Přepracování dál po proudu stojí peníze a přípravek se do rána dál rozjíždí."
+    }
+  },
+  "callbacks": {
+    "RADKA_TRUSTS": {
+      "note": "Protože jsi Radce kdysi přinesl/a data místo ultimáta, podpoří tvoje rozhodnutí."
+    }
+  }
+}

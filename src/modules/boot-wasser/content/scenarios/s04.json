@@ -1,0 +1,84 @@
+{
+  "id": "s04",
+  "number": 4,
+  "title": "The Lunch Table",
+  "competency": "Boundary setting, identity transition, building a peer network.",
+  "anchors": [
+    "hill_2003"
+  ],
+  "you": "Newly promoted Team Lead, Exterior Engineering (until last month a peer in this team).",
+  "situation": "Second week in the role. At 12:00 Sam and Maya come by: \"Canteen? We've heard something about the new department head.\" At the same moment Claire messages you: \"A few of us leads are having lunch together, want to join?\"",
+  "debrief": "Hill (2003) describes how new managers hold on to their old peer identity for emotional security, and how they underestimate the importance of a network among their new peers. There is no cost-free option, because the role change itself costs something. The real question is which price you pay and when.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "sam_maya",
+      "name": "Sam & Maya",
+      "position": "Your closest colleagues",
+      "details": "Your closest colleagues for the past three years.",
+      "aliases": [
+        "Sam",
+        "Maya"
+      ]
+    },
+    {
+      "id": "claire",
+      "name": "Claire",
+      "position": "Team lead, Interior",
+      "details": "Experienced team lead of the neighbouring Interior team.",
+      "aliases": [
+        "Claire"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Go with the old team",
+      "description": "Stay one of the group so nobody thinks the promotion went to your head.",
+      "effects": {
+        "team": 1,
+        "standing": -2,
+        "result": 0
+      },
+      "energy": 0,
+      "flag": "BLURRED_BOUNDARY"
+    },
+    {
+      "id": "B",
+      "label": "Switch to the managers for good",
+      "description": "Decline politely and eat with the other team leads from now on.",
+      "effects": {
+        "team": -2,
+        "standing": 2,
+        "result": 0
+      },
+      "energy": 0,
+      "flag": "DISTANT"
+    },
+    {
+      "id": "C",
+      "label": "Split and reset",
+      "description": "Join Claire today and set up a regular team lunch on Fridays. When the gossip starts there, listen, but don't join in.",
+      "effects": {
+        "team": -1,
+        "standing": 1,
+        "result": 0
+      },
+      "energy": 2,
+      "outcome": "Sam and Maya feel your first \"no\". It takes weeks before the new rhythm feels normal."
+    },
+    {
+      "id": "D",
+      "label": "Eat at your desk",
+      "description": "Say you're \"too busy\" and avoid the choice.",
+      "effects": {
+        "team": -1,
+        "standing": -1,
+        "result": 1
+      },
+      "energy": 1
+    }
+  ],
+  "callbacks": []
+}

@@ -1,0 +1,80 @@
+{
+  "id": "s01",
+  "number": 1,
+  "title": "The Change Board Nobody Uses",
+  "competency": "Influence without authority, change management.",
+  "anchors": [
+    "french_raven_1959",
+    "raven_1965",
+    "yukl_2013",
+    "ford_2008"
+  ],
+  "you": "Project Manager for the Kestrel body structure.",
+  "situation": "After a costly mismatch last month, where a supplier cut a tool on outdated geometry, you introduced a rule: every geometry change sent to suppliers must pass the weekly change board (up to 48 hours). Marek keeps calling suppliers directly. Yesterday he told you in the corridor: \"If I wait 48 hours for your board, the tool shop cuts steel on the old data. Your process causes exactly the problem it's meant to prevent.\"",
+  "debrief": "Without legitimate power over Marek, escalation buys compliance, not commitment (Yukl, 2013). But Marek's resistance also carries information: 48 hours really may be too slow for urgent changes (Ford, Ford & D'Amelio, 2008). Option B uses that information but costs time and your sponsor's goodwill. Option C uses informational power (Raven, 1965) and wins upward, at a price in the team.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "marek",
+      "name": "Marek Novák",
+      "position": "Senior body engineer",
+      "details": "20 years at Nordwerk, highly respected. Does not report to you.",
+      "aliases": [
+        "Marek Novák",
+        "Marek"
+      ]
+    },
+    {
+      "id": "kraus",
+      "name": "Dr. Elena Kraus",
+      "position": "Head of Body Engineering",
+      "details": "Marek's line manager. Sponsor of the new process.",
+      "aliases": [
+        "Dr. Elena Kraus",
+        "Dr. Kraus",
+        "Kraus"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Escalate to Dr. Kraus",
+      "description": "Ask her to instruct Marek to follow the process.",
+      "effects": {
+        "team": -2,
+        "standing": -1,
+        "result": 1
+      },
+      "energy": 0,
+      "outcome": "Marek complies on paper and stops warning you early about problems. Kraus wonders why you couldn't handle it yourself.",
+      "flag": "MAREK_COLD"
+    },
+    {
+      "id": "B",
+      "label": "Build a fast lane with Marek",
+      "description": "Ask Marek to co-design a 24-hour fast track for urgent changes.",
+      "effects": {
+        "team": 2,
+        "standing": -1,
+        "result": -1
+      },
+      "energy": 3,
+      "outcome": "Marek becomes the process's strongest advocate. The redesign takes two weeks, and Kraus is irritated that you softened her process without asking her first.",
+      "flag": "MAREK_ALLY"
+    },
+    {
+      "id": "C",
+      "label": "Make the cost visible",
+      "description": "Present the cost of last month's tool mismatch at the programme meeting. Don't name anyone, and keep the process unchanged.",
+      "effects": {
+        "team": -1,
+        "standing": 2,
+        "result": 1
+      },
+      "energy": 2,
+      "outcome": "Management backs you clearly. Marek recognises the case and feels exposed, even without being named."
+    }
+  ],
+  "callbacks": []
+}

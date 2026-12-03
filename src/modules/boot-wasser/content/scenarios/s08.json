@@ -1,0 +1,75 @@
+{
+  "id": "s08",
+  "number": 8,
+  "title": "The First Tough Feedback",
+  "competency": "Clear feedback to a former peer.",
+  "anchors": [
+    "kluger_denisi_1996",
+    "scott_2017",
+    "hill_2003"
+  ],
+  "you": "Team Lead.",
+  "situation": "For three weeks you have quietly fixed small errors in Sofia's drawings yourself. Today one slipped through and caused a rework loop at the supplier. Purchasing has noticed.",
+  "debrief": "Feedback helps on average, but in more than a third of the studies in Kluger and DeNisi's meta-analysis it made performance worse, especially when it targeted the person rather than the task. Keep it specific and about the work. Scott's practitioner term for softening the message until it disappears is \"ruinous empathy\". The kindness in Option A is real today and harmful later.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "sofia",
+      "name": "Sofia",
+      "position": "Former peer, now your report",
+      "details": "Warm, liked, usually reliable, lately careless with details.",
+      "aliases": [
+        "Sofia"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Soft hint",
+      "description": "\"You're doing great overall, maybe just double-check the dimensions.\"",
+      "effects": {
+        "team": 1,
+        "standing": -1,
+        "result": -2
+      },
+      "energy": 0,
+      "outcome": "The atmosphere stays pleasant. The errors continue, and in the annual review Sofia feels ambushed."
+    },
+    {
+      "id": "B",
+      "label": "Clear, caring one-on-one",
+      "description": "Name the specific errors and their impact, then ask what is going on.",
+      "effects": {
+        "team": -1,
+        "standing": 1,
+        "result": 2
+      },
+      "energy": 2,
+      "outcome": "Sofia is hurt in the moment and tells Sam about it at lunch. Then she explains she is overloaded by a side task, and you fix the cause together."
+    },
+    {
+      "id": "C",
+      "label": "Formal written warning",
+      "effects": {
+        "team": -3,
+        "standing": -1,
+        "result": 1
+      },
+      "energy": 1,
+      "outcome": "HR asks why there was no conversation first. Morale in the team drops."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "BLURRED_BOUNDARY",
+      "options": [
+        "B"
+      ],
+      "set": {
+        "result": 1
+      },
+      "note": "Because you stayed one of the group at the lunch table, Sofia doesn't take your feedback fully seriously."
+    }
+  ]
+}

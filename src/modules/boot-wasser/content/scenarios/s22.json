@@ -1,0 +1,83 @@
+{
+  "id": "s22",
+  "number": 22,
+  "title": "The Saturday Shift",
+  "competency": "Procedural fairness, co-determination.",
+  "anchors": [
+    "colquitt_2001"
+  ],
+  "you": "Meister.",
+  "situation": "Plant management has ordered an extra Saturday morning shift to recover backlog. On Wednesday afternoon you learn you need 15 operators for Saturday, and the roster has to be posted by tomorrow. Your 15 fastest operators always deliver, but they have already worked two Saturdays this month. The union representative stops by: \"Make sure this is done by the book. People are already talking about unequal overtime.\"",
+  "debrief": "Where overtime means money and visibility, the process decides whether a roster is accepted (Colquitt, 2001). People accept not being picked if the rules are transparent, consistent and agreed with their representatives. The price is output, and energy.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "plant_mgmt",
+      "name": "Plant management",
+      "position": "Has ordered an extra shift",
+      "details": "Wants an extra Saturday morning shift to recover backlog.",
+      "aliases": [
+        "plant management"
+      ]
+    },
+    {
+      "id": "union",
+      "name": "Union representative",
+      "position": "Works council",
+      "details": "Watches overtime distribution closely.",
+      "aliases": [
+        "union representative",
+        "union"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "The same 15 again",
+      "effects": {
+        "team": -2,
+        "standing": -1,
+        "result": 2
+      },
+      "energy": 0,
+      "outcome": "Saturday output is excellent. Your best people are tired, others complain they were denied overtime pay, and the union files a grievance."
+    },
+    {
+      "id": "B",
+      "label": "First come, first served",
+      "description": "Put up a blank sign-up sheet and take the first 15 names.",
+      "effects": {
+        "team": 1,
+        "standing": 0,
+        "result": -2
+      },
+      "energy": 1,
+      "outcome": "Two critical stations have no trained operator on Saturday, and the line stalls. The late shift complains that they never saw the sheet."
+    },
+    {
+      "id": "C",
+      "label": "Transparent criteria, agreed with the union",
+      "description": "Check the overtime log, open a 24-hour volunteer window weighted towards those with fewer Saturdays, make sure every critical station is covered, and share the criteria with the union representative before posting.",
+      "effects": {
+        "team": 1,
+        "standing": 1,
+        "result": -1
+      },
+      "energy": 3,
+      "outcome": "The roster is accepted, and the union backs you when one operator complains. Two less experienced operators on critical stations mean Saturday output is lower than with the A-team."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "RADKA_WARY",
+      "options": [
+        "C"
+      ],
+      "set": {
+        "standing": 0
+      },
+      "note": "Because you once delivered the group's ultimatum to Radka, she questions the lower Saturday output."
+    }
+  ]
+}

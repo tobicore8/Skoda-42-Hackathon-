@@ -1,0 +1,50 @@
+{
+  "title": "Sobotní směna",
+  "competency": "Procedurální spravedlnost, spolurozhodování.",
+  "you": "Mistr.",
+  "situation": "Vedení závodu nařídilo sobotní ranní směnu navíc, aby se dohnal skluz. Ve středu odpoledne se dozvíš, že na sobotu potřebuješ 15 operátorů a rozpis musí viset do zítřka. Tvých 15 nejrychlejších vždycky dodá, ale tento měsíc už odpracovali dvě soboty. Zástupce odborů se zastaví: „Udělej to podle pravidel. Lidi už mluví o nerovně rozdělených přesčasech.“",
+  "debrief": "Tam, kde přesčasy znamenají peníze a viditelnost, rozhoduje o přijetí rozpisu proces (Colquitt, 2001). Lidé přijmou, že nebyli vybráni, když jsou pravidla transparentní, konzistentní a dohodnutá s jejich zástupci. Cenou je výkon – a energie.",
+  "cast": {
+    "plant_mgmt": {
+      "name": "Vedení závodu",
+      "position": "Nařídilo směnu navíc",
+      "details": "Chce sobotní ranní směnu navíc, aby se dohnal skluz.",
+      "aliases": [
+        "Vedení závodu",
+        "vedení závodu"
+      ]
+    },
+    "union": {
+      "name": "Zástupce odborů",
+      "position": "Odborová organizace",
+      "details": "Pozorně sleduje rozdělování přesčasů.",
+      "aliases": [
+        "zástupce odborů",
+        "Zástupce odborů",
+        "odbory",
+        "odborů"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Zase stejných 15",
+      "outcome": "Sobotní výkon je vynikající. Tví nejlepší jsou unavení, ostatní si stěžují, že přišli o příplatky za přesčas, a odbory podají stížnost."
+    },
+    "B": {
+      "label": "Kdo dřív přijde, ten dřív mele",
+      "description": "Vyvěs prázdný přihlašovací list a vezmi prvních 15 jmen.",
+      "outcome": "Na dvou kritických stanovištích v sobotu chybí zaškolený operátor a linka stojí. Odpolední směna si stěžuje, že list vůbec neviděla."
+    },
+    "C": {
+      "label": "Transparentní kritéria, dohodnutá s odbory",
+      "description": "Zkontroluj evidenci přesčasů, otevři na 24 hodin okno pro dobrovolníky s přednostním právem pro ty s menším počtem sobot, zajisti obsazení všech kritických stanovišť a před vyvěšením sdílej kritéria se zástupcem odborů.",
+      "outcome": "Rozpis je přijat a odbory tě podpoří, když si jeden operátor stěžuje. Dva méně zkušení operátoři na kritických stanovištích znamenají, že sobotní výkon je nižší než s áčkovým týmem."
+    }
+  },
+  "callbacks": {
+    "RADKA_WARY": {
+      "note": "Protože jsi kdysi Radce doručil/a ultimátum skupiny, zpochybňuje nižší sobotní výkon."
+    }
+  }
+}

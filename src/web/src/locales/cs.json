@@ -226,5 +226,7 @@
   "quiz.help": "Nejste si jistí? Zeptejte se asistenta",
   "quiz.helpHint": "Klepněte na otázku a zeptejte se na ni, nebo napište vlastní. Vaše XP se tím nezmění.",
   "quiz.empty": "Tento kvíz zatím nemá žádné otázky.",
-  "sources.label": "Zdroj:"
+  "sources.label": "Zdroj:",
+  "scenario.unavailable": "Tento scénář není k dispozici. Označte ho jako hotový a pokračujte.",
+  "scenario.loading": "Načítám scénář…"
 }

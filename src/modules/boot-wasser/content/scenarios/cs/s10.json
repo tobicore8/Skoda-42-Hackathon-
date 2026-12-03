@@ -1,0 +1,41 @@
+{
+  "title": "Velká přestavba v den 15",
+  "competency": "Diagnostická trpělivost, vedení změn.",
+  "you": "Varianta: byl/a jsi přijat/a zvenku jako vedoucí týmu. Dnes je den 15.",
+  "situation": "Tabulka plýtvá zhruba třemi hodinami týdně. U předchozího zaměstnavatele jsi postavil/a automatizovaný dashboard, který je desetkrát lepší. Mohl/a bys ho příští pondělí zavést.",
+  "debrief": "Watkins (2013) varuje před imperativem jednat: měnit věci dřív, než pochopíš, proč existují. Všimni si, že náklady možnosti A se objeví až později. Právě proto tahle past ve skutečném životě funguje.",
+  "cast": {
+    "team6": {
+      "name": "Tým",
+      "position": "6 inženýrů",
+      "details": "Léta řídí svou práci podle podomácku vytvořené sledovací tabulky.",
+      "aliases": [
+        "tým",
+        "týmem",
+        "týmu"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Zavést ho v pondělí",
+      "outcome": "Tvému šéfovi se rychlý úspěch líbí. Tým reptá, že se musí učit nový nástroj, ale dashboard běží od středy.",
+      "when": "Konec měsíce",
+      "later": "Konec měsíce. Nákladový report controllingu vyjde prázdný. Napájela ho stará tabulka a nikdo ti to neřekl. Controlling eskaluje k tvému šéfovi."
+    },
+    "B": {
+      "label": "Nejdřív se 30 dní ptát „proč“",
+      "outcome": "Místo změn se ptáš. Tvůj šéf se ptá, co vlastně celý den děláš.",
+      "when": "Den 45",
+      "later": "Den 45. Zjistil/a jsi, že tabulka napájí nákladový report controllingu. Vylepšení spustíš společně s týmem a nic se nerozbije."
+    },
+    "C": {
+      "label": "Pilotovat souběžně se starou tabulkou",
+      "outcome": "Dva inženýři měsíc udržují oba systémy a stěžují si. Ve 3. týdnu se závislost na controllingu ukáže dřív, než něco rozbije."
+    },
+    "D": {
+      "label": "Nechat to šest měsíců být"
+    }
+  },
+  "callbacks": {}
+}

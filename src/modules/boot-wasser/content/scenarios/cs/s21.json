@@ -1,0 +1,55 @@
+{
+  "title": "Tabule dnů bez úrazu",
+  "competency": "Předstihové ukazatele vs. výkladní čísla, bezpečnostní klima.",
+  "you": "Mistr.",
+  "situation": "O přestávce zaslechneš, jak Ondřej vypráví kolegovi, že v uličce 3 na hydraulickém oleji málem vjel do regálu s díly. Když se ho zeptáš, proč nenahlásil skoronehodu, pokrčí rameny: „To už nikdo nehlásí. Když se o uličku 3 začne někdo zajímat, přijde audit a někdo nám zkazí našich 187 dní.“",
+  "debrief": "Kde je bezpečnostní klima špatné, se výrazně víc úrazů zamlčuje (Probst, Brubaker & Barsotti, 2008), a nadřízení toto klima utvářejí tím, co odměňují (Zohar, 2000). Tabule, která oslavuje absenci hlášení, tlačí přesně tímto směrem. Možnost C mění motivaci, ale krátkodobě kvůli ní tvoje čísla vypadají hůř.",
+  "cast": {
+    "shift": {
+      "name": "Tvoje směna",
+      "position": "Operátoři",
+      "details": "Hrdí na tabuli u vchodu do haly: „187 dní bez pracovního úrazu.“",
+      "aliases": [
+        "směna",
+        "směně",
+        "směnu",
+        "směny"
+      ]
+    },
+    "ondrej": {
+      "name": "Ondřej",
+      "position": "Řidič vysokozdvižného vozíku",
+      "details": "Právě měl skoronehodu.",
+      "aliases": [
+        "Ondřej",
+        "Ondřeje",
+        "Ondřejovi",
+        "Ondřejem"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Chránit sérii, potichu to opravit",
+      "description": "Sám/sama nasyp na olej sorbent a hlášení vynech.",
+      "outcome": "Pět minut se sorbentem a koštětem. Na tabuli pořád svítí 187 dní.",
+      "when": "O dva týdny později",
+      "later": "O dva týdny později. Hydraulické vedení v uličce 3 praskne. Operátor uklouzne a zraní se. Vyšetřování zjistí, že o skoronehodě se na tvé směně vědělo."
+    },
+    "B": {
+      "label": "Kázání o povinném hlášení",
+      "description": "Oznam disciplinární důsledky pro každého, kdo skoronehodu nenahlásí.",
+      "outcome": "Vedení vidí, že jednáš. Ve směně roste strach a hlásí se méně."
+    },
+    "C": {
+      "label": "Zapsat to s Ondřejem a veřejně mu poděkovat",
+      "description": "Vyplňte hlášení spolu, nech údržbu opravit únik a na další poradě směny Ondřejovi poděkuj, že to řekl. Vysvětli, že hlášení skoronehod sérii chrání, ne ohrožují.",
+      "outcome": "Hlášení skoronehod se během měsíce ztrojnásobí a odstraníš tři skutečná rizika. Mezitím tvůj úsek v závodní statistice najednou vypadá hůř, bezpečnostní technik se ptá proč a oprava stojí prostoje."
+    }
+  },
+  "callbacks": {
+    "SHORTCUT_NORM": {
+      "note": "Protože jednou prošla bezpečnostní zkratka, směna se naučila, že zkratky se tolerují."
+    }
+  }
+}

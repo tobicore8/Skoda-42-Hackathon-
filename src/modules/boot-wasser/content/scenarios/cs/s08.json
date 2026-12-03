@@ -1,0 +1,43 @@
+{
+  "title": "První tvrdá zpětná vazba",
+  "competency": "Jasná zpětná vazba bývalé kolegyni.",
+  "you": "Vedoucí týmu.",
+  "situation": "Tři týdny potichu opravuješ drobné chyby v Sofiiných výkresech sám/sama. Dnes jedna proklouzla a u dodavatele způsobila smyčku přepracování. Nákup si toho všiml.",
+  "debrief": "Zpětná vazba v průměru pomáhá, ale ve více než třetině studií v metaanalýze Klugera a DeNisiho výkon zhoršila, hlavně když mířila na člověka místo na úkol. Buď konkrétní a drž se práce. Scott pro sdělení, které se změkčuje tak dlouho, až zmizí, používá výraz „ruinous empathy“. Laskavost v možnosti A je dnes skutečná a později škodlivá.",
+  "cast": {
+    "sofia": {
+      "name": "Sofia",
+      "position": "Bývalá kolegyně, teď ti podléhá",
+      "details": "Vřelá, oblíbená, obvykle spolehlivá, v poslední době nepozorná k detailům.",
+      "aliases": [
+        "Sofia",
+        "Sofie",
+        "Sofii",
+        "Sofií",
+        "Sofiiny",
+        "Sofiin"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Jemný náznak",
+      "description": "„Celkově to děláš skvěle, možná si jen ještě zkontroluj rozměry.“",
+      "outcome": "Nálada zůstane příjemná. Chyby pokračují a při ročním hodnocení se Sofia cítí přepadená."
+    },
+    "B": {
+      "label": "Jasný a laskavý rozhovor mezi čtyřma očima",
+      "description": "Pojmenuj konkrétní chyby a jejich dopad a pak se zeptej, co se děje.",
+      "outcome": "Sofia je v tu chvíli dotčená a u oběda to vypráví Samovi. Pak vysvětlí, že ji přetěžuje vedlejší úkol, a příčinu vyřešíte spolu."
+    },
+    "C": {
+      "label": "Formální písemné napomenutí",
+      "outcome": "HR se ptá, proč tomu nepředcházel rozhovor. Nálada v týmu klesne."
+    }
+  },
+  "callbacks": {
+    "BLURRED_BOUNDARY": {
+      "note": "Protože jsi u obědového stolu zůstal/a součástí staré party, Sofia tvou zpětnou vazbu nebere úplně vážně."
+    }
+  }
+}

@@ -48,7 +48,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Data contract, Zod schemas, sample journey with all 11 mission types and API coverage from leader login to first mission completion | Done | #3 |
 | Login, seeded test users, role-based home views and API role checks | Done | #32 |
 | CS/EN language switch (choice is remembered) | Done | #4 |
-| Boot & Wasser module | Planned | #6 |
+| Boot & Wasser module: engine, 25 scenarios (EN, CS), its original tests | Done | #6 |
 | Journey path view with levels, locks and XP bar | Done | #7 |
 | Mission runner, completion and unlock logic (mission types without a renderer show 'Mark as done') | Done | #8 |
 | XP, ranks, badges and day streak (rules and a simple display; XP bar and animations come with #7) | Done | #9 |
@@ -56,7 +56,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Article, video and podcast renderers | Done | #12 |
 | Reflect and real-life action renderers (private notes in `data/runtime/notes.json`) | Done | #13 |
 | Discovery task renderer (hint lowers the XP to 60%) | Done | #14 |
-| Scenario mission adapter | Planned | #15 |
+| Scenario mission: plays 3 scenarios of the team lead or Meister chapter with the boat; a capsized boat gives less XP and can be replayed | Done | #15 |
 | Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
 | Mini-games (match and sort) | Done | #34 |
 | Meeting mission: scan the other person's QR code or type their 6-digit code; the mission cannot be completed without it | Done | #33 |
@@ -142,7 +142,7 @@ src/shared/     Data contract: types.ts and zod schemas.ts. Changes need lead ap
 src/engine/     Game rules as pure functions, used by server and web: unlock state, XP, ranks, streak, badges.
 src/server/     Express API: login, journeys (admin create/replace), progress, events, notes, AI assistant. Auth with node:crypto (scrypt, signed tokens).
 src/web/        React + Vite app: login, start page, the journey path and the mission runner.
-src/modules/    Self-contained modules, e.g. the Boot & Wasser scenario engine (planned).
+src/modules/    Self-contained modules, e.g. the Boot & Wasser scenario game (`src/modules/boot-wasser`).
 config/         Journeys as JSON (committed, edited by the admin UI later), prompts.
 pipelines/      make ingest: data/raw/ -> data/processed/.
 scripts/        Seed script for test logins; GitHub issue creation script.
@@ -168,7 +168,15 @@ Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics g
 
 ## Boot & Wasser
 
-Boot & Wasser is a scenario game that existed before the hackathon. It will be integrated as a self-contained module in `src/modules/boot-wasser` (issue #6) and is one mission type inside the platform, not the whole product. Everything else was built during the event.
+Boot & Wasser is a scenario game that existed before the hackathon: it was built from 30 Nov 2026 by Tobias (tobicore8) with Claude Code, in the repository `tobicore8/Leadership_INIT`. It is one mission type inside the platform, not the whole product. Everything else was built during the event.
+
+The module `src/modules/boot-wasser` holds its engine, types, the 25 scenarios with English and Czech texts, the research references and its original tests, unchanged apart from import paths (German was left out). New for the platform:
+
+- `parts.ts` and `pack.ts` (#15): a scenario mission `{ packId: 'boot-wasser', role, chapterId }` plays one part of a chapter. `role` is `team-lead` (office) or `meister` (shop floor), the target group; the project-manager, Teamsprecher and senior chapters are not used. A part has at most 3 scenarios, so a mission stays under 5 minutes: `chapter-1` is the first part, `chapter-2` the next.
+- Score: a boat that stays afloat scores 0.5 to 1 by the average of Team, Standing and Result; a capsized boat scores 0.25. XP scales with the score, and a replay only adds the gain of a better score.
+- `ScenarioPlayer.tsx` and `Boat.tsx`: a new player in our design tokens, no router or global state. It loads only when a scenario mission opens.
+
+All people and the company Nordwerk Automotive in the scenarios are fictional.
 
 ## Known limitations
 
@@ -179,7 +187,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - Gemini models are sometimes busy (503); the next model in `LLM_MODEL` is tried, so an answer can take several seconds.
 - Sources under missions and AI answers (#43) show the labels from `data/processed/knowledge.json`. Without `make ingest` they show the bare source id (for example `vacation/slide-2`). Labels are English only.
 - The vacation video is not transcribed, so it is not in the knowledge base.
-- Scenario missions have no player yet (#15). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
+- Scenario missions play one part of a chapter, so decisions do not carry over from one scenario mission to the next. The Czech texts new for the journey are marked `TODO: native check` in `src/modules/boot-wasser/strings.ts`.
 - Confirming a meeting is limited to 10 tries a minute per leader, so nobody can guess a 6-digit code.
 - Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
 - Media: `src/web/public/media/sample-podcast.m4a` (system text-to-speech) and `sample-video.mp4` (plain title cards) are self-made placeholders, no third-party material. Recreate them with `sh scripts/make-mock-media.sh` (macOS, needs ffmpeg and Pillow) (#25).
