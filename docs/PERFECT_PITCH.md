@@ -59,7 +59,7 @@ The leader part ends on a success screen ("Meeting confirmed" or "Level passed")
 - Both windows are signed in before we start: A = `demo` on the path view, B = `hr` on the overview. Zoom is 125 %.
 - Every click path is fixed and rehearsed: Boot & Wasser answers B, then C. We know the assistant question and its answer.
 - There is only one live AI call (the assistant). The admin AI step is optional.
-- Each step has a fallback line, so nobody improvises (section 7).
+- Each step has a fallback line, so nobody improvises (section 8).
 - Speaker and clicker have separate jobs: the speaker never touches the laptop, and the clicker never talks over the speaker. The backup person holds the backup video.
 - If something hangs for more than 5 seconds, we say one line and move on to the next beat.
 
