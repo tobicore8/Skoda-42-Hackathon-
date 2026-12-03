@@ -54,7 +54,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Mini-games (match and sort) | Planned | #34 |
 | Meeting mission with QR verification | Planned | #33 |
 | Admin API: create and replace journeys (zod-validated, atomic write, `.bak`) | Done | #16 |
-| Admin UI | Planned | #18 |
+| Admin UI: move, hide, add (form per type), remove missions, reorder levels, EN/CS side by side, live validation, preview | Done | #18 |
 | Journey 'First 90 days' | Planned | #17 |
 | Journey 'Production leader' | Planned | #23 |
 | Personalization (first-time or experienced, office or production) | Planned | #19 |

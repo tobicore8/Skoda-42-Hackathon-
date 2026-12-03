@@ -146,3 +146,26 @@ h2 { font-size: 1.15rem; }
 @keyframes unlock-pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(120, 250, 174, 0.8); } 50% { box-shadow: 0 0 0 12px rgba(120, 250, 174, 0); } }
 @media (prefers-reduced-motion: reduce) { .node.available, .node.current { animation: none; } .xp-fill { transition: none; } }
+
+/* Admin view (#18) */
+.admin-layout { display: grid; gap: var(--space); }
+@media (min-width: 900px) { .admin-layout { grid-template-columns: 1fr 1fr; } }
+.admin .row { align-items: center; }
+.admin select, .admin input:not([type='checkbox']), .admin textarea { font: inherit; padding: 0.35rem 0.5rem; border: 1px solid #b8c7c1; border-radius: 8px; max-width: 100%; }
+.admin :focus-visible { outline: 3px solid var(--color-electric); outline-offset: 1px; }
+.admin-list { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.admin-row { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.4rem 0.6rem; border: 1px solid #b8c7c1; border-radius: 8px; background: var(--color-surface); }
+.admin-row.selected { border-color: var(--color-emerald); border-width: 2px; }
+.admin-row.is-hidden { opacity: 0.6; }
+.link { background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: var(--color-emerald); text-align: left; cursor: pointer; text-decoration: underline; }
+.add-row { margin-top: var(--space); }
+.fields, .mission-form { display: flex; flex-direction: column; gap: 0.6rem; }
+.mission-form fieldset, .fields fieldset { border: 1px solid #b8c7c1; border-radius: 8px; display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.l10n { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.l10n legend { grid-column: 1 / -1; }
+.l10n label { display: flex; flex-direction: column; font-weight: 600; min-width: 0; }
+.line { display: flex; flex-direction: column; font-weight: 600; gap: 0.2rem; }
+.list-item { display: flex; gap: 0.5rem; align-items: flex-start; }
+.list-item > :first-child { flex: 1; min-width: 0; }
+.admin-footer { margin-top: var(--space); position: sticky; bottom: 0; background: var(--color-surface); padding: 0.5rem 0; }
+.admin-footer p, .admin-footer ul { margin: 0.25rem 0; }
