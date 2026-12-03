@@ -40,7 +40,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Data contract, zod schemas, sample journey with all 11 mission types | Done | #3 |
 | Login with seeded test users for the 4 roles | Done | #32 |
 | Role-based views and API role checks | Planned | #32 |
-| CS/EN language switch (UI text uses EN/CS keys already) | Planned | #4 |
+| CS/EN language switch (choice is remembered) | Done | #4 |
 | Boot & Wasser module | Planned | #6 |
 | Journey path view with levels, locks and XP bar | Done | #7 |
 | Mission runner, completion and unlock logic (mission types without a renderer show 'Mark as done') | Done | #8 |
@@ -84,13 +84,17 @@ Only features that work today are marked Done. Each PR updates its row.
 
 ## Setup
 
-1. Create a repository from the template. The template link is shared on Slack.
+1. Clone the repository and open its folder:
+   ```sh
+   git clone <url> && cd <folder>
+   ```
 2. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged.
-3. Run setup. It installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over 8 weeks (`cohort-*` users, progress and events), so the dashboards are never empty. These users cannot log in. Running setup again replaces only the cohort data.
+3. Run setup. npm may warn about `install-scripts` not covered by `allowScripts` (`esbuild`, `fsevents`); this is harmless. Setup installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over 8 weeks (`cohort-*` users, progress and events), so the dashboards are never empty. These users cannot log in. Running setup again replaces only the cohort data.
    ```sh
    make setup
    ```
-4. Optional: edit `.env`, for example to set `LLM_API_KEY` (a Google Gemini API key) or other passwords, then run `make setup` again. Without a key the AI features run in mock mode. Check a key with `npm run llm:check` (prints model and time, never the key).
+4. Process the files with `make ingest` (see [Run pipeline](#run-pipeline)). The AI assistant needs the files in `data/raw/` and this step; without them it has no material and the server warns at start.
+5. Optional: edit `.env`, for example to set `LLM_API_KEY` (a Google Gemini API key) or other passwords, then run `make setup` again. Without a key the AI features run in mock mode. Check a key with `npm run llm:check` (prints model and time, never the key).
 
 Use synthetic or mock data only. Do not use real Skoda or personal data. Keep secrets in `.env`, never in Git. Document every required variable with a dummy value in `.env.example`.
 
@@ -108,7 +112,7 @@ Reads the organizer files in `data/raw/` and writes `data/processed/knowledge.js
 make run
 ```
 
-- URL: http://localhost:5173 (the API runs on http://localhost:3001; the web app forwards `/api` to it)
+- URL: http://localhost:5173 (the API runs on http://localhost:3001; the web app forwards `/api` to it). To move the API, set `PORT` in `.env`. The web port 5173 is fixed: if a port is busy, you get an error, so stop the other program and run `make run` again
 - Test login: `leader` / `changeme`. All roles are listed under [Roles and test logins](#roles-and-test-logins).
 
 Other commands:
@@ -163,7 +167,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - The path view has no daily-goal ring yet (#31).
 - Media: `src/web/public/media/sample-podcast.m4a` exists (system text-to-speech, self-made). `sample-video.mp4` does not exist yet: run `sh scripts/make-mock-media.sh` on a Mac with ffmpeg installed to create it (#25).
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
-- The language follows the browser setting until the language switch (#4) exists.
+- The language switch covers UI text and mission content; the organizer material the assistant quotes stays English.
 
 ## Working with Git
 

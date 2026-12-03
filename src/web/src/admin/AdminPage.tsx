@@ -90,7 +90,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
     return (
       <li key={id} className={`admin-row${selected === id ? ' selected' : ''}${m.hidden ? ' is-hidden' : ''}`}>
         <button type="button" className="link" onClick={() => { setSelected(id); setPreviewing(false); }}>
-          {l10n(m.title)} <span className="muted">({m.type}{m.hidden ? `, ${t('admin.hidden')}` : ''})</span>
+          {l10n(m.title)} <span className="muted">({t(`missionType.${m.type}`)}{m.hidden ? `, ${t('admin.hidden')}` : ''})</span>
         </button>
         <span className="row">
           <button type="button" className="button secondary small" aria-label={t('admin.up')} disabled={index === 0} onClick={() => edit(moveWithin(draft, where, index, -1))}>↑</button>
@@ -143,7 +143,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
           ))}
           <div className="row add-row">
             <select aria-label={t('admin.type')} value={newType} onChange={(e) => setNewType(e.target.value as MissionType)}>
-              {MISSION_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+              {MISSION_TYPES.map((type) => <option key={type} value={type}>{t(`missionType.${type}`)}</option>)}
             </select>
             <select aria-label={t('admin.moveTo')} value={newWhere} onChange={(e) => setNewWhere(e.target.value)}>
               {places.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
