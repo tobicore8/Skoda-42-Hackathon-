@@ -42,7 +42,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Role-based views and API role checks | Planned | #32 |
 | CS/EN language switch (UI text uses EN/CS keys already) | Planned | #4 |
 | Boot & Wasser module | Planned | #6 |
-| Journey path view with levels, locks and XP bar | Planned | #7 |
+| Journey path view with levels, locks and XP bar | Done | #7 |
 | Mission runner, completion and unlock logic (mission types without a renderer show 'Mark as done') | Done | #8 |
 | XP, ranks, badges and day streak (rules and a simple display; XP bar and animations come with #7) | Done | #9 |
 | Quiz renderer | Planned | #11 |
@@ -126,7 +126,7 @@ TypeScript everywhere, one npm package.
 src/shared/     Data contract: types.ts and zod schemas.ts. Changes need lead approval.
 src/engine/     Game rules as pure functions, used by server and web: unlock state, XP, ranks, streak, badges.
 src/server/     Express API: login, journeys, progress. Auth with node:crypto (scrypt, signed tokens).
-src/web/        React + Vite app: login, start page, a plain journey list and the mission runner.
+src/web/        React + Vite app: login, start page, the journey path and the mission runner.
 src/modules/    Self-contained modules, e.g. the Boot & Wasser scenario engine (planned).
 config/         Journeys as JSON (committed, edited by the admin UI later), prompts.
 pipelines/      make ingest: data/raw/ -> data/processed/.
@@ -155,7 +155,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - The vacation video is not transcribed, so it is not in the knowledge base.
 - No mission type has its own player yet (#11-#15, #21, #33, #34). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
 - A level is passed only once the level test is scored (#30). Until then the next level stays locked.
-- The journey screen is a plain list. The path view comes with #7.
+- The path view has no daily-goal ring yet (#31).
 - Video and podcast sources in the sample journey point to placeholder paths. There are no media files yet (#25).
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language follows the browser setting until the language switch (#4) exists.
