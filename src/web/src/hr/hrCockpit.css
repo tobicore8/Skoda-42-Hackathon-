@@ -8,17 +8,17 @@
 .hr-drawer-portal,
 .hr-burst-layer {
   /* Palette */
-  --hr-canvas: #F8F7F4;
+  --hr-canvas: var(--surface);
   --hr-surface: #FFFFFF;
-  --hr-recess: #F2F0EB;
-  --hr-hover: #F6F5F1;
-  --hr-border: #E6E4DF;
-  --hr-border-strong: #D5D2CA;
+  --hr-recess: var(--surface-2);
+  --hr-hover: var(--surface);
+  --hr-border: var(--mint-grey);
+  --hr-border-strong: var(--grey-light);
 
   /* Ink hierarchy (WCAG 2.2 AA verified >= 5.0:1 across surfaces) */
-  --hr-ink: #18181B;
-  --hr-ink-secondary: #575651;
-  --hr-ink-tertiary: #6B6A65;
+  --hr-ink: var(--black);
+  --hr-ink-secondary: var(--grey);
+  --hr-ink-tertiary: var(--grey);
 
   /* Signature Škoda Emerald & Dark-Surface Electric Micro-Accent */
   --hr-emerald: #0E3A2F;
@@ -40,13 +40,13 @@
   --hr-status-alert-fg: #991B1B;
   --hr-status-alert-bd: #F5B8B8;
 
-  --hr-status-neutral-bg: #EFECE6;
-  --hr-status-neutral-fg: #44403C;
-  --hr-status-neutral-bd: #DDD8CE;
+  --hr-status-neutral-bg: var(--mint-grey);
+  --hr-status-neutral-fg: var(--emerald);
+  --hr-status-neutral-bd: var(--grey-light);
 
   /* Self-hosted Offline Typography */
-  --hr-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --hr-font-serif: 'Instrument Serif', Georgia, serif;
+  --hr-font-sans: var(--font-sans);
+  --hr-font-serif: var(--font-sans);
   --hr-font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   /* Strict 6-Step Typography Scale */
@@ -68,9 +68,9 @@
   --hr-sp-12: 48px;
 
   /* Concentric Radii */
-  --hr-radius-sm: 6px;
-  --hr-radius-md: 10px;
-  --hr-radius-lg: 14px;
+  --hr-radius-sm: var(--radius-field);
+  --hr-radius-md: var(--radius);
+  --hr-radius-lg: var(--radius);
   --hr-radius-pill: 999px;
 
   /* Whisper Elevation */
@@ -597,7 +597,7 @@
   gap: 6px;
   min-height: 36px;
   padding: 0 14px;
-  border-radius: var(--hr-radius-sm);
+  border-radius: var(--hr-radius-pill);
   font-family: var(--hr-font-sans);
   font-size: var(--hr-text-body);
   font-weight: 600;
@@ -614,24 +614,24 @@
 }
 
 .hr-btn-primary {
-  border: 1px solid var(--hr-emerald);
-  background: var(--hr-emerald);
-  color: var(--hr-surface);
+  border: 1px solid var(--electric);
+  background: var(--electric);
+  color: var(--black);
 }
 
 .hr-btn-primary::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.14) 50%, transparent 70%);
+  display: none; /* DESIGN.md: no gradients or gloss */
   transform: translateX(-120%);
   transition: transform 420ms var(--hr-ease-spring);
   pointer-events: none;
 }
 
 .hr-btn-primary:hover:not(:disabled) {
-  background: var(--hr-emerald-hover);
-  border-color: var(--hr-emerald-hover);
+  background: var(--electric-hover);
+  border-color: var(--electric-hover);
 }
 
 .hr-btn-primary:hover:not(:disabled)::after {
@@ -720,10 +720,10 @@
 .hr-hero-title {
   font-family: var(--hr-font-serif);
   font-size: var(--hr-text-hero);
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1.18;
-  letter-spacing: -0.015em;
-  color: var(--hr-ink);
+  letter-spacing: -0.01em;
+  color: var(--hr-emerald);
   margin: 0;
   text-wrap: balance;
 }

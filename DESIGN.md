@@ -7,7 +7,7 @@ Version 2 (3 Dec 2026). Two sources:
 
 Rule of precedence: **brand surfaces follow the deck, interactive controls and accessibility follow Flow.** Where neither says anything, the rule is our extension in the same spirit, marked **[ext]**. Rules taken from Flow are marked **[flow]**. Every colour pair used for text or controls below was measured against WCAG 2.2 (section 2.3).
 
-> **For Claude Code:** treat this file as the source of truth for all UI work. Use only the tokens defined here: no ad-hoc hex values, no extra colours, no radii other than those in section 4. **One scoped exception:** the HR dashboard (`.hr-cockpit`) uses its own tokens, fonts and motion from section 10; use those there and nowhere else. If a component isn't covered, compose it from the existing tokens and components and stay flat, green-on-dark / dark-on-light.
+> **For Claude Code:** treat this file as the source of truth for all UI work. Use only the tokens defined here: no ad-hoc hex values, no extra colours, no radii other than those in section 4. The HR dashboard has its own layout but the same tokens (section 10). If a component isn't covered, compose it from the existing tokens and components and stay flat, green-on-dark / dark-on-light.
 
 > **Licence note:** the Flow package and the SKODA Next font files are licensed only for Škoda products (SKODA AUTO Library EULA). Never install, copy or commit them in this public repo. We only reuse colour values and rules, which are documented here.
 
@@ -292,85 +292,13 @@ That is 5–6 illustrations in total. Never inside a lesson, quiz or form, where
 
 ---
 
-## 10. HR Operations Cockpit (Warm Editorial Operations — Škoda Edition)
+## 10. HR dashboard layout [ext]
 
-Scoped strictly to `.hr-cockpit` (and its overlay portals `.hr-drawer-portal`, `.hr-burst-layer`). Sections 1–9 remain the source of truth for Leader, Manager, Admin, Login, and SVG illustrations.
+The HR dashboard (`.hr-cockpit`, plus its drawer and burst overlays) is a dense working screen, so it gets its own **layout**: a collapsible sidebar, a sticky top bar, a "needs a nudge" list, a sortable cohort table and a leader detail drawer. Its **look follows sections 1–9**: the `--hr-*` variables in `src/web/src/hr/hrCockpit.css` map to the tokens above (Inter, `--surface` canvas, white cards, square corners, electric-green pill buttons, emerald headings).
 
-### 10.0 Why HR has its own section
+Two additions, only inside the HR dashboard:
 
-HR works in this screen for hours, scanning tables of 40+ leaders. The dark-emerald, big-card game look from sections 1–9 is right for leaders but tiring for dense data, so HR gets a calmer light workspace: warm neutral canvas, hairline cards, monospace figures. It keeps the brand anchors (emerald for actions and focus, electric green only on emerald) so it still reads as the same product. Everything below applies **only inside `.hr-cockpit`**; the leader, manager, admin and login screens stay on sections 1–9. Fonts are self-hosted from pinned `@fontsource` packages (section 3 rule: no CDN still holds).
+- **Numbers in monospace:** `JetBrains Mono` with `tabular-nums` for KPIs, counts, ratios and dates, so columns line up. Self-hosted from a pinned `@fontsource` package (no CDN).
+- **Status pills:** text plus a dot, never colour alone. Finished uses `--mint`/emerald; "needs a nudge" and "attention" use light amber and red tints with dark text (AA, at least 6.4:1).
 
-### 10.1 Character & Intent
-
-The HR Operations Cockpit is a daily working surface for Škoda HR Business Partners overseeing cohorts of new leaders. Rather than a marketing landing screen or a stacked single-column receipt, it pairs **warm editorial calm** (linen-warm canvas, crisp white hairline cards, generous whitespace, editorial serif titles) with **Škoda emerald authority** (`#0E3A2F`) and **tabular monospace precision** for every metric, ratio, and date.
-
-### 10.2 Scoped Colour Tokens (`.hr-cockpit`)
-
-All values are measured against WCAG 2.2 AA (`>= 4.5:1` for body text, `>= 3:1` for UI boundaries).
-
-| Token | Hex / Value | Role | Measured Contrast |
-|---|---|---|---|
-| `--hr-canvas` | `#F8F7F4` | Page canvas & sidebar ground (warm editorial off-white) | — |
-| `--hr-surface` | `#FFFFFF` | Elevated cards, table surface, slide-over drawer | — |
-| `--hr-recess` | `#F2F0EB` | Table headers, segmented tracks, recessed summaries, inputs | — |
-| `--hr-hover` | `#F6F5F1` | Subtle row / surface hover state | — |
-| `--hr-border` | `#E6E4DF` | Default 1 px hairline divider & card boundary | — |
-| `--hr-border-strong` | `#D5D2CA` | Emphasised / hover border and form outlines | — |
-| `--hr-ink` | `#18181B` | Primary charcoal ink | `17.7:1` on white · `16.5:1` on canvas |
-| `--hr-ink-secondary` | `#575651` | Secondary muted stone ink (labels, table metadata) | `7.4:1` on white · `6.9:1` on canvas · `6.5:1` on recess |
-| `--hr-ink-tertiary` | `#6B6A65` | Captions, placeholders, subtle helper text | `5.4:1` on white · `5.1:1` on canvas |
-| `--hr-emerald` | `#0E3A2F` | Signature Škoda Emerald — primary CTAs, active nav pill, progress fills, focus ring | `12.6:1` on white · `11.8:1` on canvas |
-| `--hr-emerald-hover` | `#145344` | Primary button hover fill | `8.9:1` with white text |
-| `--hr-emerald-tint` | `rgba(14, 58, 47, 0.06)` | Cursor radial spotlight & subtle selected row fill | — |
-| `--hr-electric` | `#78FAAE` | Micro-accent **strictly on `#0E3A2F` dark emerald surfaces only** | `9.7:1` on `#0E3A2F` · **Never on light** |
-
-#### Semantic Status Pills (text + icon/dot, never colour alone)
-
-| Status | Background | Text | Border | Contrast |
-|---|---|---|---|---|
-| Success / Finished | `#E8F5EE` | `#0E3A2F` | `#B7DFC8` | `11.3:1` |
-| Warning / Needs Nudge | `#FEF3C7` | `#92400E` | `#F6D88C` | `6.4:1` |
-| Alert / Attention | `#FEE2E2` | `#991B1B` | `#F5B8B8` | `6.8:1` |
-| Neutral / Active | `#EFECE6` | `#44403C` | `#DDD8CE` | `8.7:1` |
-
-### 10.3 Offline Self-Hosted Typography & Strict 6-Step Scale
-
-Bundled locally from pinned `@fontsource/*` packages (zero CDN requests):
-
-- `--hr-font-sans`: `'Plus Jakarta Sans', system-ui, -apple-system, sans-serif` — UI copy, labels, navigation, tables
-- `--hr-font-serif`: `'Instrument Serif', Georgia, serif` — Hero editorial heading ONLY (one focal display moment)
-- `--hr-font-mono`: `'JetBrains Mono', ui-monospace, monospace` — All KPI figures, percentages, ratios, counts, dates (`font-variant-numeric: tabular-nums`)
-
-| Step | Size / Line-Height | Weight | Tracking | Role |
-|---|---|---|---|---|
-| Hero | `32px / 38px` | `400` (`Instrument Serif`) | `-0.015em` | Editorial page title |
-| KPI Figure | `28px / 32px` | `600` (`JetBrains Mono`) | `-0.02em` | Headline cohort metrics |
-| Section Heading | `18px / 24px` | `600` (`Plus Jakarta Sans`) | `-0.01em` | Section headers |
-| Card Title | `15px / 22px` | `600` (`Plus Jakarta Sans`) | `0` | Panel & card titles |
-| Body / Table Cell | `14px / 20px` | `400` / `500` (`Plus Jakarta Sans`) | `0` | Paragraphs, table cells, controls |
-| Eyebrow / Badge / Caption | `12px / 16px` | `500` / `600` | `0.02em–0.04em` | Table headers, pills, timestamps, eyebrows |
-
-### 10.4 Spatial Rhythm & Layout Architecture
-
-- **8pt spatial scale:** Strictly `4 / 8 / 12 / 16 / 20 / 24 / 32 / 48px`.
-- **Workspace chrome:** Collapsible `240px` expanded / `68px` collapsed sidebar on the same warm canvas ground (`1px` right hairline divider), `64px` sticky single-row top utility bar (never stacking taller than `64px` on mobile), `max-width: 1440px` fluid content frame, 12-column CSS grid with `24px` gutters.
-- **Cards:** Uniform `20–24px` internal padding, `10px` radius, hairline `1px solid var(--hr-border)` border, whisper elevation. **Zero card-in-card nesting.**
-- **Touch targets:** `>= 44×44px` on mobile / coarse pointers for all interactive controls.
-
-### 10.5 Motion & Tactile Feedback
-
-- **GPU-composited properties only:** `transform` and `opacity` (never animate `width`, `height`, `top`, `left`, or `margin`).
-- **Spring curve:** `--hr-ease-spring: cubic-bezier(0.22, 1, 0.36, 1)`.
-- **Micro-interactions:** `40ms` staggered mount reveal (`8px` Y-translate + fade), `-1px` hover lift on interactive cards, `scale(0.98)` tactile press on buttons, cursor-tracking radial emerald spotlight (`rgba(14, 58, 47, 0.06)` via `requestAnimationFrame`), gliding sidebar active indicator pill, subtle `7%` opacity ambient dot-grid canvas, and a zero-CLS 8-particle emerald burst (`~420ms`) on positive HR actions (sending a reminder, saving a leader profile).
-- **Reduced motion:** Full `@media (prefers-reduced-motion: reduce)` parity — instant final states, zero travel, zero particle bursts, static progress fills.
-
-### 10.6 HR Cockpit Anti-Patterns (Forbidden)
-
-- Never place electric green (`#78FAAE`) as text, borders, underlines, or focus rings on light surfaces (`1.3:1` contrast).
-- Never nest cards inside cards.
-- Never use `float: right` for list counters or badges — use CSS Grid (`minmax(0, 1fr) auto`).
-- Never left-align numeric table columns (`Missions done`, `Levels passed`, `Open meetings`) — always right-align with `tabular-nums`.
-- Never let metric pills in 3-column Content Quality cards wrap awkwardly onto a second line at `1024px` or `1440px`.
-- Never allow the mobile top bar to stack over `64px` or leak cohort-wide panels (`MissingTopicsPanel`) onto individual leader detail drawers.
-- Never encode status with colour alone (every state carries a text badge and/or icon).
-
+Motion uses transform and opacity only and respects `prefers-reduced-motion`.
