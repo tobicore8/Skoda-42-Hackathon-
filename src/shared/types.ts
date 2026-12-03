@@ -27,6 +27,9 @@ interface MissionBase {
   audience?: Audience;          // missing = for everyone
   requires?: string[];          // mission ids that must be done first
   hidden?: boolean;             // admin can hide without deleting
+  sources?: string[];           // knowledge.json source ids, e.g. 'vacation/slide-3'
+  status?: 'draft' | 'published'; // missing = published; drafts are never shown to leaders
+  origin?: 'team' | 'ai';       // who wrote it; AI drafts need HR review before publishing
 }
 
 export type Mission = MissionBase & (
@@ -51,7 +54,8 @@ export interface User { id: string; role: Role; displayName: string; unit?: stri
 
 export interface AppEvent {
   type: 'login' | 'mission_started' | 'mission_completed' | 'level_passed' | 'level_failed'
-      | 'meeting_verified' | 'rating' | 'reminder_sent';
+      | 'meeting_verified' | 'rating' | 'reminder_sent'
+      | 'assistant_asked';         // payload: { missionId, questionIndex }, never free text
   userId: string; missionId?: string; levelId?: string; at: string;
   payload?: Record<string, unknown>;
 }

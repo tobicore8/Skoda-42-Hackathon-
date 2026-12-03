@@ -30,6 +30,9 @@ const missionBase = z.object({
   audience: AudienceSchema.optional(),
   requires: z.array(text).optional(),
   hidden: z.boolean().optional(),
+  sources: z.array(text).optional(),
+  status: z.enum(['draft', 'published']).optional(),
+  origin: z.enum(['team', 'ai']).optional(),
 });
 
 const variant = <T extends string, C extends z.ZodType>(type: T, config: C) =>
@@ -163,7 +166,7 @@ export const UserSchema = z.object({ id: text, role: RoleSchema, displayName: te
 
 export const AppEventSchema = z.object({
   type: z.enum(['login', 'mission_started', 'mission_completed', 'level_passed', 'level_failed',
-    'meeting_verified', 'rating', 'reminder_sent']),
+    'meeting_verified', 'rating', 'reminder_sent', 'assistant_asked']),
   userId: text,
   missionId: text.optional(),
   levelId: text.optional(),
