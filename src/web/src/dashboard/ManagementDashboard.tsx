@@ -17,7 +17,7 @@ const ROWS: { label: MessageKey; value: (k: Kpis) => string }[] = [
   { label: 'mgmt.rating', value: (k) => percent(k.positiveRatingShare) },
 ];
 
-export function ManagementDashboard({ onBack }: { onBack: () => void }) {
+export function ManagementDashboard({ onBack }: { onBack?: () => void }) {
   const { t } = useT();
   const [data, setData] = useState<Management | null>(null);
   const [failed, setFailed] = useState(false);
@@ -34,7 +34,7 @@ export function ManagementDashboard({ onBack }: { onBack: () => void }) {
 
   return (
     <section className="mgmt">
-      <button type="button" className="button secondary small" onClick={onBack}>{t('runner.close')}</button>
+      {onBack && <button type="button" className="button secondary small" onClick={onBack}>{t('runner.close')}</button>}
       <h2>{t('mgmt.title')}</h2>
       <p className="notice">
         {t('mgmt.privacy').replace('{k}', String(data.k))}

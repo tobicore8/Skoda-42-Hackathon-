@@ -1,0 +1,96 @@
+// Ask a question, see the answer and its source. Used by the panel, the assistant mission and quiz help (#42).
+import { useId, useState, type FormEvent } from 'react';
+import type { AssistantAnswer } from '../../../server/assistant';
+import type { L10n } from '../../../shared/types';
+import { askAssistant } from '../api';
+import { useT, type MessageKey } from '../i18n';
+import { askBody } from './askBody';
+import { SourceList } from '../runner/SourceList';
+
+interface Props {
+  starterPrompts?: L10n[];
+  /** Our own text that helps the search, e.g. the quiz question. Never the answer options. */
+  context?: string;
+  onAnswered?: (answer: AssistantAnswer) => void;
+}
+
+const BADGE: Record<AssistantAnswer['mode'], MessageKey> = {
+  llm: 'assistant.ai',
+  retrieval: 'assistant.retrieval',
+  none: 'assistant.noAnswer',
+};
+
+export function AssistantChat({ starterPrompts = [], context, onAnswered }: Props) {
+  const { t, l10n, locale } = useT();
+  const inputId = useId(); // quiz help and the page panel can be on screen together
+  const [question, setQuestion] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
+
+  async function ask(text: string) {
+    if (!text.trim() || loading) return;
+    setQuestion(text);
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await askAssistant(askBody(text, locale, context));
+      setAnswer(result);
+      onAnswered?.(result);
+    } catch (err) {
+      setError((err as { status?: number }).status === 429 ? 'assistant.rateLimited' : 'error.network');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="assistant">
+      {starterPrompts.length > 0 && (
+        <div className="chips">
+          {starterPrompts.map((p) => (
+            <button key={p.en} type="button" className="chip" disabled={loading} onClick={() => ask(l10n(p))}>{l10n(p)}</button>
+          ))}
+        </div>
+      )}
+      <form className="assistant-form" onSubmit={(e: FormEvent) => { e.preventDefault(); void ask(question); }}>
+        <label className="visually-hidden" htmlFor={inputId}>{t('assistant.placeholder')}</label>
+        <input
+          id={inputId}
+          value={question}
+          maxLength={500}
+          placeholder={t('assistant.placeholder')}
+          onChange={(e) => setQuestion(e.target.value)}
+        />
+        <button type="submit" className="button small" disabled={loading || !question.trim()}>{t('assistant.send')}</button>
+      </form>
+      {loading && <p className="muted" role="status">{t('assistant.thinking')}</p>}
+      {error && <p className="error" role="alert">{t(error)}</p>}
+      {answer && !loading && (
+        <div className={`answer ${answer.mode}`} aria-live="polite">
+          <span className="badge">{t(BADGE[answer.mode])}</span>
+          {answer.answer && <p className="answer-text">{answer.answer}</p>}
+          {answer.mode === 'retrieval' && locale === 'cs' && <p className="muted small">{t('assistant.englishSource')}</p>}
+          <SourceList ids={answer.sources.map((s) => s.id)} />
+          {answer.related.length > 0 && (
+            <p className="small muted">{t('assistant.related')}: {answer.related.map((s) => s.label).join(', ')}</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Collapsible panel with the assistant, shown on the start and journey pages. */
+export function AssistantPanel() {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <aside className="card assistant-panel">
+      <button type="button" className="button secondary small" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {t(open ? 'assistant.close' : 'assistant.open')}
+      </button>
+      {open && <AssistantChat />}
+    </aside>
+  );
+}
