@@ -48,7 +48,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Quiz renderer (feedback and explanation per answer, score 0..1 to the runner) | Done | #11 |
 | Article, video and podcast renderers | Done | #12 |
 | Reflect and real-life action renderers (private notes in `data/runtime/notes.json`) | Done | #13 |
-| Discovery task renderer | Planned | #14 |
+| Discovery task renderer (hint lowers the XP to 60%) | Done | #14 |
 | Scenario mission adapter | Planned | #15 |
 | Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
 | Mini-games (match and sort) | Done | #34 |
@@ -160,7 +160,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - The AI assistant sees one sentence of the material per question (organizer rule). Answers can be short or partial; the source label shows where to read more. The material is English, so without a key Czech questions work only for common words and the passage is shown in English.
 - Gemini models are sometimes busy (503); the next model in `LLM_MODEL` is tried, so an answer can take several seconds.
 - The vacation video is not transcribed, so it is not in the knowledge base.
-- Discovery, scenario and meeting missions have no player yet (#14, #15, #33). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
+- Scenario and meeting missions have no player yet (#15, #33). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
 - Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
 - The path view has no daily-goal ring yet (#31).
 - Media: `src/web/public/media/sample-podcast.m4a` exists (system text-to-speech, self-made). `sample-video.mp4` does not exist yet: run `sh scripts/make-mock-media.sh` on a Mac with ffmpeg installed to create it (#25).
