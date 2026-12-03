@@ -147,7 +147,7 @@ export function createApp({
     if (stuck.length) {
       res.status(400).json({
         error: 'level_without_test',
-        message: `The final test of level ${stuck.join(', ')} has no published, visible mission, so leaders could never pass it.`,
+        message: `The final test of level ${stuck.join(', ')} has no published mission for some profile (experience x environment), so those leaders could never pass it.`,
       });
       return null;
     }
