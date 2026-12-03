@@ -59,6 +59,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Reflect and real-life action renderers (private notes in `data/runtime/notes.json`) | Done | #13 |
 | Discovery task renderer (hint lowers the XP to 60%) | Done | #14 |
 | Scenario mission: plays 3 scenarios of the team lead or Meister chapter with the boat; a capsized boat gives less XP and can be replayed | Done | #15 |
+| Scenario 'The Leadership Dilemma' (pack `leadership-dilemma`): three days, three issues at once, pick what comes first, meters and lessons show the consequences. Level 3 test of 'First 90 days' (boss level), office leaders | Done | - |
 | Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
 | Mini-games (match and sort) | Done | #34 |
 | Meeting mission: scan the other person's QR code or type their 6-digit code; the mission cannot be completed without it | Done | #33 |
@@ -216,6 +217,7 @@ All people and the company Nordwerk Automotive in the scenarios are fictional.
 - Sources under missions and AI answers (#43) show the labels from `data/processed/knowledge.json`. Without `make ingest` they show the bare source id (for example `vacation/slide-2`). Labels are English only.
 - The vacation video is not transcribed, so it is not in the knowledge base.
 - Scenario missions play one part of a chapter, so decisions do not carry over from one scenario mission to the next. The Czech texts new for the journey are marked `TODO: native check` in `src/modules/boot-wasser/strings.ts`.
+- In 'First 90 days' level 3, 'The Leadership Dilemma' is part of the level test for office leaders (boss level): their test score is the average of the quiz and the Dilemma. Production leaders take the quiz only.
 - Confirming a meeting is limited to 10 tries a minute per leader, so nobody can guess a 6-digit code.
 - Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
 - Media: `src/web/public/media/sample-podcast.m4a` (system text-to-speech) and `sample-video.mp4` (plain title cards) are self-made placeholders, no third-party material. Recreate them with `sh scripts/make-mock-media.sh` (macOS, needs ffmpeg and Pillow) (#25).

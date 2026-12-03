@@ -1,15 +1,28 @@
-// Scenario mission (#15): plays a part of the Boot & Wasser game (src/modules/boot-wasser, #6).
-// The game and its scenario texts load only when a scenario mission opens.
-import { lazy, Suspense } from 'react';
+// Scenario missions pick their player by config.packId. Packs with their own player (for example
+// 'leadership-dilemma') use it; every other pack plays a part of the Boot & Wasser game (#6, #15).
+// The Boot & Wasser game and its scenario texts load only when such a mission opens.
+import { lazy, Suspense, type ComponentType } from 'react';
 import { findPart } from '../../../../modules/boot-wasser/parts';
 import { useT } from '../../i18n';
+import { LeadershipDilemma } from '../dilemma/LeadershipDilemma';
 import type { RendererProps } from '../pick';
 
 const ScenarioPlayer = lazy(() => import('../../../../modules/boot-wasser/ScenarioPlayer').then((m) => ({ default: m.ScenarioPlayer })));
 
-export function ScenarioRenderer({ mission, onComplete, saving }: RendererProps<'scenario'>) {
+const PACKS: Record<string, ComponentType<RendererProps<'scenario'>>> = {
+  'leadership-dilemma': LeadershipDilemma,
+};
+
+export const hasScenarioPack = (packId: string) => Object.hasOwn(PACKS, packId);
+
+export function ScenarioRenderer(props: RendererProps<'scenario'>) {
+  const { mission, onComplete, saving } = props;
   const { t, locale } = useT();
   const { packId, role, chapterId } = mission.config;
+  if (hasScenarioPack(packId)) {
+    const Pack = PACKS[packId];
+    return <Pack {...props} />;
+  }
   if (!findPart(packId, role, chapterId)) {
     return (
       <div className="notice">
@@ -25,4 +38,3 @@ export function ScenarioRenderer({ mission, onComplete, saving }: RendererProps<
     </Suspense>
   );
 }
-

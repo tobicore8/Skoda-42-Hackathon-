@@ -45,7 +45,8 @@ describe('boot-wasser pack', () => {
   it('can play every scenario mission in config/journeys', () => {
     const missions = readdirSync('config/journeys').filter((f) => f.endsWith('.json'))
       .flatMap((f) => JSON.parse(readFileSync(`config/journeys/${f}`, 'utf8')).missions)
-      .filter((m: { type: string }) => m.type === 'scenario');
+      // Packs with their own player (for example 'leadership-dilemma') are not Boot & Wasser parts.
+      .filter((m: { type: string; config: { packId: string } }) => m.type === 'scenario' && m.config.packId === 'boot-wasser');
     expect(missions.length).toBeGreaterThan(0);
     for (const { id, config } of missions) expect(findPart(config.packId, config.role, config.chapterId), id).not.toBeNull();
   });
