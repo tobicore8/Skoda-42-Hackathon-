@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app';
 import { buildSeedUsers } from './seed';
+import { readEvents } from './storage';
 
 const usersFile = join(mkdtempSync(join(tmpdir(), 'users-')), 'users.json');
 writeFileSync(usersFile, JSON.stringify(buildSeedUsers({
@@ -14,11 +15,12 @@ writeFileSync(usersFile, JSON.stringify(buildSeedUsers({
   APP_ADMIN_USER: 'admin', APP_ADMIN_PASSWORD: 'pw',
 })));
 
+const eventsFile = join(mkdtempSync(join(tmpdir(), 'events-')), 'events.jsonl');
 const progressFile = join(mkdtempSync(join(tmpdir(), 'progress-')), 'progress.json');
 // Copy of the sample journey only, so admin writes in tests never touch config/ and other journeys cannot collide.
 const journeysDir = mkdtempSync(join(tmpdir(), 'journeys-'));
 copyFileSync('config/journeys/sample.json', join(journeysDir, 'sample.json'));
-const server = createApp({ journeysDir, usersFile, progressFile, secret: 'test-secret' }).listen(0);
+const server = createApp({ journeysDir, usersFile, progressFile, eventsFile, secret: 'test-secret' }).listen(0);
 let base = '';
 beforeAll(() => { base = `http://localhost:${(server.address() as AddressInfo).port}`; });
 afterAll(() => { server.close(); });
@@ -178,5 +180,26 @@ describe('admin journey API', () => {
     });
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: 'bad_request' });
+  });
+
+  describe('events', () => {
+    const post = (token: string, body: unknown) =>
+      fetch(`${base}/api/events`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+
+    it('logs a login and stores a rating with the user id from the token', async () => {
+      const { token, user } = await (await login('leader', 'pw')).json();
+      expect(readEvents(eventsFile).some((e) => e.type === 'login' && e.userId === user.id)).toBe(true);
+      const res = await post(token, { type: 'rating', missionId: 'quiz-team-basics', userId: 'someone-else', payload: { rating: -1, comment: 'too long' } });
+      expect(res.status).toBe(201);
+      const last = readEvents(eventsFile).at(-1)!;
+      expect(last).toMatchObject({ type: 'rating', userId: user.id, missionId: 'quiz-team-basics' });
+    });
+
+    it('rejects events the client may not send, bad ratings and missing tokens', async () => {
+      const { token } = await (await login('leader', 'pw')).json();
+      expect((await post(token, { type: 'level_passed', levelId: 'x' })).status).toBe(400);
+      expect((await post(token, { type: 'rating', payload: { rating: 5 } })).status).toBe(400);
+      expect((await post('bad', { type: 'mission_started' })).status).toBe(401);
+    });
   });
 });
