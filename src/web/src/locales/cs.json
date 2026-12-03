@@ -143,7 +143,6 @@
   "assistant.retrieval": "Z podkladů k onboardingu",
   "assistant.noAnswer": "Nevím. Zeptejte se prosím svého HR Business Partnera.",
   "assistant.englishSource": "Podklady k onboardingu jsou v angličtině.",
-  "assistant.source": "Zdroj",
   "assistant.related": "Související",
   "assistant.rateLimited": "Příliš mnoho otázek v krátké době. Počkejte prosím minutu.",
   "assistant.done": "Hotovo",
@@ -155,5 +154,6 @@
   "quiz.next": "Další otázka",
   "quiz.finish": "Dokončit kvíz",
   "quiz.tagCorrect": "Správná odpověď",
-  "quiz.tagYours": "Vaše odpověď"
+  "quiz.tagYours": "Vaše odpověď",
+  "sources.label": "Zdroj:"
 }

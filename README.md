@@ -68,7 +68,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Contract fields for sources, drafts and AI origin | Done | #40 |
 | AI mission builder for HR (Gemini drafts EN/CS, HR publishes) | Planned | #41 |
 | Quiz help: 'Not sure? Ask the assistant' | Planned | #42 |
-| Sources shown under missions | Planned | #43 |
+| Sources under missions and AI answers (labels only via `GET /api/sources`, one `SourceList` component). AI drafts follow with #41 | Partial | #43 |
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
 | HR dashboard | Planned | #35 |
 | Management dashboard (aggregated, small units hidden) | Planned | #36 |
@@ -163,6 +163,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - HR and manager home pages are role-specific placeholders; their dashboards come with #35 and #36.
 - The AI assistant sees one sentence of the material per question (organizer rule). Answers can be short or partial; the source label shows where to read more. The material is English, so without a key Czech questions work only for common words and the passage is shown in English.
 - Gemini models are sometimes busy (503); the next model in `LLM_MODEL` is tried, so an answer can take several seconds.
+- Sources under missions and AI answers (#43) show the labels from `data/processed/knowledge.json`. Without `make ingest` they show the bare source id (for example `vacation/slide-2`). Labels are English only.
 - The vacation video is not transcribed, so it is not in the knowledge base.
 - Scenario missions have no player yet (#15). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
 - Confirming a meeting is limited to 10 tries a minute per leader, so nobody can guess a 6-digit code.

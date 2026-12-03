@@ -61,3 +61,6 @@ export const saveProfile = (journeyId: string, profile: Progress['profile']) =>
 
 export const askAssistant = (body: AssistantQuestion) =>
   request<AssistantAnswer>('/api/assistant', { method: 'POST', body: JSON.stringify(body) });
+
+/** Source labels by knowledge.json id, e.g. { "vacation/slide-3": "Vacation, slide 3" }. */
+export const fetchSourceLabels = () => request<Record<string, string>>('/api/sources');

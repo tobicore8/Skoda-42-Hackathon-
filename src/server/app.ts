@@ -286,6 +286,17 @@ export function createApp({
   const limit = assistant.rateLimit ?? { max: 10, windowMs: 60_000 };
   const limiter = new RateLimiter(limit.max, limit.windowMs);
 
+  // Source labels for missions and AI answers (#43). Labels only: the organizer text stays on the server.
+  app.get('/api/sources', auth(), (_req, res) => {
+    try {
+      res.json(Object.fromEntries(knowledgeIndex().chunks.map((c) => [c.id, c.label])));
+    } catch {
+      // A broken knowledge.json: missions show the bare ids. A missing one gives an empty index.
+      console.warn(`Cannot read ${assistant.knowledgeFile}. Run: make ingest`);
+      res.json({});
+    }
+  });
+
   // The question is never logged or stored here: it can contain personal details.
   app.post('/api/assistant', auth(), async (req: AuthedRequest, res) => {
     const body = AskBody.safeParse(req.body);
