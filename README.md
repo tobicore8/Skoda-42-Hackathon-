@@ -215,7 +215,6 @@ All people and the company Nordwerk Automotive in the scenarios are fictional.
 
 ## Known limitations
 
-- Most features are still planned. See [Status](#status).
 - HR dashboard: for real leaders, "Most often left unfinished" needs the `mission_started` event, which the web client does not send yet (the synthetic cohort writes it). Reminders are a mock: they are only logged, not sent or deduplicated.
 - The AI mission builder drafts quiz, article and real-life action missions (no mini-games). Without a key the draft repeats the source sentence word for word: rewrite it before saving, because `config/journeys/` is committed and must not hold organizer text. Drafts appear in the admin view after `make ingest`. Only the admin login opens the admin view and saves; the draft API also accepts HR for a later HR view. Gemini's Czech summary carries a review mark until a native speaker has checked it and HR removes the mark. A typed fact must be one sentence (organizer rule).
 - The AI assistant sees one sentence of the material per question (organizer rule). Answers can be short or partial; the source label shows where to read more. The material is English, so without a key Czech questions work only for common words and the passage is shown in English.

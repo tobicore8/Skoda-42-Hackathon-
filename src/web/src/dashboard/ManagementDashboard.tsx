@@ -31,6 +31,8 @@ export function ManagementDashboard({ onBack }: { onBack?: () => void }) {
     ...(data.overall ? [{ key: 'overall', name: t('mgmt.overall'), kpis: data.overall }] : []),
     ...data.units.map((u) => ({ key: u.unit, name: u.unit === 'other' ? t('mgmt.otherUnits') : u.unit, kpis: u.kpis })),
   ];
+  // A KPI the journey cannot produce (e.g. no mentor meeting) would be all dashes: leave the row out.
+  const shownRows = ROWS.filter((r) => columns.some((c) => r.value(c.kpis) !== '–'));
   const maxCompletions = Math.max(1, ...data.trend.map((w) => w.completions));
 
   return (
@@ -56,7 +58,7 @@ export function ManagementDashboard({ onBack }: { onBack?: () => void }) {
               <tr><th scope="col">{t('mgmt.kpis')}</th>{columns.map((c) => <th key={c.key} scope="col">{c.name}</th>)}</tr>
             </thead>
             <tbody>
-              {ROWS.map((r) => (
+              {shownRows.map((r) => (
                 <tr key={r.label}>
                   <th scope="row">{t(r.label)}</th>
                   {columns.map((c) => <td key={c.key}>{r.value(c.kpis)}</td>)}
@@ -72,7 +74,7 @@ export function ManagementDashboard({ onBack }: { onBack?: () => void }) {
         <ul className="bars">
           {data.topicGaps.map((g) => (
             <li key={g.topic}>
-              <span className="bar-label">{g.topic}</span>
+              <span className="bar-label">{t(`topic.${g.topic}.title` as MessageKey)}</span>
               <span className="bar-track"><span className="bar-fill" style={{ width: `${g.averageScore * 100}%` }} /></span>
               <span className="bar-value">{percent(g.averageScore)}</span>
             </li>
