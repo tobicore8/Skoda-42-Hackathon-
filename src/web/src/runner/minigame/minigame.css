@@ -32,5 +32,4 @@
 }
 
 .minigame-destination[aria-disabled='false'] { cursor: pointer; border-style: solid; }
-.minigame-destination:focus-visible { outline: 3px solid var(--color-emerald); outline-offset: 2px; }
 .minigame-correct { color: var(--color-emerald); }
