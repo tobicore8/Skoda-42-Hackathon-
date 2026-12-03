@@ -37,7 +37,7 @@ export const fetchJourneys = () => request<Pick<Journey, 'id' | 'title' | 'audie
 
 export const fetchJourney = (id: string) => request<Journey>(`/api/journeys/${encodeURIComponent(id)}`);
 export const fetchProgress = (journeyId: string) =>
-  request<{ progress: Progress; state: JourneyState }>(`/api/progress/${encodeURIComponent(journeyId)}`);
+  request<{ progress: Progress; state: JourneyState; profileSet: boolean }>(`/api/progress/${encodeURIComponent(journeyId)}`);
 export const completeMission = (body: { journeyId: string; missionId: string } & CompletionResult) =>
   request<{ progress: Progress; state: JourneyState; levelResult?: LevelTestResult }>('/api/progress/complete', { method: 'POST', body: JSON.stringify(body) });
 
@@ -51,8 +51,19 @@ export const saveJourney = (journey: Journey) =>
 export const createJourney = (journey: Journey) =>
   request<Journey>('/api/journeys', { method: 'POST', body: JSON.stringify(journey) });
 
+export interface MeetingToken { qr: string; code: string; expiresAt: string }
+export const fetchMeetingToken = () => request<MeetingToken>('/api/meeting/token');
+export const verifyMeeting = (body: { journeyId: string; missionId: string } & ({ scanned: string } | { code: string })) =>
+  request<{ ok: true; with: string }>('/api/meeting/verify', { method: 'POST', body: JSON.stringify(body) });
+
+export const saveProfile = (journeyId: string, profile: Progress['profile']) =>
+  request<{ progress: Progress; state: JourneyState }>(`/api/profile/${encodeURIComponent(journeyId)}`, { method: 'PUT', body: JSON.stringify(profile) });
+
 export const askAssistant = (body: AssistantQuestion) =>
   request<AssistantAnswer>('/api/assistant', { method: 'POST', body: JSON.stringify(body) });
 
 export const postEvent = (event: Pick<AppEvent, 'type' | 'missionId' | 'payload'>) =>
   request<{ ok: true }>('/api/events', { method: 'POST', body: JSON.stringify(event) });
+
+/** Source labels by knowledge.json id, e.g. { "vacation/slide-3": "Vacation, slide 3" }. */
+export const fetchSourceLabels = () => request<Record<string, string>>('/api/sources');

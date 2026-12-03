@@ -3,6 +3,7 @@ import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { MyCode } from './meeting/MyCode';
 import { AssistantPanel } from './assistant/AssistantChat';
 import { JourneyList } from './journey/JourneyList';
 import { roleHome } from './role';
@@ -89,6 +90,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const home = roleHome(user.role);
   const [adminOpen, setAdminOpen] = useState(home === 'admin');
   const [openJourney, setOpenJourney] = useState<string | null>(null);
+  const [codeOpen, setCodeOpen] = useState(false);
 
   return (
     <div className="app-shell">
@@ -97,17 +99,21 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
         <div className="header-user">
           <span>{user.displayName} <span className="role-badge">{t(`role.${user.role}`)}</span></span>
           <LanguageSwitch />
+          <button type="button" className="button secondary small" aria-pressed={codeOpen} onClick={() => setCodeOpen((open) => !open)}>{t('meeting.myCode')}</button>
           <button type="button" className="button secondary small" onClick={onLogout}>{t('home.logout')}</button>
         </div>
       </header>
-      {home === 'journey' && (
+      {codeOpen && (
+        <div className="page"><main id="main" className="card"><MyCode onBack={() => setCodeOpen(false)} /></main></div>
+      )}
+      {!codeOpen && home === 'journey' && (
         openJourney
           ? <JourneyScreen journeyId={openJourney} onBack={() => setOpenJourney(null)} />
           : <LeaderHome onOpen={setOpenJourney} />
       )}
-      {home === 'hr-dashboard' && <RolePlaceholder title={t('dashboard.hr.title')} description={t('dashboard.hr.description')} />}
-      {home === 'management-dashboard' && <RolePlaceholder title={t('dashboard.manager.title')} description={t('dashboard.manager.description')} />}
-      {home === 'admin' && (
+      {!codeOpen && home === 'hr-dashboard' && <RolePlaceholder title={t('dashboard.hr.title')} description={t('dashboard.hr.description')} />}
+      {!codeOpen && home === 'management-dashboard' && <RolePlaceholder title={t('dashboard.manager.title')} description={t('dashboard.manager.description')} />}
+      {!codeOpen && home === 'admin' && (
         adminOpen
           ? <div className="page"><main id="main" className="card wide path-card"><AdminPage onBack={() => setAdminOpen(false)} /></main></div>
           : <AdminHome onOpen={() => setAdminOpen(true)} />

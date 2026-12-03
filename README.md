@@ -12,10 +12,14 @@ New leaders get one guided journey instead of searching across systems and depar
 
 Example journeys we plan to ship. Another journey is one JSON file in `config/journeys/`.
 
-- **First 90 days** (office): role clarity, team, HR processes, digital tools, key contacts.
+- **First 90 days** (office and shop floor, `config/journeys/first-90-days.json`): 3 levels on role clarity and key contacts, vacation, overtime and appraisal, hiring, conflict and safety. Every mission type is used once or more. The Czech texts still need a check by a native speaker.
 - **Production leader** (shop floor, team lead: Meister or foreman): shift teams, working with the team coordinators, safety, and the Boot & Wasser scenario game.
 
 `config/journeys/sample.json` holds one mission of every type for development, including both mini-game variants. `config/journeys/production-leader.json` is the shop-floor journey (2 levels, synthetic content, EN and CS).
+
+## Meeting missions
+
+Every user has a personal QR code and a 6-digit code (button 'My QR code' in the header). To confirm a meeting, the leader scans the other person's QR code or types their code. The code changes every minute and is accepted for about 2 minutes. The camera needs HTTPS or localhost, so the code works on every device. The other person must have the right role: `hr` is the HR Business Partner, `manager` the manager, `mentor` the mentor, any other leader a peer. Try it with two browsers, one signed in as `leader` and one as `hr`.
 
 ## Roles and test logins
 
@@ -27,6 +31,7 @@ Example journeys we plan to ship. Another journey is one JSON file in `config/jo
 | hr | HR dashboard | `hr` | `changeme` |
 | manager | Management dashboard, aggregates only | `manager` | `changeme` |
 | admin | Edits journeys and missions | `admin` | `changeme` |
+| mentor (a leader) | Confirms mentor and peer meetings | `mentor` | `changeme` |
 
 These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Today every role signs in to the same start page. Role-based views come with issue #32.
 
@@ -51,19 +56,19 @@ Only features that work today are marked Done. Each PR updates its row.
 | Scenario mission adapter | Planned | #15 |
 | Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
 | Mini-games (match and sort) | Done | #34 |
-| Meeting mission with QR verification | Planned | #33 |
+| Meeting mission: scan the other person's QR code or type their 6-digit code; the mission cannot be completed without it | Done | #33 |
 | Admin API: create and replace journeys (zod-validated, atomic write, `.bak`) | Done | #16 |
 | Admin UI: move, hide, add (form per type), remove missions, reorder levels, EN/CS side by side, live validation, preview | Done | #18 |
-| Journey 'First 90 days' | Planned | #17 |
+| Journey 'First 90 days' | Done | #17 |
 | Journey 'Production leader' (`config/journeys/production-leader.json`, pure JSON) | Done | #23 |
-| Personalization (first-time or experienced, office or production) | Planned | #19 |
+| Personalization: 2 onboarding questions (experience, environment) filter the path by `audience`; the 'top priority topic' question needs a contract change | Done | #19 |
 | Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
 | Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
 | AI assistant with sources (Gemini, retrieval fallback) | Done | #21 |
 | Contract fields for sources, drafts and AI origin | Done | #40 |
 | AI mission builder for HR (Gemini drafts EN/CS, HR publishes) | Planned | #41 |
 | Quiz help: 'Not sure? Ask the assistant' | Done | #42 |
-| Sources shown under missions | Planned | #43 |
+| Sources under missions and AI answers (labels only via `GET /api/sources`, one `SourceList` component). AI drafts follow with #41 | Partial | #43 |
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
 | HR dashboard | Planned | #35 |
 | Management dashboard (aggregated, small units hidden) | Planned | #36 |
@@ -158,8 +163,10 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - HR and manager home pages are role-specific placeholders; their dashboards come with #35 and #36.
 - The AI assistant sees one sentence of the material per question (organizer rule). Answers can be short or partial; the source label shows where to read more. The material is English, so without a key Czech questions work only for common words and the passage is shown in English.
 - Gemini models are sometimes busy (503); the next model in `LLM_MODEL` is tried, so an answer can take several seconds.
+- Sources under missions and AI answers (#43) show the labels from `data/processed/knowledge.json`. Without `make ingest` they show the bare source id (for example `vacation/slide-2`). Labels are English only.
 - The vacation video is not transcribed, so it is not in the knowledge base.
-- Scenario and meeting missions have no player yet (#15, #33). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
+- Scenario missions have no player yet (#15). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
+- Confirming a meeting is limited to 10 tries a minute per leader, so nobody can guess a 6-digit code.
 - Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
 - The path view has no daily-goal ring yet (#31).
 - Media: `src/web/public/media/sample-podcast.m4a` exists (system text-to-speech, self-made). `sample-video.mp4` does not exist yet: run `sh scripts/make-mock-media.sh` on a Mac with ffmpeg installed to create it (#25).
