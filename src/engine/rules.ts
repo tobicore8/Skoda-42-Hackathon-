@@ -52,7 +52,9 @@ export function applyCompletion(progress: Progress, journey: Journey, mission: M
   const bestScore = result.score === undefined || previous?.score === undefined
     ? result.score
     : Math.max(previous.score, result.score);
-  const xpGain = Math.max(0, earned(mission, bestScore) - (previous ? earned(mission, previous.score) : 0));
+  // A failed level test clears completions, so bestXp keeps what was already paid (#124).
+  const paid = Math.max(progress.bestXp?.[mission.id] ?? 0, previous ? earned(mission, previous.score) : 0);
+  const xpGain = Math.max(0, earned(mission, bestScore) - paid);
 
   const today = dayKey(now);
   const last = lastActiveDay(progress);
@@ -62,7 +64,8 @@ export function applyCompletion(progress: Progress, journey: Journey, mission: M
   const todayMinutes = Math.round(((sameDay ? progress.todayMinutes : 0) + minutes) * 10) / 10;
 
   const recorded = recordCompletion(progress, mission.id, { ...result, score: bestScore }, now);
-  return awardBadges({ ...recorded, xp: progress.xp + xpGain, streakDays, todayMinutes }, journey);
+  const bestXp = { ...progress.bestXp, [mission.id]: paid + xpGain };
+  return awardBadges({ ...recorded, xp: progress.xp + xpGain, bestXp, streakDays, todayMinutes }, journey);
 }
 
 /** Adds every badge whose rule is now met. Badges are never taken away. */

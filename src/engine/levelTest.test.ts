@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { JourneySchema } from '../shared/schemas';
 import type { Journey, Mission, Progress } from '../shared/types';
 import { applyLevelTest, reviewLessons } from './levelTest';
+import { applyCompletion } from './rules';
 import { emptyProgress, journeyState } from './unlock';
 
 const l = (en: string) => ({ en, cs: en });
@@ -101,5 +102,38 @@ describe('level test and personalization', () => {
     expect(failed.result).toMatchObject({ passed: false, score: 0.2 });
     expect(Object.keys(failed.progress.completed)).toEqual([]);
     expect(journeyState(journey, failed.progress, { unlockAll: true }).levels[0].review).toEqual(['a', 'p']);
+  });
+});
+
+describe('XP across fail, review and retry (#124)', () => {
+  const journey = make('review');
+  const play = (p: Progress, id: string, score?: number) => {
+    const mission = journey.missions.find((m) => m.id === id)!;
+    return applyLevelTest(applyCompletion(p, journey, mission, { seconds: 60, score }), journey, id).progress;
+  };
+  const run = (p: Progress, steps: [string, number?][]) => steps.reduce((acc, [id, s]) => play(acc, id, s), p);
+
+  it('pays no XP twice and still requires the review and a passed test', () => {
+    // Lessons 10 XP each, test 4 + 6 XP: 40 XP, test fails at 0.5.
+    let p = run(emptyProgress('u', 'j'), [['a'], ['b'], ['c'], ['t1', 0.4], ['t2', 0.6]]);
+    expect(p.xp).toBe(40);
+    expect(p.levelResults.l1.passed).toBe(false);
+
+    // The review lessons come first, the test stays locked until they are done.
+    const state = journeyState(journey, p).levels[0];
+    expect(state.status).toBe('open');
+    expect(state.test.every((m) => m.status === 'locked')).toBe(true);
+
+    // Same and lower scores: no XP, the test fails again.
+    p = run(p, [['a'], ['c'], ['t1', 0.4], ['t2', 0.2]]);
+    expect(p.xp).toBe(40);
+    expect(p.levelResults.l1).toMatchObject({ passed: false, attempts: 2 });
+    expect(journeyState(journey, p).levels[1].status).toBe('locked');
+
+    // Better score on t1 (0.4 -> 1): only the 6 XP difference. t2 at its best of 0.6: nothing.
+    p = run(p, [['a'], ['c'], ['t1', 1], ['t2', 0.6]]);
+    expect(p.xp).toBe(46);
+    expect(p.levelResults.l1).toMatchObject({ passed: true, attempts: 3 });
+    expect(journeyState(journey, p).levels[1].status).toBe('open');
   });
 });
