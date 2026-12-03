@@ -33,6 +33,7 @@ export function reviewLessons(journey: Journey, level: Level, profile?: Progress
 /**
  * The journey as a leader sees it: hidden missions and drafts removed everywhere, so their content never leaves the server.
  * A level's lists may end up empty, so the result does not always pass JourneySchema (min 1); do not re-validate it.
+ * Known limitation (#120): published quizzes keep `correct`, because the browser scores them.
  */
 export function leaderView(journey: Journey): Journey {
   const shown = new Set(journey.missions.filter(isShown).map((m) => m.id));

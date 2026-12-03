@@ -47,6 +47,8 @@ const CompleteBody = z.object({
   journeyId: z.string().min(1),
   missionId: z.string().min(1),
   seconds: z.number().nonnegative(),
+  // Known limitation (#120): the browser computes mission scores and the server trusts them; a missing score counts as 1.
+  // Production would send the answers and score them here.
   score: z.number().min(0).max(1).optional(),
   rating: z.union([z.literal(1), z.literal(-1)]).optional(),
 });
