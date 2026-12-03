@@ -1,6 +1,7 @@
 import type { CompletionResult } from '../../engine/progress';
 import type { LevelTestResult } from '../../engine/levelTest';
 import type { AssistantAnswer, AssistantQuestion } from '../../server/assistant';
+import type { MissingTopic } from '../../server/missingTopics';
 import type { JourneyState } from '../../engine/unlock';
 import type { Management } from '../../server/management';
 import type { AppEvent, Journey, Mission, Progress, User } from '../../shared/types';
@@ -69,6 +70,8 @@ export const saveProfile = (journeyId: string, profile: Progress['profile']) =>
 
 export const askAssistant = (body: AssistantQuestion) =>
   request<AssistantAnswer>('/api/assistant', { method: 'POST', body: JSON.stringify(body) });
+
+export const fetchMissingTopics = () => request<MissingTopic[]>('/api/hr/missing-topics');
 
 export const postEvent = (event: Pick<AppEvent, 'type' | 'missionId' | 'payload'>) =>
   request<{ ok: true }>('/api/events', { method: 'POST', body: JSON.stringify(event) });

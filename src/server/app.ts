@@ -15,6 +15,7 @@ import { answerQuestion, RateLimiter } from './assistant';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
 import { buildDraft, DRAFT_TYPES, PROMPT_FILE as BUILDER_PROMPT_FILE } from './drafts';
 import { oneSentence, type LlmConfig } from './llm';
+import { missingTopics, normalizeTopic } from './missingTopics';
 import { buildIndex, loadKnowledge, type KnowledgeIndex } from './retrieval';
 import {
   appendEvent, readAllProgress, readEvents, isMeetingVerified, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeNote, writeProgress,
@@ -317,12 +318,21 @@ export function createApp({
     }
   });
 
-  // The question is never logged or stored here: it can contain personal details.
+  // The question itself is never logged: it can contain personal details. Only when there is no answer,
+  // its normalized topic (no stop words, max 60 characters) is logged, so HR can see what the material misses (#79).
   app.post('/api/assistant', auth(), async (req: AuthedRequest, res) => {
     const body = AskBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     if (!limiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
-    res.json(await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system }));
+    const answer = await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system });
+    const topic = answer.mode === 'none' ? normalizeTopic(body.data.question) : '';
+    if (topic) log({ type: 'assistant_no_answer', userId: req.auth!.sub, payload: { topic } });
+    res.json(answer);
+  });
+
+  // Topics the assistant could not answer, asked by at least 2 different people. No user ids.
+  app.get('/api/hr/missing-topics', auth('hr', 'admin'), (_req, res) => {
+    res.json(missingTopics(readEvents(eventsFile)));
   });
 
   // AI mission builder (#41). Source sentences stay on this server; Gemini gets one sentence per request.

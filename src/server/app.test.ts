@@ -497,6 +497,24 @@ describe('assistant API', () => {
     expect(statuses).toEqual([200, 200, 200, 429]);
     expect((await ask('admin', { question: 'vacation?', locale: 'en' })).status).toBe(200);
   });
+
+  it('counts unanswered questions as missing topics for HR, without user ids', async () => {
+    const res = await ask('leader', { question: 'Where is the Zebra garage?', locale: 'en' });
+    expect(await res.json()).toMatchObject({ mode: 'none' });
+    expect(readEvents(eventsFile).at(-1)).toMatchObject({ type: 'assistant_no_answer', payload: { topic: 'zebra garage' } });
+
+    const topics = async (user: string) => {
+      const { token } = await (await login(user, 'pw')).json();
+      return fetch(`${base}/api/hr/missing-topics`, { headers: { authorization: `Bearer ${token}` } });
+    };
+    expect(await (await topics('hr')).json()).toEqual([]); // one person only: hidden
+
+    await ask('hr', { question: 'zebra garage??', locale: 'en' });
+    const list = await (await topics('hr')).json();
+    expect(list).toEqual([{ topic: 'zebra garage', count: 2, lastAsked: expect.any(String) }]);
+    expect((await topics('admin')).status).toBe(200);
+    expect((await topics('leader')).status).toBe(403);
+  });
 });
 
 describe('AI mission builder API', () => {

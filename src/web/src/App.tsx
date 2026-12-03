@@ -1,8 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { MissingTopicsPanel } from './hr/MissingTopicsPanel';
 import { ManagementDashboard } from './dashboard/ManagementDashboard';
 import { MyCode } from './meeting/MyCode';
 import { AssistantPanel } from './assistant/AssistantChat';
@@ -113,7 +114,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
           ? <JourneyScreen journeyId={openJourney} onBack={() => { setOpenJourney(null); setChoosingJourney(true); }} />
           : <LeaderHome onOpen={setOpenJourney} autoOpen={!choosingJourney} />
       )}
-      {!codeOpen && home === 'hr-dashboard' && <RolePlaceholder title={t('dashboard.hr.title')} description={t('dashboard.hr.description')} />}
+      {!codeOpen && home === 'hr-dashboard' && <RolePlaceholder title={t('dashboard.hr.title')} description={t('dashboard.hr.description')}><MissingTopicsPanel /></RolePlaceholder>}
       {!codeOpen && home === 'management-dashboard' && <div className="page"><main id="main" className="card wide"><ManagementDashboard /></main></div>}
       {!codeOpen && home === 'admin' && (
         adminOpen
@@ -175,17 +176,19 @@ function AdminHome({ onOpen }: { onOpen: () => void }) {
       <main id="main" className="card">
         <h1 className="brand">{t('admin.title')}</h1>
         <button type="button" className="button" onClick={onOpen}>{t('home.admin')}</button>
+        <MissingTopicsPanel />
       </main>
     </div>
   );
 }
 
-function RolePlaceholder({ title, description }: { title: string; description: string }) {
+function RolePlaceholder({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
   return (
     <div className="page">
       <main id="main" className="card">
         <h1 className="brand">{title}</h1>
         <p>{description}</p>
+        {children}
       </main>
     </div>
   );
