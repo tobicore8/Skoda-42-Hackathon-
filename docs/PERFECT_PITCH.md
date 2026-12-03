@@ -41,7 +41,7 @@ The juror phone is signed in as `hr`, with **My QR code** ready.
 | 0:00 | Slide 1 | Hook | – |
 | 0:20 | Slide 2 | Solution in one sentence | – |
 | 0:30 | A | Tomáš's path: shop-floor missions, XP, rank, streak. "HR set his profile, so he never fills in a form." | 3 |
-| 0:40 | A + juror | "You are Tomáš's HR partner." The juror shows the QR code, Tomáš scans it with the laptop camera: **Meeting confirmed** | 1 |
+| 0:40 | A + juror | "You are Tomáš's HR partner." The juror shows the QR code, Tomáš scans it with the laptop camera: **Meeting confirmed**, then **Finish** (only Finish completes the mission, so HR sees it) | 1 |
 | 1:00 | B | Tomáš's row: open meetings −1, active now. Show the stuck list, then **Send reminder** | 2 |
 | 1:20 | B, then A | HR opens Tomáš and switches him to office, then Save. In A, reload: **his path changes** | 3, 4 |
 | 1:45 | C, then A | HR types a fact and clicks **Draft with AI**. Show EN and CS side by side, publish, then Save. In A, reload: the **new mission is on his path** | 5 |
@@ -51,6 +51,7 @@ The juror phone is signed in as `hr`, with **My QR code** ready.
 What we leave out on stage:
 
 - **Boot & Wasser and the other scenario games.** They are on slide 3 and in the backup video, and we show them in Q&A.
+- **Optional, only if rehearsal leaves 15 s:** Spot the Hazard (level 1, **Open again**). Tap two hazards and the scene fixes itself. It was built at the hackathon, so it is our strongest innovation glimpse.
 - **The level test, the assistant and the manager login.** Q&A only.
 
 ## 4. What must be built or fixed first
@@ -97,7 +98,7 @@ There are three slides plus one hidden slide. The demo is the pitch.
 1. **Hook:** "A hundred links. Twelve people. Monday."
 2. **Solution:** path, practice, assistant, no code.
 3. **What else is inside**, with 8 short items:
-   - scenario games
+   - scenario games (Boot & Wasser, Spot the Hazard, Leadership Dilemma)
    - assistant with sources
    - management view, groups of 5 or more only
    - Czech and English
@@ -124,7 +125,13 @@ NotebookLM (#151): upload only our own text, never organizer files. Use it for s
 
 Dropped: guest accounts, tunnel and join screen (#145, #146, #147). The juror moment replaces them with less risk. #114 is replaced by this plan and #149.
 
-## 9. Definition of done
+## 9. Do not claim
+
+- **Leaders rating missions:** there is no rating button yet (#162). Ratings on the dashboards come from the synthetic cohort.
+- **"Create mission" from Missing topics:** not connected yet (#161).
+- **Live updates without reload:** only after #156.
+
+## 10. Definition of done
 
 - The automated route check passes on the demo laptop.
 - The full route runs in about 2:40 twice in a row, with a timer and a non-developer watching.
