@@ -78,6 +78,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Management dashboard (aggregated per unit, units under 5 leaders merged or hidden, KPIs, topic gaps, 8-week trend) | Done | #36 |
 | Daily sprint home | Done | #31 |
 | Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |
+| Flat illustrations for welcome, empty states and rubber duck mascot (level-intro/level-passed and HR empty state wait for #30 and #35) | In progress | #87 |
 | Reproducible demo route and Chrome, Safari, phone and offline smoke matrix | Runbook ready; device pass pending | #27 |
 
 ## Team & members
@@ -208,6 +209,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - Confirming a meeting is limited to 10 tries a minute per leader, so nobody can guess a 6-digit code.
 - Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
 - Media: `src/web/public/media/sample-podcast.m4a` (system text-to-speech) and `sample-video.mp4` (plain title cards) are self-made placeholders, no third-party material. Recreate them with `sh scripts/make-mock-media.sh` (macOS, needs ffmpeg and Pillow) (#25).
+- Illustrations (`src/web/public/illustrations/`): `login-hero.svg`, `empty-journeys.svg`, `empty-answer.svg`, and `duck.svg` are self-made flat vector SVGs created for this project (CC0 / repository licence) using only the `DESIGN.md` palette.
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language switch covers UI text and mission content; the organizer material the assistant quotes stays English.
 

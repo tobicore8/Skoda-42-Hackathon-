@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100" role="img" aria-hidden="true">
+  <rect x="0" y="0" width="200" height="100" fill="#E5EBE8"/>
+  <!-- Handbook / knowledge card -->
+  <rect x="24" y="18" width="84" height="64" fill="#FFFFFF"/>
+  <rect x="24" y="18" width="14" height="64" fill="#0E3A2F"/>
+  <rect x="48" y="32" width="46" height="6" fill="#0E3A2F"/>
+  <rect x="48" y="46" width="38" height="5" fill="#E5EBE8"/>
+  <rect x="48" y="58" width="44" height="5" fill="#E5EBE8"/>
+  <!-- Flat speech bubble with electric icon badge -->
+  <rect x="116" y="22" width="60" height="44" fill="#0E3A2F"/>
+  <polygon points="126,66 140,66 122,80" fill="#0E3A2F"/>
+  <circle cx="146" cy="44" r="14" fill="#78FAAE"/>
+  <rect x="143" y="35" width="6" height="10" fill="#0E3A2F"/>
+  <rect x="143" y="48" width="6" height="5" fill="#0E3A2F"/>
+</svg>
