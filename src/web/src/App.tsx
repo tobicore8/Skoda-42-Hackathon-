@@ -153,7 +153,9 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
                 onCloseCode={() => setCodeOpen(false)}
                 onLogout={onLogout}
                 onBack={() => { setCodeOpen(false); setHrOpen(false); }}
-              />
+              >
+                <MissingTopicsPanel />
+              </HrScreen>
             )
             : !codeOpen && <AdminHome onOpen={() => setAdminOpen(true)} onOpenHr={() => setHrOpen(true)} />
       )}

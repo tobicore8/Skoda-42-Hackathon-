@@ -69,6 +69,7 @@ export interface HrKpiStripProps {
   finishedCount: number;
   stuckCount: number;
   openMeetingsCount: number;
+  stuckDays: number;
   activeFilter: CohortFilter;
   onSelectFilter: (filter: CohortFilter) => void;
 }

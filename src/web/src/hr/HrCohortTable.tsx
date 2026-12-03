@@ -123,8 +123,9 @@ export function HrCohortTable({
     return leaders.filter((l) => (
       l.displayName.toLowerCase().includes(normalizedQuery)
       || (l.unit ?? '').toLowerCase().includes(normalizedQuery)
+      || unitLabel(l.unit ?? '', t('hr.unit')).toLowerCase().includes(normalizedQuery)
     ));
-  }, [leaders, normalizedQuery]);
+  }, [leaders, normalizedQuery, t]);
 
   const counts = useMemo<Record<CohortFilter, number>>(() => {
     let stuck = 0;

@@ -167,7 +167,7 @@ export function HrDashboard({
     async (profile: Progress['profile']) => {
       if (!detail) return;
       await saveLeaderProfile(detail.id, profile);
-      setDetail((prev) => (prev ? { ...prev, profile } : prev));
+      setDetail((prev) => (prev?.id === detail.id ? { ...prev, profile } : prev));
     },
     [detail],
   );
@@ -280,6 +280,7 @@ export function HrDashboard({
                 finishedCount={finished}
                 stuckCount={stuck.length}
                 openMeetingsCount={openMeetings}
+                stuckDays={data.stuckDays}
                 activeFilter={cohortFilter}
                 onSelectFilter={setCohortFilter}
               />

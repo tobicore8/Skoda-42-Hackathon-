@@ -220,16 +220,16 @@ export function HrLeaderDrawer({
               <span className="hr-skeleton-bar" style={{ width: '160px', height: '16px' }} />
               <span className="hr-skeleton-bar" style={{ width: '85%' }} />
               <div className="hr-radio-grid" style={{ marginTop: '8px' }}>
-                <span className="hr-skeleton-bar" style={{ width: '100%', height: '44px', borderRadius: '6px' }} />
-                <span className="hr-skeleton-bar" style={{ width: '100%', height: '44px', borderRadius: '6px' }} />
+                <span className="hr-skeleton-bar" style={{ width: '100%', height: '44px', borderRadius: 'var(--radius-field)' }} />
+                <span className="hr-skeleton-bar" style={{ width: '100%', height: '44px', borderRadius: 'var(--radius-field)' }} />
               </div>
               <div className="hr-radio-grid" style={{ marginTop: '4px' }}>
-                <span className="hr-skeleton-bar" style={{ width: '100%', height: '44px', borderRadius: '6px' }} />
-                <span className="hr-skeleton-bar" style={{ width: '100%', height: '44px', borderRadius: '6px' }} />
+                <span className="hr-skeleton-bar" style={{ width: '100%', height: '44px', borderRadius: 'var(--radius-field)' }} />
+                <span className="hr-skeleton-bar" style={{ width: '100%', height: '44px', borderRadius: 'var(--radius-field)' }} />
               </div>
               <span className="hr-skeleton-bar" style={{ width: '140px', height: '16px', marginTop: '16px' }} />
-              <span className="hr-skeleton-bar" style={{ width: '100%', height: '32px', borderRadius: '6px' }} />
-              <span className="hr-skeleton-bar" style={{ width: '100%', height: '32px', borderRadius: '6px' }} />
+              <span className="hr-skeleton-bar" style={{ width: '100%', height: '32px', borderRadius: 'var(--radius-field)' }} />
+              <span className="hr-skeleton-bar" style={{ width: '100%', height: '32px', borderRadius: 'var(--radius-field)' }} />
             </div>
           )}
 

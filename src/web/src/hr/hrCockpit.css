@@ -6,7 +6,8 @@
 
 .hr-cockpit,
 .hr-drawer-portal,
-.hr-burst-layer {
+.hr-burst-layer,
+.missing-topics {
   /* Palette */
   --hr-canvas: var(--surface);
   --hr-surface: #FFFFFF;
@@ -22,15 +23,15 @@
 
   /* Signature Škoda Emerald & Dark-Surface Electric Micro-Accent */
   --hr-emerald: #0E3A2F;
-  --hr-emerald-hover: #145344;
+  --hr-emerald-hover: var(--green);
   --hr-emerald-tint: rgba(14, 58, 47, 0.06);
   --hr-emerald-tint-strong: rgba(14, 58, 47, 0.11);
   --hr-electric: #78FAAE; /* STRICTLY on --hr-emerald dark surfaces ONLY */
 
   /* Semantic Status Pills (WCAG AA verified >= 6.3:1) */
-  --hr-status-success-bg: #E8F5EE;
+  --hr-status-success-bg: var(--mint);
   --hr-status-success-fg: #0E3A2F;
-  --hr-status-success-bd: #B7DFC8;
+  --hr-status-success-bd: var(--mint-grey);
 
   --hr-status-warn-bg: #FEF3C7;
   --hr-status-warn-fg: #92400E;
@@ -963,7 +964,7 @@
 .hr-kpi-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--hr-radius-pill);
   background: var(--hr-border-strong);
   flex-shrink: 0;
 }
@@ -1073,7 +1074,7 @@
 .hr-avatar {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--hr-radius-pill);
   background: var(--hr-status-success-bg);
   color: var(--hr-emerald);
   border: 1px solid var(--hr-status-success-bd);
@@ -1189,7 +1190,7 @@
 .hr-status-dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--hr-radius-pill);
   background: currentColor;
   flex-shrink: 0;
 }

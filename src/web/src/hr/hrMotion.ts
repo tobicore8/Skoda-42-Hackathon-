@@ -84,20 +84,17 @@ export function useSpotlight<T extends HTMLElement>(): SpotlightBinding<T> {
 /** Smooth cubic ease-out integer count-up; returns target immediately under reduced motion. */
 export function useCountUp(target: number, durationMs = 420): number {
   const reducedMotion = usePrefersReducedMotion();
-  const [value, setValue] = useState<number>(target);
-  const currentRef = useRef<number>(target);
-  const initializedRef = useRef<boolean>(false);
+  const [value, setValue] = useState<number>(reducedMotion ? target : 0);
+  const currentRef = useRef<number>(0);
 
   useEffect(() => {
     if (reducedMotion || durationMs <= 0 || typeof requestAnimationFrame !== 'function') {
       currentRef.current = target;
       setValue(target);
-      initializedRef.current = true;
       return;
     }
 
-    const from = initializedRef.current ? currentRef.current : 0;
-    initializedRef.current = true;
+    const from = currentRef.current;
     if (from === target) {
       setValue(target);
       return;
@@ -128,7 +125,7 @@ export function useCountUp(target: number, durationMs = 420): number {
   return reducedMotion ? target : value;
 }
 
-const BURST_COLORS = ['#0E3A2F', '#145344', '#31694B', '#78FAAE'];
+const BURST_COLORS = ['#0E3A2F', '#31694B', '#78FAAE'] // DESIGN.md emerald, green, electric;
 const PARTICLE_COUNT = 8;
 const BURST_DURATION_MS = 420;
 

@@ -5,8 +5,6 @@ import { useT } from '../i18n';
 import { staggerStyle, useCountUp, useSpotlight } from './hrMotion';
 import type { CohortFilter, HrKpiStripProps } from './hrTypes';
 
-const DEFAULT_STUCK_DAYS = 7;
-
 const pct = (part: number, whole: number): number =>
   whole > 0 ? Math.round((part / whole) * 100) : 0;
 
@@ -107,6 +105,7 @@ export function HrKpiStrip({
   finishedCount,
   stuckCount,
   openMeetingsCount,
+  stuckDays,
   activeFilter,
   onSelectFilter,
 }: HrKpiStripProps) {
@@ -130,7 +129,7 @@ export function HrKpiStrip({
   const stuckSublabel =
     stuckCount === 0
       ? t('hr.kpiAllOnTrack')
-      : t('hr.kpiNeedFollowUp').replace('{days}', String(DEFAULT_STUCK_DAYS));
+      : t('hr.kpiNeedFollowUp').replace('{days}', String(stuckDays));
 
   return (
     <div className="hr-kpi-grid" role="region" aria-label={t('mgmt.kpis')}>
