@@ -81,6 +81,8 @@
   "admin.saved": "Saved. Leaders see the change now.",
   "admin.saveFailed": "Saving failed. Are you signed in as admin?",
   "admin.save": "Save",
+  "a11y.skip": "Skip to content",
+  "stats.xp": "XP",
   "lang.label": "Language",
   "error.network": "The server is not reachable. Is make run running?",
   "quiz.progress": "Question {n} of {total}",
