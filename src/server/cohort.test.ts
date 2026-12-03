@@ -8,9 +8,12 @@ const journey = readJourney('config/journeys', 'sample')!;
 const cohort = buildCohort(journey);
 
 describe('synthetic cohort', () => {
-  it('has about 40 leaders in 3 units', () => {
+  it('has 40 leaders in 4 units, one of them smaller than 5 (#139)', () => {
     expect(cohort.users).toHaveLength(40);
-    expect(new Set(cohort.users.map((u) => u.unit)).size).toBe(3);
+    const sizes = new Map<string, number>();
+    for (const u of cohort.users) sizes.set(u.unit!, (sizes.get(u.unit!) ?? 0) + 1);
+    expect(sizes.size).toBe(4);
+    expect([...sizes.values()].filter((n) => n < 5)).toEqual([3]);
   });
 
   it('is deterministic', () => {
