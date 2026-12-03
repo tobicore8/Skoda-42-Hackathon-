@@ -101,6 +101,9 @@ interface MissionBase {
   audience?: Audience;          // missing = for everyone
   requires?: string[];          // mission ids that must be done first
   hidden?: boolean;             // admin can hide without deleting
+  sources?: string[];           // knowledge.json source ids, e.g. 'vacation/slide-3'
+  status?: 'draft' | 'published'; // missing = published; drafts are never shown to leaders
+  origin?: 'team' | 'ai';       // AI drafts need HR review before publishing
 }
 
 export type Mission = MissionBase & (
@@ -125,7 +128,8 @@ export interface User { id: string; role: Role; displayName: string; unit?: stri
 
 export interface AppEvent {
   type: 'login' | 'mission_started' | 'mission_completed' | 'level_passed' | 'level_failed'
-      | 'meeting_verified' | 'rating' | 'reminder_sent';
+      | 'meeting_verified' | 'rating' | 'reminder_sent'
+      | 'assistant_asked';         // payload: { missionId, questionIndex }, never free text
   userId: string; missionId?: string; levelId?: string; at: string;
   payload?: Record<string, unknown>;
 }
@@ -167,7 +171,7 @@ export interface Progress {
 
 Rules of the learning design: every mission is at most 5 minutes (`estMinutes <= 5`, enforced by the schema; `meeting` and `action` missions are exempt because the real activity happens outside the app), tasks run in fixed order by default, and every level ends with a final test that must be passed. Short daily sprints, like Duolingo.
 
-Planned contract change (#40, one `contract` PR): `MissionBase.sources?: string[]`, `status?: 'draft' | 'published'`, `origin?: 'team' | 'ai'`, and the event type `'assistant_asked'`.
+Contract change #40 (`contract` PR): `sources`, `status`, `origin` on missions and the event `'assistant_asked'`. The unlock logic treats drafts like hidden missions.
 
 Every area works against `config/journeys/sample.json` until real content arrives. Contract changes only by PR with label `contract` and lead approval, because they break everybody else.
 

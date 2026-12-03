@@ -1,14 +1,21 @@
-// Express API. Routes follow docs/KICKOFF.md section 4 (API surface). This is the scaffold stub:
-// login, current user, read-only journeys and progress. Other routes come with their issues.
+// Express API. Routes follow docs/KICKOFF.md section 4 (API surface): login, current user,
+// journeys (admin can create and replace) and progress. Other routes come with their issues.
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
-import type { Role } from '../shared/types';
+import { AppEventSchema, JourneySchema } from '../shared/schemas';
+import type { AppEvent, Role } from '../shared/types';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
-import { listJourneys, readJourney, readProgress, readUsers, toPublicUser, writeProgress } from './storage';
+import {
+  appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
+} from './storage';
 
-export interface AppOptions { journeysDir: string; usersFile: string; progressFile: string; secret: string }
+export interface AppOptions {
+  journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string;
+}
 
 const CompleteBody = z.object({
   journeyId: z.string().min(1),
@@ -16,6 +23,16 @@ const CompleteBody = z.object({
   seconds: z.number().nonnegative(),
   score: z.number().min(0).max(1).optional(),
   rating: z.union([z.literal(1), z.literal(-1)]).optional(),
+});
+
+/** Events a signed-in user may report themselves. The server writes login and mission_completed on its own. */
+const CLIENT_EVENTS = ['mission_started', 'rating', 'assistant_asked'] as const;
+const RatingPayload = z.object({ rating: z.union([z.literal(1), z.literal(-1)]), comment: z.string().max(500).optional() });
+const EventBody = z.object({
+  type: z.enum(CLIENT_EVENTS),
+  missionId: z.string().min(1).optional(),
+  levelId: z.string().min(1).optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type AuthedRequest = Request & { auth?: TokenPayload };
@@ -31,11 +48,19 @@ export const requireAuth = (secret: string, ...roles: Role[]) =>
     next();
   };
 
-export function createApp({ journeysDir, usersFile, progressFile, secret }: AppOptions) {
+const MAX_NOTE_CHARS = 5000;
+const ACTION_NOTE_MIN_CHARS = 10;
+
+export function createApp({
+  journeysDir, usersFile, progressFile, secret,
+  notesFile = join(dirname(progressFile), 'notes.json'),
+  eventsFile = join(dirname(progressFile), 'events.jsonl'),
+}: AppOptions) {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: '1mb' })); // journeys are larger than the 100 kB default
 
   const auth = (...roles: Role[]) => requireAuth(secret, ...roles);
+  const log = (event: Omit<AppEvent, 'at'>) => appendEvent(eventsFile, { ...event, at: new Date().toISOString() });
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
@@ -47,6 +72,7 @@ export function createApp({ journeysDir, usersFile, progressFile, secret }: AppO
     if (!user || typeof password !== 'string' || !verifyPassword(password, user.passwordHash)) {
       return void res.status(401).json({ error: 'invalid_credentials' });
     }
+    log({ type: 'login', userId: user.id });
     res.json({ token: signToken(user, secret), user: toPublicUser(user) });
   });
 
@@ -63,6 +89,38 @@ export function createApp({ journeysDir, usersFile, progressFile, secret }: AppO
   app.get('/api/journeys/:id', (req, res) => {
     const journey = readJourney(journeysDir, req.params.id);
     if (!journey) return void res.status(404).json({ error: 'not_found' });
+    res.json(journey);
+  });
+
+  // Validates a journey body. Sends 400 with a readable message and returns null when it is invalid.
+  const parseJourney = (body: unknown, res: Response) => {
+    const result = JourneySchema.safeParse(body);
+    if (result.success) return result.data;
+    res.status(400).json({ error: 'invalid_journey', message: z.prettifyError(result.error), issues: result.error.issues });
+    return null;
+  };
+
+  app.post('/api/journeys', auth('admin'), (req, res) => {
+    const journey = parseJourney(req.body, res);
+    if (!journey) return;
+    const file = journeyPath(journeysDir, journey.id);
+    if (!file) return void res.status(400).json({ error: 'invalid_id', message: 'Use lowercase letters, digits and dashes.' });
+    // Ids live inside the files, so a file with another name may already use this id.
+    if (existsSync(file) || listJourneys(journeysDir).some((j) => j.id === journey.id)) {
+      return void res.status(409).json({ error: 'journey_exists' });
+    }
+    writeJourney(journeysDir, journey);
+    res.status(201).json(journey);
+  });
+
+  app.put('/api/journeys/:id', auth('admin'), (req, res) => {
+    const id = String(req.params.id);
+    const file = journeyPath(journeysDir, id);
+    if (!file || !existsSync(file)) return void res.status(404).json({ error: 'not_found' });
+    const journey = parseJourney(req.body, res);
+    if (!journey) return;
+    if (journey.id !== id) return void res.status(400).json({ error: 'id_mismatch', message: `Body id must be "${id}".` });
+    writeJourney(journeysDir, journey);
     res.json(journey);
   });
 
@@ -90,7 +148,50 @@ export function createApp({ journeysDir, usersFile, progressFile, secret }: AppO
     const mission = journey.missions.find((m) => m.id === missionId)!;
     const progress = applyCompletion(before, journey, mission, result);
     writeProgress(progressFile, progress);
+    const userId = req.auth!.sub;
+    log({ type: 'mission_completed', userId, missionId, payload: { seconds: result.seconds, ...(result.score === undefined ? {} : { score: result.score }) } });
+    if (result.rating !== undefined) log({ type: 'rating', userId, missionId, payload: { rating: result.rating } });
     res.json({ progress, state: journeyState(journey, progress) });
+  });
+
+  // Analytics events from the web app. The user id and time always come from the server.
+  app.post('/api/events', auth(), (req: AuthedRequest, res) => {
+    const body = EventBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
+    const event = { ...body.data, userId: req.auth!.sub, at: new Date().toISOString() };
+    const checked = AppEventSchema.safeParse(event);
+    const payloadOk = event.type !== 'rating' || RatingPayload.safeParse(event.payload).success;
+    if (!checked.success || !payloadOk) return void res.status(400).json({ error: 'invalid_event' });
+    appendEvent(eventsFile, checked.data);
+    res.status(201).json({ ok: true });
+  });
+
+  // Private notes for reflect missions and action proofs. Each user can only read and write their own.
+  const noteMission = (journeyId: string, missionId: string) => {
+    const mission = readJourney(journeysDir, journeyId)?.missions.find((m) => m.id === missionId);
+    return mission?.type === 'reflect' || mission?.type === 'action' ? mission : null;
+  };
+
+  app.get('/api/notes/:journeyId/:missionId', auth(), (req: AuthedRequest, res) => {
+    const { journeyId, missionId } = req.params as Record<string, string>;
+    res.json({ text: readNote(notesFile, req.auth!.sub, journeyId, missionId) ?? '' });
+  });
+
+  app.put('/api/notes/:journeyId/:missionId', auth(), (req: AuthedRequest, res) => {
+    const { journeyId, missionId } = req.params as Record<string, string>;
+    const mission = noteMission(journeyId, missionId);
+    if (!mission) return void res.status(404).json({ error: 'not_found' });
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+    const minChars = mission.type === 'reflect' ? mission.config.minChars : ACTION_NOTE_MIN_CHARS;
+    if (text.length < minChars || text.length > MAX_NOTE_CHARS) return void res.status(400).json({ error: 'invalid_text' });
+    writeNote(notesFile, req.auth!.sub, journeyId, missionId, text);
+    res.json({ ok: true });
+  });
+
+  // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.
+  app.use((error: { status?: number }, _req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent || !error.status || error.status >= 500) return next(error);
+    res.status(error.status).json({ error: 'bad_request' });
   });
 
   return app;

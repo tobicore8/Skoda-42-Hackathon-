@@ -2,18 +2,21 @@
 import { Component, useRef, useState, type ReactNode } from 'react';
 import type { CompletionResult } from '../../../engine/progress';
 import type { Mission } from '../../../shared/types';
-import { l10n, t } from '../i18n';
+import { useT } from '../i18n';
+import { JourneyIdContext } from './context';
 import { pickRenderer, type RendererResult } from './pick';
 import { renderers } from './registry';
 
 interface Props {
   mission: Mission;
+  journeyId: string;
   /** Saves the result. Reject to show an error and let the leader try again. */
   onComplete: (result: CompletionResult) => Promise<void>;
   onClose: () => void;
 }
 
-export function MissionRunner({ mission, onComplete, onClose }: Props) {
+export function MissionRunner({ mission, journeyId, onComplete, onClose }: Props) {
+  const { t, l10n } = useT();
   const started = useRef(Date.now());
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -43,7 +46,11 @@ export function MissionRunner({ mission, onComplete, onClose }: Props) {
       <h2>{l10n(mission.title)}</h2>
       <p className="muted">{l10n(mission.summary)}</p>
       <ErrorCard fallback={<p className="error" role="alert">{t('runner.crashed')}</p>}>
-        {pick.kind === 'renderer' && <pick.component mission={mission} onComplete={finish} />}
+        {pick.kind === 'renderer' && (
+          <JourneyIdContext.Provider value={journeyId}>
+            <pick.component mission={mission} onComplete={finish} />
+          </JourneyIdContext.Provider>
+        )}
         {pick.kind === 'missing' && (
           <div className="notice">
             <p>{t('runner.missing')}</p>
