@@ -19,7 +19,7 @@ Example journeys we plan to ship. Another journey is one JSON file in `config/jo
 
 ## Management dashboard and privacy
 
-Sign in as `manager`: the start page is the management dashboard. It shows only aggregates per unit: no names, no user ids. A unit with fewer than 5 leaders is never shown on its own. Small units are merged into one group; if that group is still under 5 leaders it is left out of every number, including the totals, so a total cannot be used to work out a small unit. Topics need at least 5 quiz answers to appear. The API is `GET /api/dashboard/management` (role `manager` only). With only the test logins every unit has fewer than 5 leaders, so the page is empty until the synthetic cohort is seeded (`make setup`).
+Sign in as `manager`: the start page is the management dashboard. It shows only aggregates per unit: no names, no user ids. A unit with fewer than 5 leaders is never shown on its own. Small units are merged into one group; if that group is still under 5 leaders it is left out of every number, including the totals, so a total cannot be used to work out a small unit. Topics need at least 5 quiz answers to appear. "Made progress in the last 7 days" counts mission and level progress in the journey, not logins: the same rule as the HR dashboard's list of leaders who need a nudge. The API is `GET /api/dashboard/management` (role `manager` only). With only the test logins every unit has fewer than 5 leaders, so the page is empty until the synthetic cohort is seeded (`make setup`).
 ## Meeting missions
 
 Every user has a personal QR code and a 6-digit code (button 'My QR code' in the header). To confirm a meeting, the leader scans the other person's QR code or types their code. The code changes every minute and is accepted for about 2 minutes. The camera needs HTTPS or localhost, so the code works on every device. The other person must have the right role: `hr` is the HR Business Partner, `manager` the manager, `mentor` the mentor, any other leader a peer. Try it with two browsers, one signed in as `leader` and one as `hr`.
@@ -110,7 +110,7 @@ Only features that work today are marked Done. Each PR updates its row.
    cd Skoda-42-Hackathon-
    ```
 2. Optional for the local journey: download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged. The app and tests work without these files, but the assistant has no organizer material to retrieve.
-3. Run setup. npm may warn about `install-scripts` not covered by `allowScripts` (`esbuild`, `fsevents`); this is harmless. Setup installs pinned dependencies with `npm ci`, creates a new `.env` from `.env.example` with a random `JWT_SECRET`, and seeds the test logins into `data/runtime/users.json`. An existing `.env` is preserved. Setup also seeds a synthetic cohort of 40 invented leaders in 3 units over the 8 weeks before setup runs (`cohort-*` users, progress and events on every journey), so the dashboards are never empty. Run setup again if the cohort looks stale. These users cannot log in. Running setup again replaces only the cohort data.
+3. Run setup. npm may warn about `install-scripts` not covered by `allowScripts` (`esbuild`, `fsevents`); this is harmless. Setup installs pinned dependencies with `npm ci`, creates a new `.env` from `.env.example` with a random `JWT_SECRET`, and seeds the test logins into `data/runtime/users.json`. An existing `.env` is preserved. Setup also seeds a synthetic cohort of 40 invented leaders in 4 units over the 8 weeks before setup runs (Unit D has only 3 leaders, so the management dashboard shows its privacy rule) (`cohort-*` users, progress and events on every journey), so the dashboards are never empty. Run setup again if the cohort looks stale. These users cannot log in. Running setup again replaces only the cohort data.
    ```sh
    make setup
    ```
@@ -233,6 +233,7 @@ All people and the company Nordwerk Automotive in the scenarios are fictional.
 - Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
 - Media: `src/web/public/media/sample-podcast.m4a` (system text-to-speech) and `sample-video.mp4` (plain title cards) are self-made placeholders, no third-party material. Recreate them with `sh scripts/make-mock-media.sh` (macOS, needs ffmpeg and Pillow) (#25).
 - Illustrations (`src/web/public/illustrations/`): `login-hero.svg`, `empty-journeys.svg`, `empty-answer.svg`, `duck.svg`, `level-intro.svg` and `level-passed.svg` are self-made flat vector SVGs created for this project (CC0 / repository licence) using only the `DESIGN.md` palette. No third-party material.
+- App icon (`src/web/public/favicon.svg`, `favicon.ico`): self-made, an emerald square with an electric path node; not the Škoda logo.
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language switch covers UI text and mission content; the organizer material the assistant quotes stays English.
 

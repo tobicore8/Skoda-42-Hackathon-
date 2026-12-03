@@ -12,7 +12,9 @@ const WEEKS = 8;
 const UNITS = [
   { name: 'Unit A', size: 16 },
   { name: 'Unit B', size: 14 },
-  { name: 'Unit C', size: 10 },
+  { name: 'Unit C', size: 7 },
+  // Smaller than k (5): the management dashboard shows its privacy rule on real data (#139).
+  { name: 'Unit D', size: 3 },
 ];
 
 // Questions the material does not answer (#79), as normalized topics with how many leaders asked them.

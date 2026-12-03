@@ -536,7 +536,7 @@
 
 .hr-select {
   height: 36px;
-  max-width: 240px;
+  max-width: min(360px, 100%); /* room for 'Your first 90 days as a leader' */
   padding: 0 28px 0 12px;
   border: 1px solid var(--hr-border-strong);
   border-radius: var(--radius-field);

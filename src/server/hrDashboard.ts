@@ -1,5 +1,6 @@
 // HR dashboard (#35): pure aggregation over users, progress and the event log. No free text leaves here.
 import { matchesAudience } from '../engine/audience';
+import { isJourneyProgress } from './activity';
 import { emptyProgress, isShown } from '../engine/unlock';
 import type { AppEvent, Journey, L10n, Progress, User } from '../shared/types';
 
@@ -33,10 +34,7 @@ export function hrOverview({ journey, users, progress, events, now, unit }: HrIn
   const lastActive = new Map<string, string>();
   // "Stuck" means no progress in this journey: only the leader's mission and level events count.
   // Logins, other journeys and HR reminders do not end the stuck state.
-  const journeyMission = new Set(journey.missions.map((m) => m.id));
-  const journeyLevel = new Set(journey.levels.map((l) => l.id));
-  const isProgress = (e: AppEvent) => e.type !== 'reminder_sent'
-    && ((e.missionId !== undefined && journeyMission.has(e.missionId)) || (e.levelId !== undefined && journeyLevel.has(e.levelId)));
+  const isProgress = isJourneyProgress(journey);
   for (const e of ownEvents) if (isProgress(e) && e.at > (lastActive.get(e.userId) ?? '')) lastActive.set(e.userId, e.at);
   const stuckBefore = new Date(now.getTime() - STUCK_DAYS * 86400000).toISOString();
 

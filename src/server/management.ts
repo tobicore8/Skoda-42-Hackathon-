@@ -3,6 +3,7 @@
 // "other units" group, and when that group is still smaller than K it is dropped from every number, so a total
 // can not be used to work out a small unit.
 import type { AppEvent, Journey, Mission, Progress, Topic } from '../shared/types';
+import { isJourneyProgress } from './activity';
 import type { StoredUser } from './storage';
 
 export const K_ANONYMITY = 5;
@@ -15,7 +16,7 @@ export interface Kpis {
   completionRate: number;
   /** Median days from a leader's first event to passing level 1, among those who passed it. */
   medianDaysLevel1: number | null;
-  /** Share of leaders with any activity in the last 7 days. */
+  /** Share of leaders who made progress in the journey in the last 7 days (same rule as HR's stuck list). */
   activeShare7d: number;
   /** Share of leaders who completed a meeting mission with this person, null when the journey has none. */
   meetingCompletion: { hrbp: number | null; mentor: number | null };
@@ -67,7 +68,9 @@ function kpis(journey: Journey, group: Group, now: number): Kpis {
     return [Math.max(0, Math.round((Date.parse(passed.at) - start) / DAY))];
   });
 
-  const active = group.leaders.filter((u) => (byUser.get(u.id) ?? []).some((e) => now - Date.parse(e.at) <= 7 * DAY)).length;
+  // Same rule as the HR dashboard's 'stuck' list (#139): progress in this journey, not a login.
+  const isProgress = isJourneyProgress(journey);
+  const active = group.leaders.filter((u) => (byUser.get(u.id) ?? []).some((e) => isProgress(e) && now - Date.parse(e.at) <= 7 * DAY)).length;
 
   const meeting = (role: 'hrbp' | 'mentor') => {
     const ids = journey.missions.filter((m: Mission) => m.type === 'meeting' && m.config.withRole === role).map((m) => m.id);
@@ -130,7 +133,8 @@ export function buildManagement(
     .slice(0, 3);
 
   // Last 8 weeks, oldest first, only for the shown leaders together.
-  const shownEvents = events.filter((e) => shownIds.has(e.userId));
+  const isProgress = isJourneyProgress(journey);
+  const shownEvents = events.filter((e) => shownIds.has(e.userId) && isProgress(e));
   const trend = Array.from({ length: 8 }, (_, i) => {
     const end = now - (7 - i) * 7 * DAY;
     const start = end - 7 * DAY;
