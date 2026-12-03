@@ -1,9 +1,10 @@
 // Ask a question, see the answer and its source. Used by the panel, the assistant mission and quiz help (#42).
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import type { AssistantAnswer } from '../../../server/assistant';
 import type { L10n } from '../../../shared/types';
 import { askAssistant } from '../api';
 import { useT, type MessageKey } from '../i18n';
+import { askBody } from './askBody';
 
 interface Props {
   starterPrompts?: L10n[];
@@ -20,6 +21,7 @@ const BADGE: Record<AssistantAnswer['mode'], MessageKey> = {
 
 export function AssistantChat({ starterPrompts = [], context, onAnswered }: Props) {
   const { t, l10n, locale } = useT();
+  const inputId = useId(); // quiz help and the page panel can be on screen together
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
@@ -31,7 +33,7 @@ export function AssistantChat({ starterPrompts = [], context, onAnswered }: Prop
     setLoading(true);
     setError(null);
     try {
-      const result = await askAssistant({ question: text, locale, ...(context ? { context } : {}) });
+      const result = await askAssistant(askBody(text, locale, context));
       setAnswer(result);
       onAnswered?.(result);
     } catch (err) {
@@ -51,9 +53,9 @@ export function AssistantChat({ starterPrompts = [], context, onAnswered }: Prop
         </div>
       )}
       <form className="assistant-form" onSubmit={(e: FormEvent) => { e.preventDefault(); void ask(question); }}>
-        <label className="visually-hidden" htmlFor="assistant-question">{t('assistant.placeholder')}</label>
+        <label className="visually-hidden" htmlFor={inputId}>{t('assistant.placeholder')}</label>
         <input
-          id="assistant-question"
+          id={inputId}
           value={question}
           maxLength={500}
           placeholder={t('assistant.placeholder')}

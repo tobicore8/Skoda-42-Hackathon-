@@ -1,7 +1,7 @@
 import type { CompletionResult } from '../../engine/progress';
 import type { AssistantAnswer, AssistantQuestion } from '../../server/assistant';
 import type { JourneyState } from '../../engine/unlock';
-import type { Journey, Progress, User } from '../../shared/types';
+import type { AppEvent, Journey, Progress, User } from '../../shared/types';
 
 const TOKEN_KEY = 'nlj.token';
 
@@ -52,3 +52,6 @@ export const createJourney = (journey: Journey) =>
 
 export const askAssistant = (body: AssistantQuestion) =>
   request<AssistantAnswer>('/api/assistant', { method: 'POST', body: JSON.stringify(body) });
+
+export const postEvent = (event: Pick<AppEvent, 'type' | 'missionId' | 'payload'>) =>
+  request<{ ok: true }>('/api/events', { method: 'POST', body: JSON.stringify(event) });
