@@ -46,7 +46,7 @@ Template facts (verified in this repo):
 - README: prerequisites, setup, run, URL, **test login**, known limitations.
 - Submission **Fri 4.12., 10:30**. The last commit before 10:30 counts. Repo public, or organizers added as collaborators.
 - Before submitting: clone into an empty folder and run it using only the README.
-- Open question for organizers: pre-built material. Boot & Wasser exists from before the event. Ask in the first break and write it in the README either way.
+- Pre-built material: the organizers confirmed on 3 Dec that it is allowed. Boot & Wasser exists from before the event; the README says so.
 
 ## 3. Stack and layout
 

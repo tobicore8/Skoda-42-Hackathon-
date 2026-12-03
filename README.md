@@ -168,7 +168,7 @@ Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics g
 
 ## Boot & Wasser
 
-Boot & Wasser is a scenario game that existed before the hackathon: it was built from 30 Nov 2026 by Tobias (tobicore8) with Claude Code, in the repository `tobicore8/Leadership_INIT`. It is one mission type inside the platform, not the whole product. Everything else was built during the event.
+Boot & Wasser is a scenario game that existed before the hackathon: it was built from 30 Nov 2026 by Tobias (tobicore8) with Claude Code, in the repository `tobicore8/Leadership_INIT`. It is one mission type inside the platform, not the whole product. Everything else was built during the event. The organizers confirmed on 3 Dec 2026 that pre-built material is allowed.
 
 The module `src/modules/boot-wasser` holds its engine, types, the 25 scenarios with English and Czech texts, the research references and its original tests, unchanged apart from import paths (German was left out). New for the platform:
 
