@@ -205,3 +205,6 @@ venv.bak/
 # Previous journey versions written by the admin API.
 /config/journeys/*.bak
 /config/journeys/*.tmp
+
+# Local Playwright visual audit artifacts.
+/.audit/

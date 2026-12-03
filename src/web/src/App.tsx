@@ -101,19 +101,22 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [hrOpen, setHrOpen] = useState(false);
   const [choosingJourney, setChoosingJourney] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
+  const isHrCockpit = home === 'hr-dashboard' || (home === 'admin' && !adminOpen && hrOpen);
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <strong className="header-brand">{t('app.name')}</strong>
-        <div className="header-user">
-          <span>{user.displayName} <span className="role-badge">{t(`role.${user.role}`)}</span></span>
-          <LanguageSwitch />
-          <button type="button" className="button secondary small" aria-pressed={codeOpen} onClick={() => setCodeOpen((open) => !open)}>{t('meeting.myCode')}</button>
-          <button type="button" className="button secondary small" onClick={onLogout}>{t('home.logout')}</button>
-        </div>
-      </header>
-      {codeOpen && (
+      {!isHrCockpit && (
+        <header className="app-header">
+          <strong className="header-brand">{t('app.name')}</strong>
+          <div className="header-user">
+            <span>{user.displayName} <span className="role-badge">{t(`role.${user.role}`)}</span></span>
+            <LanguageSwitch />
+            <button type="button" className="button secondary small" aria-pressed={codeOpen} onClick={() => setCodeOpen((open) => !open)}>{t('meeting.myCode')}</button>
+            <button type="button" className="button secondary small" onClick={onLogout}>{t('home.logout')}</button>
+          </div>
+        </header>
+      )}
+      {codeOpen && !isHrCockpit && (
         <div className="page"><main id="main" className="card"><MyCode onBack={() => setCodeOpen(false)} /></main></div>
       )}
       {!codeOpen && home === 'journey' && (
@@ -121,14 +124,33 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
           ? <JourneyScreen journeyId={openJourney} onBack={() => { setOpenJourney(null); setChoosingJourney(true); }} />
           : <LeaderHome onOpen={setOpenJourney} autoOpen={!choosingJourney} />
       )}
-      {!codeOpen && home === 'hr-dashboard' && <HrScreen role={user.role}><MissingTopicsPanel /></HrScreen>}
+      {home === 'hr-dashboard' && (
+        <HrScreen
+          user={user}
+          codeOpen={codeOpen}
+          onToggleCode={() => setCodeOpen((open) => !open)}
+          onCloseCode={() => setCodeOpen(false)}
+          onLogout={onLogout}
+        >
+          <MissingTopicsPanel />
+        </HrScreen>
+      )}
       {!codeOpen && home === 'management-dashboard' && <div className="page"><main id="main" className="card wide"><ManagementDashboard /></main></div>}
-      {!codeOpen && home === 'admin' && (
-        adminOpen
+      {home === 'admin' && (
+        !codeOpen && adminOpen
           ? <div className="page"><main id="main" className="card wide path-card"><AdminPage onBack={() => setAdminOpen(false)} /></main></div>
           : hrOpen
-            ? <HrScreen role={user.role} onBack={() => setHrOpen(false)} />
-            : <AdminHome onOpen={() => setAdminOpen(true)} onOpenHr={() => setHrOpen(true)} />
+            ? (
+              <HrScreen
+                user={user}
+                codeOpen={codeOpen}
+                onToggleCode={() => setCodeOpen((open) => !open)}
+                onCloseCode={() => setCodeOpen(false)}
+                onLogout={onLogout}
+                onBack={() => { setCodeOpen(false); setHrOpen(false); }}
+              />
+            )
+            : !codeOpen && <AdminHome onOpen={() => setAdminOpen(true)} onOpenHr={() => setHrOpen(true)} />
       )}
     </div>
   );
@@ -183,14 +205,35 @@ function LeaderHome({ onOpen, autoOpen }: { onOpen: (id: string) => void; autoOp
   );
 }
 
-function HrScreen({ role, onBack, children }: { role: User['role']; onBack?: () => void; children?: ReactNode }) {
+function HrScreen({
+  user,
+  codeOpen,
+  onToggleCode,
+  onCloseCode,
+  onLogout,
+  onBack,
+  children,
+}: {
+  user: User;
+  codeOpen: boolean;
+  onToggleCode: () => void;
+  onCloseCode: () => void;
+  onLogout: () => void;
+  onBack?: () => void;
+  children?: ReactNode;
+}) {
   return (
-    <div className="page">
-      <main id="main" className="card wide path-card">
-        <HrDashboard role={role} onBack={onBack} />
-        {children}
-      </main>
-    </div>
+    <HrDashboard
+      role={user.role}
+      user={user}
+      codeOpen={codeOpen}
+      onToggleCode={onToggleCode}
+      onCloseCode={onCloseCode}
+      onLogout={onLogout}
+      onBack={onBack}
+    >
+      {children}
+    </HrDashboard>
   );
 }
 

@@ -1,24 +1,80 @@
-// HR dashboard (#35): stuck leaders with a mock reminder, level results, most asked quiz questions,
-// content quality and the cohort table. Data comes from GET /api/hr/overview.
-import { useEffect, useState } from 'react';
-import type { Journey, Role } from '../../../shared/types';
-import { fetchHrOverview, fetchJourneys, fetchLeaderDetail, saveLeaderProfile, sendReminder, type HrOverview, type LeaderDetail } from '../api';
-import { useT } from '../i18n';
+// HR Operations Cockpit (#35): KPIs, Needs Attention triage rail with micro-celebration reminders,
+// level progress, most asked quiz questions, content quality, cohort directory, and leader detail drawer.
+// Data comes from GET /api/hr/overview and GET /api/hr/leaders/:id.
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import type { Journey, Progress, Role, User } from '../../../shared/types';
+import {
+  fetchHrOverview,
+  fetchJourneys,
+  fetchLeaderDetail,
+  saveLeaderProfile,
+  sendReminder,
+  type HrOverview,
+  type LeaderDetail,
+} from '../api';
 import { Illustration } from '../components/Illustration';
-import { ProfileForm } from './ProfileForm';
+import { useT } from '../i18n';
+import { MyCode } from '../meeting/MyCode';
+import { HrAnalyticsSection } from './HrAnalyticsSection';
+import { HrCockpitShell } from './HrCockpitShell';
+import { HrCohortTable } from './HrCohortTable';
+import { HrKpiStrip } from './HrKpiStrip';
+import { HrLeaderDrawer } from './HrLeaderDrawer';
+import { HrTriageRail } from './HrTriageRail';
+import { triggerParticleBurst, usePrefersReducedMotion } from './hrMotion';
+import type { CohortFilter, HrSectionId } from './hrTypes';
 
-const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
+export interface HrDashboardProps {
+  role: Role;
+  user?: User;
+  onBack?: () => void;
+  codeOpen?: boolean;
+  onToggleCode?: () => void;
+  onCloseCode?: () => void;
+  onLogout?: () => void;
+  children?: ReactNode;
+}
 
-export function HrDashboard({ role, onBack }: { role: Role; onBack?: () => void }) {
-  const { t, l10n, locale } = useT();
+const SECTION_DOM_ID: Record<HrSectionId, string> = {
+  overview: 'hr-section-overview',
+  attention: 'hr-section-attention',
+  levels: 'hr-section-levels',
+  cohort: 'hr-section-cohort',
+  content: 'hr-section-content',
+  topics: 'hr-section-topics',
+};
+
+export function HrDashboard({
+  role,
+  user,
+  onBack,
+  codeOpen,
+  onToggleCode,
+  onCloseCode,
+  onLogout,
+  children,
+}: HrDashboardProps) {
+  const { t } = useT();
+  const reducedMotion = usePrefersReducedMotion();
+
   const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[]>([]);
   const [journeyId, setJourneyId] = useState('');
   const [unit, setUnit] = useState('');
   const [data, setData] = useState<HrOverview | null>(null);
+  const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [actionFailed, setActionFailed] = useState(false);
   const [reminded, setReminded] = useState<Set<string>>(new Set());
+
+  const [activeSection, setActiveSection] = useState<HrSectionId>('overview');
+  const [cohortFilter, setCohortFilter] = useState<CohortFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const [selectedLeaderId, setSelectedLeaderId] = useState<string | null>(null);
   const [detail, setDetail] = useState<LeaderDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const detailReqRef = useRef(0);
 
   useEffect(() => {
     fetchJourneys().then(setJourneys).catch(() => setFailed(true));
@@ -27,185 +83,296 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack?: () => void 
   useEffect(() => {
     let ignore = false; // a slower earlier response must not overwrite a newer filter
     setFailed(false);
-    fetchHrOverview(journeyId, unit).then((d) => { if (!ignore) setData(d); }).catch(() => { if (!ignore) setFailed(true); });
-    return () => { ignore = true; };
+    setLoading(true);
+    fetchHrOverview(journeyId, unit)
+      .then((d) => {
+        if (!ignore) {
+          setData(d);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!ignore) {
+          setFailed(true);
+          setLoading(false);
+        }
+      });
+    return () => {
+      ignore = true;
+    };
   }, [journeyId, unit]);
 
-  const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale === 'cs' ? 'cs-CZ' : 'en-GB') : t('hr.never'));
-  const remind = (id: string) => sendReminder(id).then(() => setReminded((s) => new Set(s).add(id))).catch(() => setActionFailed(true));
-
-  if (detail) {
-    return (
-      <section className="hr" aria-labelledby="hr-detail-title">
-        <button type="button" className="button secondary small" onClick={() => setDetail(null)}>{t('hr.backToOverview')}</button>
-        <h1 id="hr-detail-title" className="brand">{detail.displayName}</h1>
-        <p className="muted">{detail.unit}. {t('hr.detailNote')}</p>
-        <ProfileForm key={detail.id} initial={detail.profile}
-          onSave={async (profile) => { await saveLeaderProfile(detail.id, profile); setDetail({ ...detail, profile }); }} />
-        <h2>{t('hr.levels')}</h2>
-        <ul className="hr-list">
-          {detail.levels.map((l) => (
-            <li key={l.id}>
-              <span>{l10n(l.title)}</span>
-              <span>{l.passed ? t('hr.passed') : t('hr.notPassed')}{l.score !== null && ` (${Math.round(l.score * 100)} %)`}, {t('hr.attempts')}: {l.attempts}</span>
-            </li>
-          ))}
-        </ul>
-        <h2>{t('hr.completed')}</h2>
-        {detail.completed.length === 0 ? <p className="muted">{t('hr.none')}</p> : (
-          <ul className="hr-list">
-            {detail.completed.map((m) => (
-              <li key={m.id}>
-                <span>{l10n(m.title)}</span>
-                <span>{date(m.at)}, {Math.round(m.seconds / 60)} min{m.score !== undefined && `, ${Math.round(m.score * 100)} %`}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    );
-  }
-
-  const stuck = data?.leaders.filter((l) => l.stuck) ?? [];
-  const finished = data?.leaders.filter((l) => l.finished).length ?? 0;
-  const openMeetings = data?.leaders.reduce((sum, l) => sum + l.pendingMeetings, 0) ?? 0;
-  return (
-    <section className="hr" aria-labelledby="hr-title">
-      <div className="runner-head">
-        <h1 id="hr-title" className="brand">{t('hr.title')}</h1>
-        {onBack && <button type="button" className="button secondary small" onClick={onBack}>{t('hr.back')}</button>}
-      </div>
-
-      <div className="hr-filters">
-        <label>
-          {t('hr.journey')}
-          <select value={journeyId || data?.journeyId || ''} onChange={(e) => setJourneyId(e.target.value)}>
-            {journeys.map((j) => <option key={j.id} value={j.id}>{l10n(j.title)}</option>)}
-          </select>
-        </label>
-        <label>
-          {t('hr.unit')}
-          <select value={unit} onChange={(e) => setUnit(e.target.value)}>
-            <option value="">{t('hr.allUnits')}</option>
-            {data?.units.map((u) => <option key={u} value={u}>{u}</option>)}
-          </select>
-        </label>
-      </div>
-
-      {failed && <p className="error" role="alert">{t('hr.loadFailed')}</p>}
-      {actionFailed && <p className="error" role="alert">{t('hr.actionFailed')}</p>}
-      {!data && !failed && <p className="muted">{t('hr.loading')}</p>}
-
-      {data && data.leaders.length === 0 && (
-        <div className="empty-state">
-          <Illustration name="empty-answer" className="illustration illustration-empty" />
-          <p>{t('hr.noLeaders')}</p>
-        </div>
-      )}
-
-      {data && data.leaders.length > 0 && (
-        <>
-          <p className="hr-kpis">
-            <span><strong>{data.leaders.length}</strong> {t('hr.kpiLeaders')}</span>
-            <span><strong>{finished}</strong> {t('hr.kpiFinished')} ({pct(finished, data.leaders.length)} %)</span>
-            <span><strong>{stuck.length}</strong> {t('hr.kpiStuck')}</span>
-            <span><strong>{openMeetings}</strong> {t('hr.kpiMeetings')}</span>
-          </p>
-          <section className="hr-stuck" aria-labelledby="hr-stuck-title">
-            <h2 id="hr-stuck-title">{t('hr.stuck')} ({stuck.length})</h2>
-            <p>{t('hr.stuckHint')} {data.stuckDays} {t('hr.days')}.</p>
-            {stuck.length === 0 ? <p>{t('hr.nobodyStuck')}</p> : (
-              <ul className="hr-list">
-                {stuck.map((l) => (
-                  <li key={l.id}>
-                    <span><strong>{l.displayName}</strong> {l.unit}, {t('hr.lastActive')}: {date(l.lastActive)}</span>
-                    {reminded.has(l.id)
-                      ? <span role="status">{t('hr.reminded')}</span>
-                      : <button type="button" className="button small" onClick={() => remind(l.id)}>{t('hr.remind')}</button>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <h2>{t('hr.levels')}</h2>
-          <ul className="hr-bars">
-            {data.levels.map((l) => (
-              <li key={l.id}>
-                <span>{l10n(l.title)}</span>
-                <span className="hr-bar" aria-hidden="true"><span style={{ width: `${Math.round(l.missionsDone * 100)}%` }} /></span>
-                <span>{Math.round(l.missionsDone * 100)} % {t('hr.missionsDone')}, {l.passed} / {l.leaders} {t('hr.passedTest')}, {l.failedAttempts} {t('hr.failedAttempts')}</span>
-              </li>
-            ))}
-          </ul>
-
-          <h2>{t('hr.asked')}</h2>
-          <p className="muted">{t('hr.askedHint')}</p>
-          {data.askedQuestions.length === 0 ? <p className="muted">{t('hr.none')}</p> : (
-            <ol className="hr-list">
-              {data.askedQuestions.map((q) => (
-                <li key={`${q.missionId}-${q.questionIndex}`}>
-                  <span>{l10n(q.question)} <span className="muted">({l10n(q.missionTitle)})</span></span>
-                  <span>{q.count}×</span>
-                </li>
-              ))}
-            </ol>
-          )}
-
-          <h2>{t('hr.content')}</h2>
-          <div className="hr-content">
-            <ContentList title={t('hr.lowestRated')} items={data.content.lowestRated.map((m) => ({ id: m.id, title: l10n(m.title), value: `+${m.up} / −${m.down}` }))} />
-            <ContentList title={t('hr.mostSkipped')} items={data.content.mostSkipped.map((m) => ({ id: m.id, title: l10n(m.title), value: `${m.skipped}×` }))} />
-            <ContentList title={t('hr.slowest')} items={data.content.slowest.map((m) => ({ id: m.id, title: l10n(m.title), value: `+${Math.round(m.overPlan! * 100)} % ${t('hr.overPlan')}` }))} />
-          </div>
-
-          <h2>{t('hr.cohort')} ({data.leaders.length})</h2>
-          <div className="hr-table-wrap">
-            <table className="hr-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t('hr.leader')}</th>
-                  <th scope="col">{t('hr.unit')}</th>
-                  <th scope="col">{t('hr.progress')}</th>
-                  <th scope="col">{t('hr.levelsPassed')}</th>
-                  <th scope="col">{t('hr.pendingMeetings')}</th>
-                  <th scope="col">{t('hr.lastActive')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.leaders.map((l) => (
-                  <tr key={l.id} className={l.stuck ? 'is-stuck' : undefined}>
-                    <th scope="row">
-                      {role === 'hr'
-                        ? <button type="button" className="link" onClick={() => fetchLeaderDetail(data.journeyId, l.id).then(setDetail).catch(() => setActionFailed(true))}>{l.displayName}</button>
-                        : l.displayName}
-                    </th>
-                    <td>{l.unit}</td>
-                    <td>{l.completed} / {l.total}</td>
-                    <td>{l.levelsPassed}</td>
-                    <td>{l.pendingMeetings}</td>
-                    <td>{date(l.lastActive)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-    </section>
+  const handleSelectSection = useCallback(
+    (section: HrSectionId) => {
+      setActiveSection(section);
+      if (section === 'overview') {
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        return;
+      }
+      const el = document.getElementById(SECTION_DOM_ID[section]);
+      if (el) {
+        el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+    },
+    [reducedMotion],
   );
-}
 
-function ContentList({ title, items }: { title: string; items: { id: string; title: string; value: string }[] }) {
-  const { t } = useT();
+  const handleRemind = useCallback(
+    (leaderId: string, originEl: HTMLElement | null) => {
+      setActionFailed(false);
+      sendReminder(leaderId)
+        .then(() => {
+          setReminded((prev) => new Set(prev).add(leaderId));
+          triggerParticleBurst(originEl, reducedMotion);
+        })
+        .catch(() => setActionFailed(true));
+    },
+    [reducedMotion],
+  );
+
+  const handleSelectLeader = useCallback(
+    (leaderId: string) => {
+      if (role !== 'hr' || !data) return;
+      const reqId = ++detailReqRef.current;
+      setActionFailed(false);
+      setSelectedLeaderId(leaderId);
+      setDetail(null);
+      setDetailLoading(true);
+      fetchLeaderDetail(data.journeyId, leaderId)
+        .then((result) => {
+          if (detailReqRef.current === reqId) {
+            setDetail(result);
+            setDetailLoading(false);
+          }
+        })
+        .catch(() => {
+          if (detailReqRef.current === reqId) {
+            setDetailLoading(false);
+            setSelectedLeaderId(null);
+            setActionFailed(true);
+          }
+        });
+    },
+    [role, data],
+  );
+
+  const handleCloseDrawer = useCallback(() => {
+    detailReqRef.current += 1;
+    setSelectedLeaderId(null);
+    setDetail(null);
+    setDetailLoading(false);
+  }, []);
+
+  const handleSaveProfile = useCallback(
+    async (profile: Progress['profile']) => {
+      if (!detail) return;
+      await saveLeaderProfile(detail.id, profile);
+      setDetail((prev) => (prev ? { ...prev, profile } : prev));
+    },
+    [detail],
+  );
+
+  const handleClearFilters = useCallback(() => {
+    setCohortFilter('all');
+    setSearchQuery('');
+  }, []);
+
+  const stuck = useMemo(() => data?.leaders.filter((l) => l.stuck) ?? [], [data]);
+  const finished = useMemo(() => data?.leaders.filter((l) => l.finished).length ?? 0, [data]);
+  const openMeetings = useMemo(
+    () => data?.leaders.reduce((sum, l) => sum + l.pendingMeetings, 0) ?? 0,
+    [data],
+  );
+  const selectedSummary = useMemo(
+    () => (selectedLeaderId ? data?.leaders.find((l) => l.id === selectedLeaderId) ?? null : null),
+    [data, selectedLeaderId],
+  );
+
+  const closeCode = useCallback(() => {
+    if (onCloseCode) onCloseCode();
+    else if (codeOpen && onToggleCode) onToggleCode();
+  }, [codeOpen, onCloseCode, onToggleCode]);
+
+  useEffect(() => {
+    if (!codeOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeCode();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [codeOpen, closeCode]);
+
   return (
-    <div>
-      <h3>{title}</h3>
-      {items.length === 0 ? <p className="muted">{t('hr.none')}</p> : (
-        <ul className="hr-list">
-          {items.map((i) => <li key={i.id}><span>{i.title}</span><span>{i.value}</span></li>)}
-        </ul>
-      )}
-    </div>
+    <>
+      <HrCockpitShell
+        user={user}
+        role={role}
+        activeSection={activeSection}
+        onSelectSection={handleSelectSection}
+        attentionCount={stuck.length}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        journeys={journeys}
+        journeyId={journeyId || data?.journeyId || ''}
+        onJourneyChange={setJourneyId}
+        units={data?.units ?? []}
+        unit={unit}
+        onUnitChange={setUnit}
+        codeOpen={codeOpen}
+        onToggleCode={onToggleCode}
+        onLogout={onLogout}
+        onBack={onBack}
+      >
+        {failed && (
+          <div className="hr-alert-banner" role="alert">
+            {t('hr.loadFailed')}
+          </div>
+        )}
+        {actionFailed && (
+          <div className="hr-alert-banner" role="alert">
+            {t('hr.actionFailed')}
+          </div>
+        )}
+
+        {!data && loading && !failed && (
+          <div className="hr-section" aria-live="polite">
+            <div className="hr-kpi-grid" aria-hidden="true">
+              {[0, 1, 2, 3].map((idx) => (
+                <div key={idx} className="hr-kpi-card">
+                  <span className="hr-skeleton-bar" style={{ width: '48%', height: '12px' }} />
+                  <span className="hr-skeleton-bar" style={{ width: '36%', height: '28px' }} />
+                  <span className="hr-skeleton-bar" style={{ width: '64%', height: '12px' }} />
+                </div>
+              ))}
+            </div>
+            <HrCohortTable
+              leaders={[]}
+              role={role}
+              filter={cohortFilter}
+              onFilterChange={setCohortFilter}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              onClearFilters={handleClearFilters}
+              onSelectLeader={handleSelectLeader}
+              loading
+              selectedLeaderId={selectedLeaderId}
+            />
+          </div>
+        )}
+
+        {data && data.leaders.length === 0 && (
+          <section className="hr-section hr-card" id="hr-section-overview">
+            <div className="empty-state">
+              <Illustration name="empty-answer" className="illustration illustration-empty" />
+              <p className="hr-muted-note">{t('hr.noLeaders')}</p>
+            </div>
+          </section>
+        )}
+
+        {data && data.leaders.length > 0 && (
+          <>
+            <section id="hr-section-overview" className="hr-section" style={{ scrollMarginTop: '84px' }}>
+              <HrKpiStrip
+                totalLeaders={data.leaders.length}
+                finishedCount={finished}
+                stuckCount={stuck.length}
+                openMeetingsCount={openMeetings}
+                activeFilter={cohortFilter}
+                onSelectFilter={setCohortFilter}
+              />
+            </section>
+
+            <div className="hr-section">
+              <HrTriageRail
+                leaders={stuck}
+                stuckDays={data.stuckDays}
+                remindedIds={reminded}
+                onRemind={handleRemind}
+                onSelectLeader={role === 'hr' ? handleSelectLeader : undefined}
+                canOpenDetail={role === 'hr'}
+              />
+            </div>
+
+            <HrAnalyticsSection
+              levels={data.levels}
+              askedQuestions={data.askedQuestions}
+              content={data.content}
+              activeSection={activeSection}
+            />
+
+            <HrCohortTable
+              leaders={data.leaders}
+              role={role}
+              filter={cohortFilter}
+              onFilterChange={setCohortFilter}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              onClearFilters={handleClearFilters}
+              onSelectLeader={handleSelectLeader}
+              loading={loading}
+              selectedLeaderId={selectedLeaderId}
+            />
+          </>
+        )}
+
+        {children && <div className="hr-section">{children}</div>}
+      </HrCockpitShell>
+
+      <HrLeaderDrawer
+        leader={detail}
+        summary={selectedSummary}
+        open={Boolean(selectedLeaderId)}
+        loading={detailLoading}
+        reminded={selectedLeaderId ? reminded.has(selectedLeaderId) : false}
+        onClose={handleCloseDrawer}
+        onSaveProfile={handleSaveProfile}
+        onRemind={handleRemind}
+      />
+
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className={`hr-drawer-portal hr-qr-portal${codeOpen ? ' is-open' : ''}`}
+            aria-hidden={!codeOpen}
+          >
+            <div className="hr-drawer-backdrop" onClick={closeCode} />
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="hr-qr-drawer-title"
+              className="hr-drawer hr-qr-drawer"
+            >
+              <header className="hr-drawer-header">
+                <div className="hr-drawer-identity">
+                  <div className="hr-drawer-title-group">
+                    <span className="hr-hero-eyebrow">{t('hr.heroEyebrow')}</span>
+                    <h2 id="hr-qr-drawer-title" className="hr-drawer-title">
+                      {t('meeting.myCode')}
+                    </h2>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="hr-drawer-close"
+                  onClick={closeCode}
+                  aria-label={t('hr.closeDrawer')}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                </button>
+              </header>
+              <div className="hr-drawer-body hr-qr-body">
+                {codeOpen && <MyCode onBack={closeCode} />}
+              </div>
+            </aside>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
