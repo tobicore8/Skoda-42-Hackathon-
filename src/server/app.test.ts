@@ -188,7 +188,7 @@ describe('progress API', () => {
     expect((await complete(token, { journeyId: 'nope', missionId: 'article-welcome', seconds: 5 })).status).toBe(404);
   });
 
-  it('allows later missions through the server in development unlock mode', async () => {
+  it('allows later missions in unlockAll mode while keeping drafts, hidden missions and meetings protected', async () => {
     const devProgressFile = join(mkdtempSync(join(tmpdir(), 'dev-progress-')), 'progress.json');
     const devServer = createApp({
       journeysDir, usersFile, progressFile: devProgressFile, secret: 'test-secret', unlockAll: true,
@@ -200,17 +200,21 @@ describe('progress API', () => {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'leader', password: 'pw' }),
       });
       const { token } = await loginRes.json();
+      const postComplete = (body: object) => fetch(`${devBase}/api/progress/complete`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify(body),
+      });
+
       const progressRes = await fetch(`${devBase}/api/progress/sample`, { headers: { authorization: `Bearer ${token}` } });
       const state = (await progressRes.json()).state;
       expect(state.levels.flatMap((level: { missions: unknown[]; test: unknown[] }) => [...level.missions, ...level.test])
         .every((mission: { status: string }) => mission.status === 'available')).toBe(true);
 
-      const completed = await fetch(`${devBase}/api/progress/complete`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-        body: JSON.stringify({ journeyId: 'sample', missionId: 'video-why-rest-matters', seconds: 5 }),
-      });
-      expect(completed.status).toBe(200);
+      expect((await postComplete({ journeyId: 'sample', missionId: 'video-why-rest-matters', seconds: 5 })).status).toBe(200);
+      expect((await postComplete({ journeyId: 'sample', missionId: 'meeting-hrbp', seconds: 5 })).status).toBe(403);
+      expect((await postComplete({ journeyId: 'drafts', missionId: 'quiz-team-basics', seconds: 5 })).status).toBe(404);
+      expect((await postComplete({ journeyId: 'drafts', missionId: 'article-welcome', seconds: 5 })).status).toBe(404);
     } finally {
       await new Promise<void>((resolve, reject) => devServer.close((error) => error ? reject(error) : resolve()));
     }

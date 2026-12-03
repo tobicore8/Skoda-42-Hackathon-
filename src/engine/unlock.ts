@@ -124,7 +124,7 @@ function computeLevel(journey: Journey, p: Progress, index: number, options: Unl
 
   const status: LevelStatus = !unlocked ? 'locked' : levelPassed(p, level.id) ? 'passed' : lessonsDone ? 'test' : 'open';
   const failed = p.levelResults[level.id]?.passed === false && level.finalTest.onFail === 'review';
-  return { id: level.id, status, missions, test, review: failed ? reviewLessons(journey, level, p.profile) : [] };
+  return { id: level.id, status, missions, test, review: failed ? reviewLessons(journey, level, options.unlockAll ? undefined : p.profile) : [] };
 }
 
 export function journeyState(journey: Journey, progress: Progress, options: UnlockOptions = {}): JourneyState {

@@ -15,8 +15,8 @@ const warning = knowledgeWarning(KNOWLEDGE_FILE);
 if (warning) console.warn(warning);
 const llm = llmConfigFromEnv();
 console.log(llmEnabled(llm) ? `Assistant: Gemini (${llm.models.join(', ')}) with retrieval fallback` : 'Assistant: retrieval only (no LLM_API_KEY)');
-const unlockAll = process.env.NODE_ENV === 'development' || process.env.APP_UNLOCK_ALL === 'true';
-if (unlockAll) console.log('Development mode: all published missions are unlocked');
+const unlockAll = process.env.APP_UNLOCK_ALL === 'true';
+if (unlockAll) console.log('Showroom mode (APP_UNLOCK_ALL=true): all published missions are unlocked');
 
 createApp({
   journeysDir: JOURNEYS_DIR, usersFile: USERS_FILE, progressFile: PROGRESS_FILE, secret: requireEnv('JWT_SECRET'),
