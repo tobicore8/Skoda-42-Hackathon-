@@ -3,7 +3,7 @@
 # Install dependencies, create .env from .env.example if missing, seed the test logins.
 setup:
 	npm ci
-	@test -f .env || (cp .env.example .env && echo "Created .env from .env.example")
+	npm run setup:env
 	npm run seed
 
 # Process data/raw/ into data/processed/.

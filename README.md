@@ -107,7 +107,7 @@ Only features that work today are marked Done. Each PR updates its row.
    cd Skoda-42-Hackathon-
    ```
 2. Optional for the local journey: download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged. The app and tests work without these files, but the assistant has no organizer material to retrieve.
-3. Run setup. npm may warn about `install-scripts` not covered by `allowScripts` (`esbuild`, `fsevents`); this is harmless. Setup installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over the 8 weeks before setup runs (`cohort-*` users, progress and events on every journey), so the dashboards are never empty. Run setup again if the cohort looks stale. These users cannot log in. Running setup again replaces only the cohort data.
+3. Run setup. npm may warn about `install-scripts` not covered by `allowScripts` (`esbuild`, `fsevents`); this is harmless. Setup installs pinned dependencies with `npm ci`, creates a new `.env` from `.env.example` with a random `JWT_SECRET`, and seeds the test logins into `data/runtime/users.json`. An existing `.env` is preserved. Setup also seeds a synthetic cohort of 40 invented leaders in 3 units over the 8 weeks before setup runs (`cohort-*` users, progress and events on every journey), so the dashboards are never empty. Run setup again if the cohort looks stale. These users cannot log in. Running setup again replaces only the cohort data.
    ```sh
    make setup
    ```
