@@ -1,5 +1,5 @@
 // JSON file storage. Journeys are committed config, users are generated runtime data.
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { JourneySchema, ProgressSchema } from '../shared/schemas';
 import type { Journey, Progress, User } from '../shared/types';
@@ -30,10 +30,23 @@ function loadJourney(file: string): Journey | null {
   return result.data;
 }
 
+/** Path of a journey file, or null if the id could escape the folder. */
+export const journeyPath = (dir: string, id: string): string | null =>
+  (SAFE_ID.test(id) ? join(dir, `${id}.json`) : null);
+
 export function readJourney(dir: string, id: string): Journey | null {
-  if (!SAFE_ID.test(id)) return null;
-  const file = join(dir, `${id}.json`);
-  return existsSync(file) ? loadJourney(file) : null;
+  const file = journeyPath(dir, id);
+  return file && existsSync(file) ? loadJourney(file) : null;
+}
+
+/** Saves a journey atomically (temp file + rename). The previous version is kept as `<id>.json.bak`. */
+export function writeJourney(dir: string, journey: Journey): void {
+  const file = journeyPath(dir, journey.id);
+  if (!file) throw new Error(`Unsafe journey id: ${journey.id}`);
+  mkdirSync(dir, { recursive: true });
+  if (existsSync(file)) copyFileSync(file, `${file}.bak`);
+  writeFileSync(`${file}.tmp`, `${JSON.stringify(journey, null, 2)}\n`);
+  renameSync(`${file}.tmp`, file);
 }
 
 /** Lists all valid journeys. Invalid files are skipped and reported, so one bad file cannot break the app. */

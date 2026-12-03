@@ -1,12 +1,16 @@
-// Express API. Routes follow docs/KICKOFF.md section 4 (API surface). This is the scaffold stub:
-// login, current user, read-only journeys and progress. Other routes come with their issues.
+// Express API. Routes follow docs/KICKOFF.md section 4 (API surface): login, current user,
+// journeys (admin can create and replace) and progress. Other routes come with their issues.
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { existsSync } from 'node:fs';
 import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
+import { JourneySchema } from '../shared/schemas';
 import type { Role } from '../shared/types';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
-import { listJourneys, readJourney, readProgress, readUsers, toPublicUser, writeProgress } from './storage';
+import {
+  journeyPath, listJourneys, readJourney, readProgress, readUsers, toPublicUser, writeJourney, writeProgress,
+} from './storage';
 
 export interface AppOptions { journeysDir: string; usersFile: string; progressFile: string; secret: string }
 
@@ -33,7 +37,7 @@ export const requireAuth = (secret: string, ...roles: Role[]) =>
 
 export function createApp({ journeysDir, usersFile, progressFile, secret }: AppOptions) {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: '1mb' })); // journeys are larger than the 100 kB default
 
   const auth = (...roles: Role[]) => requireAuth(secret, ...roles);
 
@@ -63,6 +67,35 @@ export function createApp({ journeysDir, usersFile, progressFile, secret }: AppO
   app.get('/api/journeys/:id', (req, res) => {
     const journey = readJourney(journeysDir, req.params.id);
     if (!journey) return void res.status(404).json({ error: 'not_found' });
+    res.json(journey);
+  });
+
+  // Validates a journey body. Sends 400 with a readable message and returns null when it is invalid.
+  const parseJourney = (body: unknown, res: Response) => {
+    const result = JourneySchema.safeParse(body);
+    if (result.success) return result.data;
+    res.status(400).json({ error: 'invalid_journey', message: z.prettifyError(result.error), issues: result.error.issues });
+    return null;
+  };
+
+  app.post('/api/journeys', auth('admin'), (req, res) => {
+    const journey = parseJourney(req.body, res);
+    if (!journey) return;
+    const file = journeyPath(journeysDir, journey.id);
+    if (!file) return void res.status(400).json({ error: 'invalid_id', message: 'Use lowercase letters, digits and dashes.' });
+    if (existsSync(file)) return void res.status(409).json({ error: 'journey_exists' });
+    writeJourney(journeysDir, journey);
+    res.status(201).json(journey);
+  });
+
+  app.put('/api/journeys/:id', auth('admin'), (req, res) => {
+    const id = String(req.params.id);
+    const file = journeyPath(journeysDir, id);
+    if (!file || !existsSync(file)) return void res.status(404).json({ error: 'not_found' });
+    const journey = parseJourney(req.body, res);
+    if (!journey) return;
+    if (journey.id !== id) return void res.status(400).json({ error: 'id_mismatch', message: `Body id must be "${id}".` });
+    writeJourney(journeysDir, journey);
     res.json(journey);
   });
 
