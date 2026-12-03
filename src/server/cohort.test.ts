@@ -31,6 +31,6 @@ describe('synthetic cohort', () => {
 
   it('covers the event types the dashboards need', () => {
     const types = new Set(cohort.events.map((e) => e.type));
-    for (const t of ['login', 'mission_started', 'mission_completed', 'rating']) expect(types.has(t as never)).toBe(true);
+    for (const t of ['login', 'mission_started', 'mission_completed', 'rating', 'assistant_asked']) expect(types.has(t as never)).toBe(true);
   });
 });

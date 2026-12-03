@@ -66,7 +66,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Quiz help: 'Not sure? Ask the assistant' | Planned | #42 |
 | Sources shown under missions | Planned | #43 |
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
-| HR dashboard | Planned | #35 |
+| HR dashboard (`GET /api/hr/overview`): stuck leaders with a mock reminder, level tests, most asked quiz questions, content quality, unit filter, leader detail for role hr | Done | #35 |
 | Management dashboard (aggregated, small units hidden) | Planned | #36 |
 | Daily sprint home | Planned | #31 |
 | Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |

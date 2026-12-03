@@ -84,6 +84,11 @@ export function buildCohort(journey: Journey): Cohort {
           const score = mission.type === 'quiz' || isTest ? (failing ? between(0.3, 0.6) : between(0.7, 1)) : undefined;
           progress = applyCompletion(progress, journey, mission, score === undefined ? { seconds } : { seconds, score }, done);
           emit({ type: 'mission_completed', userId: id, missionId: mission.id, at: done.toISOString(), payload: { seconds, ...(score === undefined ? {} : { score }) } });
+          // Quiz help (#42) for the HR dashboard; derived from counters so the random sequence stays unchanged.
+          if (mission.type === 'quiz' && (n + day) % 3 === 0) {
+            emit({ type: 'assistant_asked', userId: id, missionId: mission.id, at: start.toISOString(),
+              payload: { missionId: mission.id, questionIndex: (n + k) % mission.config.questions.length } });
+          }
           if (mission.type === 'meeting') emit({ type: 'meeting_verified', userId: id, missionId: mission.id, at: done.toISOString() });
           if (random() < 0.3) {
             const down = random() < (disliked.has(mission.id) ? 0.6 : 0.1);

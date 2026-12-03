@@ -48,3 +48,12 @@ export const saveJourney = (journey: Journey) =>
   request<Journey>(`/api/journeys/${encodeURIComponent(journey.id)}`, { method: 'PUT', body: JSON.stringify(journey) });
 export const createJourney = (journey: Journey) =>
   request<Journey>('/api/journeys', { method: 'POST', body: JSON.stringify(journey) });
+
+export type HrOverview = ReturnType<typeof import('../../server/hrDashboard').hrOverview>;
+export type LeaderDetail = ReturnType<typeof import('../../server/hrDashboard').leaderDetail>;
+export const fetchHrOverview = (journeyId: string, unit: string) =>
+  request<HrOverview>(`/api/hr/overview?${new URLSearchParams({ journeyId, unit })}`);
+export const fetchLeaderDetail = (journeyId: string, id: string) =>
+  request<LeaderDetail>(`/api/hr/leaders/${encodeURIComponent(id)}?${new URLSearchParams({ journeyId })}`);
+export const sendReminder = (userId: string) =>
+  request<{ ok: true }>('/api/hr/reminders', { method: 'POST', body: JSON.stringify({ userId }) });

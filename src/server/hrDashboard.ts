@@ -1,0 +1,101 @@
+// HR dashboard (#35): pure aggregation over users, progress and the event log. No free text leaves here.
+import { emptyProgress, isShown } from '../engine/unlock';
+import type { AppEvent, Journey, L10n, Progress, User } from '../shared/types';
+
+export const STUCK_DAYS = 7;
+const TOP = 5;
+
+export interface HrInput {
+  journey: Journey; users: User[]; progress: Progress[]; events: AppEvent[]; now: Date; unit?: string;
+}
+
+const placedMissions = (journey: Journey) => {
+  const placed = new Set(journey.levels.flatMap((l) => [...l.missionIds, ...l.finalTest.missionIds]));
+  return journey.missions.filter((m) => placed.has(m.id) && isShown(m));
+};
+
+export function hrOverview({ journey, users, progress, events, now, unit }: HrInput) {
+  const allLeaders = users.filter((u) => u.role === 'leader');
+  const leaders = allLeaders.filter((u) => !unit || u.unit === unit);
+  const ids = new Set(leaders.map((u) => u.id));
+  const ownEvents = events.filter((e) => ids.has(e.userId));
+  const missions = placedMissions(journey);
+  const progressOf = new Map(progress.filter((p) => p.journeyId === journey.id).map((p) => [p.userId, p]));
+  const lastActive = new Map<string, string>();
+  for (const e of ownEvents) if (e.at > (lastActive.get(e.userId) ?? '')) lastActive.set(e.userId, e.at);
+  const stuckBefore = new Date(now.getTime() - STUCK_DAYS * 86400000).toISOString();
+
+  const rows = leaders.map((u) => {
+    const p = progressOf.get(u.id) ?? emptyProgress(u.id, journey.id);
+    const results = Object.values(p.levelResults);
+    const finished = journey.levels.every((l) => p.levelResults[l.id]?.passed);
+    const last = lastActive.get(u.id) ?? null;
+    return {
+      id: u.id, displayName: u.displayName, unit: u.unit ?? null, lastActive: last,
+      completed: missions.filter((m) => m.id in p.completed).length,
+      total: missions.length,
+      levelsPassed: results.filter((r) => r.passed).length,
+      testAttempts: results.reduce((sum, r) => sum + r.attempts, 0),
+      pendingMeetings: missions.filter((m) => m.type === 'meeting' && !(m.id in p.completed)).length,
+      stuck: !finished && (last === null || last < stuckBefore),
+    };
+  }).sort((a, b) => Number(b.stuck) - Number(a.stuck) || (a.lastActive ?? '').localeCompare(b.lastActive ?? ''));
+
+  const levels = journey.levels.map((l) => {
+    const results = leaders.map((u) => progressOf.get(u.id)?.levelResults[l.id]).filter((r) => r !== undefined);
+    return { id: l.id, title: l.title, leaders: leaders.length, passed: results.filter((r) => r.passed).length, failedAttempts: results.reduce((s, r) => s + r.attempts - (r.passed ? 1 : 0), 0) };
+  });
+
+  // Most asked quiz questions (#42): only mission id and question index are logged, never the leader's text.
+  const asked = new Map<string, number>();
+  for (const e of ownEvents) {
+    if (e.type !== 'assistant_asked') continue;
+    const key = `${e.payload?.missionId}#${e.payload?.questionIndex}`;
+    asked.set(key, (asked.get(key) ?? 0) + 1);
+  }
+  const askedQuestions = [...asked].flatMap(([key, count]) => {
+    const [missionId, index] = key.split('#');
+    const mission = journey.missions.find((m) => m.id === missionId);
+    const question = mission?.type === 'quiz' ? mission.config.questions[Number(index)]?.q : undefined;
+    return question ? [{ missionId, questionIndex: Number(index), missionTitle: mission!.title, question, count }] : [];
+  }).sort((a, b) => b.count - a.count).slice(0, TOP);
+
+  const stats = missions.map((m) => {
+    const of = ownEvents.filter((e) => e.missionId === m.id);
+    const ratings = of.filter((e) => e.type === 'rating').map((e) => e.payload?.rating);
+    const done = of.filter((e) => e.type === 'mission_completed');
+    const doneBy = new Set(done.map((e) => e.userId));
+    const seconds = done.map((e) => Number(e.payload?.seconds)).filter(Number.isFinite);
+    return {
+      id: m.id, title: m.title as L10n, type: m.type, estMinutes: m.estMinutes,
+      up: ratings.filter((r) => r === 1).length,
+      down: ratings.filter((r) => r === -1).length,
+      skipped: new Set(of.filter((e) => e.type === 'mission_started' && !doneBy.has(e.userId)).map((e) => e.userId)).size,
+      avgSeconds: seconds.length ? Math.round(seconds.reduce((a, b) => a + b, 0) / seconds.length) : null,
+    };
+  });
+  const share = (s: { up: number; down: number }) => (s.up - s.down) / (s.up + s.down);
+  const content = {
+    lowestRated: stats.filter((s) => s.down > 0).sort((a, b) => share(a) - share(b) || b.down - a.down).slice(0, TOP),
+    mostSkipped: stats.filter((s) => s.skipped > 0).sort((a, b) => b.skipped - a.skipped).slice(0, TOP),
+    // Slowest relative to the planned time, so a long meeting does not always top the list.
+    slowest: stats.filter((s) => s.avgSeconds !== null)
+      .sort((a, b) => b.avgSeconds! / (b.estMinutes * 60) - a.avgSeconds! / (a.estMinutes * 60)).slice(0, TOP),
+  };
+
+  const units = [...new Set(allLeaders.flatMap((u) => u.unit ?? []))].sort();
+  return { journeyId: journey.id, stuckDays: STUCK_DAYS, units, leaders: rows, levels, askedQuestions, content };
+}
+
+/** One leader for HR: level results and completed missions with time and score. No notes or reflections. */
+export function leaderDetail(journey: Journey, user: User, progress: Progress | null) {
+  const p = progress ?? emptyProgress(user.id, journey.id);
+  return {
+    id: user.id, displayName: user.displayName, unit: user.unit ?? null,
+    levels: journey.levels.map((l) => ({ id: l.id, title: l.title, ...(p.levelResults[l.id] ?? { score: null, passed: false, attempts: 0 }) })),
+    completed: journey.missions.filter((m) => m.id in p.completed).map((m) => {
+      const { at, seconds, score } = p.completed[m.id];
+      return { id: m.id, title: m.title, at, seconds, ...(score === undefined ? {} : { score }) };
+    }),
+  };
+}

@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { emptyProgress } from '../engine/unlock';
+import type { AppEvent, Progress, User } from '../shared/types';
+import { buildCohort } from './cohort';
+import { hrOverview, leaderDetail, STUCK_DAYS } from './hrDashboard';
+import { readJourney } from './storage';
+
+const journey = readJourney('config/journeys', 'sample')!;
+const now = new Date('2026-12-04T12:00:00Z');
+const daysAgo = (d: number) => new Date(now.getTime() - d * 86400000).toISOString();
+const quiz = journey.missions.find((m) => m.type === 'quiz')!;
+const [m1, m2] = journey.missions;
+
+const users: User[] = [
+  { id: 'a', role: 'leader', displayName: 'Leader A', unit: 'Unit A' },
+  { id: 'b', role: 'leader', displayName: 'Leader B', unit: 'Unit B' },
+  { id: 'hr', role: 'hr', displayName: 'HR' },
+];
+const progressA: Progress = {
+  ...emptyProgress('a', journey.id),
+  completed: { [m1.id]: { at: daysAgo(1), seconds: 60 } },
+  levelResults: { [journey.levels[0].id]: { score: 0.9, passed: true, attempts: 2 } },
+};
+const events: AppEvent[] = [
+  { type: 'login', userId: 'a', at: daysAgo(1) },
+  { type: 'login', userId: 'b', at: daysAgo(STUCK_DAYS + 2) },
+  { type: 'mission_started', userId: 'b', missionId: m2.id, at: daysAgo(STUCK_DAYS + 2) },
+  { type: 'mission_completed', userId: 'a', missionId: m1.id, at: daysAgo(1), payload: { seconds: 60 } },
+  { type: 'rating', userId: 'a', missionId: m1.id, at: daysAgo(1), payload: { rating: -1 } },
+  { type: 'rating', userId: 'b', missionId: m1.id, at: daysAgo(9), payload: { rating: -1 } },
+  { type: 'rating', userId: 'b', missionId: m2.id, at: daysAgo(9), payload: { rating: 1 } },
+  { type: 'assistant_asked', userId: 'a', at: daysAgo(1), payload: { missionId: quiz.id, questionIndex: 0 } },
+  { type: 'assistant_asked', userId: 'b', at: daysAgo(9), payload: { missionId: quiz.id, questionIndex: 0 } },
+  { type: 'assistant_asked', userId: 'hr', at: daysAgo(1), payload: { missionId: quiz.id, questionIndex: 0 } },
+];
+const input = { journey, users, progress: [progressA], events, now };
+
+describe('hrOverview', () => {
+  it('lists only leaders, with progress, last activity and stuck flag', () => {
+    const { leaders } = hrOverview(input);
+    expect(leaders.map((l) => l.id)).toEqual(['b', 'a']); // stuck leaders first
+    const [b, a] = leaders;
+    expect(b).toMatchObject({ displayName: 'Leader B', unit: 'Unit B', completed: 0, stuck: true, lastActive: daysAgo(STUCK_DAYS + 2) });
+    expect(a).toMatchObject({ completed: 1, stuck: false, levelsPassed: 1, testAttempts: 2 });
+    expect(a.total).toBeGreaterThan(1);
+  });
+
+  it('flags a leader with no activity at all as stuck', () => {
+    const { leaders } = hrOverview({ ...input, progress: [], events: [] });
+    expect(leaders.every((l) => l.stuck && l.lastActive === null)).toBe(true);
+  });
+
+  it('counts pending meetings', () => {
+    const meetings = journey.missions.filter((m) => m.type === 'meeting').length;
+    expect(hrOverview(input).leaders[0].pendingMeetings).toBe(meetings);
+  });
+
+  it('shows per level how many leaders passed the final test', () => {
+    const { levels } = hrOverview(input);
+    expect(levels[0]).toMatchObject({ id: journey.levels[0].id, passed: 1, leaders: 2 });
+  });
+
+  it('filters by unit, including content stats', () => {
+    const view = hrOverview({ ...input, unit: 'Unit A' });
+    expect(view.leaders.map((l) => l.id)).toEqual(['a']);
+    expect(view.units).toEqual(['Unit A', 'Unit B']);
+    expect(view.askedQuestions[0].count).toBe(1);
+  });
+
+  it('ranks the most asked quiz questions by leaders with the question text', () => {
+    const [top] = hrOverview(input).askedQuestions;
+    expect(top).toMatchObject({ missionId: quiz.id, questionIndex: 0, count: 2 });
+    expect(top.question).toEqual(quiz.type === 'quiz' && quiz.config.questions[0].q);
+  });
+
+  it('ignores asked questions that no longer exist in the journey', () => {
+    const stale: AppEvent = { type: 'assistant_asked', userId: 'a', at: daysAgo(1), payload: { missionId: quiz.id, questionIndex: 99 } };
+    expect(hrOverview({ ...input, events: [stale] }).askedQuestions).toEqual([]);
+  });
+
+  it('reports lowest rated, most skipped and slowest missions', () => {
+    const { content } = hrOverview(input);
+    expect(content.lowestRated[0]).toMatchObject({ id: m1.id, up: 0, down: 2 });
+    expect(content.mostSkipped[0]).toMatchObject({ id: m2.id, skipped: 1 });
+    expect(content.slowest[0]).toMatchObject({ id: m1.id, avgSeconds: 60 });
+  });
+
+  it('gives every list something to show for the synthetic cohort', () => {
+    const cohort = buildCohort(journey);
+    const view = hrOverview({ journey, users: cohort.users, progress: cohort.progress, events: cohort.events, now });
+    expect(view.leaders).toHaveLength(40);
+    expect(view.leaders.some((l) => l.stuck)).toBe(true);
+    expect(view.askedQuestions.length).toBeGreaterThan(0);
+    expect(view.content.lowestRated.length).toBeGreaterThan(0);
+    expect(JSON.stringify(view)).not.toContain('passwordHash');
+  });
+});
+
+describe('leaderDetail', () => {
+  it('lists completed missions with time and score and the level results', () => {
+    const detail = leaderDetail(journey, users[0], progressA);
+    expect(detail.completed).toEqual([{ id: m1.id, title: m1.title, at: daysAgo(1), seconds: 60 }]);
+    expect(detail.levels[0]).toMatchObject({ id: journey.levels[0].id, score: 0.9, passed: true, attempts: 2 });
+  });
+});

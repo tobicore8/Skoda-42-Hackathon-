@@ -223,3 +223,34 @@ describe('admin journey API', () => {
     });
   });
 });
+
+describe('HR dashboard API', () => {
+  const tokenFor = async (user: string) => (await (await login(user, 'pw')).json()).token as string;
+  const get = async (path: string, user: string) => fetch(`${base}${path}`, { headers: { authorization: `Bearer ${await tokenFor(user)}` } });
+  const remind = async (user: string, body: unknown) =>
+    fetch(`${base}/api/hr/reminders`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${await tokenFor(user)}` }, body: JSON.stringify(body) });
+
+  it('gives hr and admin the overview, nobody else', async () => {
+    const res = await get('/api/hr/overview?journeyId=sample', 'hr');
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.leaders.map((l: { id: string }) => l.id)).toEqual(['user-leader']);
+    expect((await (await get('/api/hr/overview', 'admin')).json()).journeyId).toEqual(expect.any(String)); // default journey
+    expect((await get('/api/hr/overview?journeyId=sample', 'leader')).status).toBe(403);
+    expect((await get('/api/hr/overview?journeyId=sample', 'manager')).status).toBe(403);
+    expect((await get('/api/hr/overview?journeyId=nope', 'hr')).status).toBe(404);
+  });
+
+  it('shows the leader detail to hr only, and only for leaders', async () => {
+    expect((await get('/api/hr/leaders/user-leader?journeyId=sample', 'hr')).status).toBe(200);
+    expect((await get('/api/hr/leaders/user-leader?journeyId=sample', 'admin')).status).toBe(403);
+    expect((await get('/api/hr/leaders/user-admin?journeyId=sample', 'hr')).status).toBe(404);
+  });
+
+  it('logs a mock reminder for a leader', async () => {
+    expect((await remind('hr', { userId: 'user-leader' })).status).toBe(201);
+    expect(readEvents(eventsFile).at(-1)).toMatchObject({ type: 'reminder_sent', userId: 'user-leader', payload: { by: 'user-hr' } });
+    expect((await remind('hr', { userId: 'user-admin' })).status).toBe(404);
+    expect((await remind('leader', { userId: 'user-leader' })).status).toBe(403);
+  });
+});

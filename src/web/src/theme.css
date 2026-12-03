@@ -188,3 +188,31 @@ h2 { font-size: 1.15rem; }
   .node-row.pos-2 { margin-left: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* HR dashboard (#35) */
+.hr h2 { margin: 1.5rem 0 0.5rem; }
+.hr h3 { font-size: 1rem; margin: 0 0 0.4rem; }
+.hr-filters { display: flex; flex-wrap: wrap; gap: var(--space); }
+.hr-filters label { min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 0.25rem; font-weight: 600; }
+.hr select { max-width: 100%; font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); }
+.hr-stuck { margin-top: 1.5rem; padding: var(--space); border-radius: var(--radius); background: var(--color-emerald); color: var(--color-surface); }
+.hr-stuck h2 { margin-top: 0; color: var(--color-electric); }
+.hr-stuck .hr-list li { border-color: rgb(120 250 174 / 0.35); }
+.hr-stuck .button { background: var(--color-electric); color: var(--color-emerald); }
+.hr-stuck :focus-visible { outline-color: var(--color-surface); }
+.hr-list { list-style: none; padding: 0; margin: 0; }
+ol.hr-list { list-style: decimal; padding-left: 1.5rem; }
+.hr-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--color-bg); }
+ol.hr-list li { display: list-item; }
+ol.hr-list li > :last-child { float: right; font-weight: 700; margin-left: 1rem; }
+.hr-bars { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.hr-bars li { display: grid; gap: 0.25rem; }
+.hr-bar { display: block; height: 10px; border-radius: 999px; background: var(--color-bg); border: 1px solid var(--color-border); overflow: hidden; }
+.hr-bar > span { display: block; height: 100%; background: var(--color-emerald); }
+.hr-content { display: grid; gap: var(--space); }
+@media (min-width: 800px) { .hr-content { grid-template-columns: repeat(3, 1fr); } }
+.hr-table-wrap { overflow-x: auto; }
+.hr-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.hr-table th, .hr-table td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--color-bg); white-space: nowrap; }
+.hr-table thead th { border-bottom: 2px solid var(--color-emerald); }
+.hr-table tr.is-stuck th[scope='row'] { box-shadow: inset 4px 0 0 var(--color-emerald); }

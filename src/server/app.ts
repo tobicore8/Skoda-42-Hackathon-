@@ -8,9 +8,10 @@ import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
 import type { AppEvent, Role } from '../shared/types';
+import { hrOverview, leaderDetail } from './hrDashboard';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
 import {
-  appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
+  appendEvent, journeyPath, listJourneys, readAllProgress, readEvents, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
 } from './storage';
 
 export interface AppOptions {
@@ -163,6 +164,38 @@ export function createApp({
     const payloadOk = event.type !== 'rating' || RatingPayload.safeParse(event.payload).success;
     if (!checked.success || !payloadOk) return void res.status(400).json({ error: 'invalid_event' });
     appendEvent(eventsFile, checked.data);
+    res.status(201).json({ ok: true });
+  });
+
+  // HR dashboard (#35). Users go through toPublicUser, so password hashes never reach the aggregation.
+  const leaderById = (id: string) => readUsers(usersFile).find((u) => u.id === id && u.role === 'leader');
+
+  // Without journeyId: the journey with the most levels, the one `make setup` seeds the cohort on.
+  app.get('/api/hr/overview', auth('hr', 'admin'), (req, res) => {
+    const journey = req.query.journeyId
+      ? readJourney(journeysDir, String(req.query.journeyId))
+      : listJourneys(journeysDir).sort((a, b) => b.levels.length - a.levels.length)[0];
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const unit = typeof req.query.unit === 'string' && req.query.unit ? req.query.unit : undefined;
+    res.json(hrOverview({
+      journey, unit, now: new Date(),
+      users: readUsers(usersFile).map(toPublicUser), progress: readAllProgress(progressFile), events: readEvents(eventsFile),
+    }));
+  });
+
+  // Individual view only for HR (GDPR answer from the mentors is still open): level results and times, no notes.
+  app.get('/api/hr/leaders/:id', auth('hr'), (req, res) => {
+    const journey = readJourney(journeysDir, String(req.query.journeyId ?? ''));
+    const user = leaderById(String(req.params.id));
+    if (!journey || !user) return void res.status(404).json({ error: 'not_found' });
+    res.json(leaderDetail(journey, toPublicUser(user), readProgress(progressFile, user.id, journey.id)));
+  });
+
+  // Mock reminder: nothing is sent, the event shows up in the log.
+  app.post('/api/hr/reminders', auth('hr', 'admin'), (req: AuthedRequest, res) => {
+    const user = typeof req.body?.userId === 'string' ? leaderById(req.body.userId) : undefined;
+    if (!user) return void res.status(404).json({ error: 'not_found' });
+    log({ type: 'reminder_sent', userId: user.id, payload: { by: req.auth!.sub } });
     res.status(201).json({ ok: true });
   });
 

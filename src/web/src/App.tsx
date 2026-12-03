@@ -3,6 +3,7 @@ import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { HrDashboard } from './hr/HrDashboard';
 import { JourneyList } from './journey/JourneyList';
 
 export function App() {
@@ -80,6 +81,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
   const [openJourney, setOpenJourney] = useState<string | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [hrOpen, setHrOpen] = useState(false);
 
   useEffect(() => {
     fetchJourneys().then(setJourneys).catch(() => setJourneys([]));
@@ -90,6 +92,16 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
       <div className="page">
         <main id="main" className="card wide path-card">
           <AdminPage onBack={() => setAdminOpen(false)} />
+        </main>
+      </div>
+    );
+  }
+
+  if (hrOpen) {
+    return (
+      <div className="page">
+        <main id="main" className="card wide path-card">
+          <HrDashboard role={user.role} onBack={() => setHrOpen(false)} />
         </main>
       </div>
     );
@@ -122,6 +134,9 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
             </li>
           ))}
         </ul>
+        {(user.role === 'hr' || user.role === 'admin') && (
+          <button type="button" className="button" onClick={() => setHrOpen(true)}>{t('home.hr')}</button>
+        )}{' '}
         {user.role === 'admin' && (
           <button type="button" className="button" onClick={() => setAdminOpen(true)}>{t('home.admin')}</button>
         )}{' '}

@@ -81,6 +81,8 @@ export function readProgress(file: string, userId: string, journeyId: string): P
   return stored ? ProgressSchema.parse(stored) : null;
 }
 
+export const readAllProgress = (file: string): Progress[] => Object.values(readProgressFile(file));
+
 /** Saves one user's progress. Writes a temp file and renames it, so a crash cannot leave half a file. */
 export function writeProgress(file: string, progress: Progress): void {
   const all = readProgressFile(file);
