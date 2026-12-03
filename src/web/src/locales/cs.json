@@ -43,5 +43,7 @@
   "quiz.correct": "Správně!",
   "quiz.wrong": "Tak úplně ne.",
   "quiz.next": "Další otázka",
-  "quiz.finish": "Dokončit kvíz"
+  "quiz.finish": "Dokončit kvíz",
+  "quiz.tagCorrect": "Správná odpověď",
+  "quiz.tagYours": "Vaše odpověď"
 }

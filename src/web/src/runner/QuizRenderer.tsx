@@ -11,28 +11,38 @@ export function QuizRenderer({ mission, onComplete }: RendererProps<'quiz'>) {
   const question = questions[index];
   const picked = answers[index];
   const answered = picked !== undefined;
+  const right = picked === question.correct;
   const last = index === questions.length - 1;
   const progress = t('quiz.progress').replace('{n}', String(index + 1)).replace('{total}', String(questions.length));
 
   return (
     <div className="quiz">
-      <p className="muted">{progress}</p>
+      <div className="quiz-track" aria-hidden="true">
+        {questions.map((_, i) => <span key={i} className={i < index || (i === index && answered) ? 'done' : ''} />)}
+      </div>
+      <p className="muted quiz-count">{progress}</p>
       <fieldset className="quiz-options" disabled={answered}>
-        <legend><strong>{l10n(question.q)}</strong></legend>
+        <legend className="quiz-question">{l10n(question.q)}</legend>
         {question.options.map((option, i) => {
-          const state = !answered ? '' : i === question.correct ? ' correct' : i === picked ? ' wrong' : '';
+          const isCorrect = answered && i === question.correct;
+          const isWrong = answered && i === picked && !right;
+          // State is shown by a mark and a text tag as well as by colour.
+          const state = isCorrect ? (right ? ' correct celebrate' : ' correct') : isWrong ? ' wrong' : '';
           return (
             <button key={i} type="button" className={`quiz-option${state}`} aria-pressed={i === picked}
               onClick={() => setAnswers([...answers.slice(0, index), i])}>
-              {state === ' correct' ? '✓ ' : state === ' wrong' ? '✗ ' : ''}{l10n(option)}
+              <span className="quiz-mark" aria-hidden="true">{isCorrect ? '✓' : isWrong ? '✗' : ''}</span>
+              <span className="quiz-label">{l10n(option)}</span>
+              {isCorrect && <span className="quiz-tag">{t('quiz.tagCorrect')}</span>}
+              {isWrong && <span className="quiz-tag">{t('quiz.tagYours')}</span>}
             </button>
           );
         })}
       </fieldset>
       {/* Status region stays mounted so screen readers announce the feedback. */}
       <div role="status">{answered && (
-        <div className="notice">
-          <p><strong>{t(picked === question.correct ? 'quiz.correct' : 'quiz.wrong')}</strong></p>
+        <div className="quiz-explain">
+          <p className="quiz-verdict">{t(right ? 'quiz.correct' : 'quiz.wrong')}</p>
           <p>{l10n(question.explain)}</p>
           {last ? (
             <button type="button" className="button" autoFocus onClick={() => onComplete({ score: quizScore(questions, answers) })}>

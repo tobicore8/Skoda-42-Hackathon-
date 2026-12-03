@@ -43,5 +43,7 @@
   "quiz.correct": "Correct!",
   "quiz.wrong": "Not quite.",
   "quiz.next": "Next question",
-  "quiz.finish": "Finish quiz"
+  "quiz.finish": "Finish quiz",
+  "quiz.tagCorrect": "Right answer",
+  "quiz.tagYours": "Your answer"
 }
