@@ -16,6 +16,7 @@ const seededUsers = buildSeedUsers({
   APP_MANAGER_USER: 'manager', APP_MANAGER_PASSWORD: 'pw',
   APP_ADMIN_USER: 'admin', APP_ADMIN_PASSWORD: 'pw',
   APP_MENTOR_USER: 'mentor', APP_MENTOR_PASSWORD: 'pw',
+  APP_DEV_USER: 'dev', APP_DEV_PASSWORD: 'pw',
 });
 const leader = seededUsers.find((user) => user.role === 'leader')!;
 writeFileSync(usersFile, JSON.stringify([
@@ -218,6 +219,53 @@ describe('progress API', () => {
     } finally {
       await new Promise<void>((resolve, reject) => devServer.close((error) => error ? reject(error) : resolve()));
     }
+  });
+
+  it('lets the dev account toggle unlock-all mode at runtime and rejects other accounts with 403', async () => {
+    const leaderToken = await tokenFor('leader');
+    const leaderToggle = await fetch(`${base}/api/dev/unlock-all`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${leaderToken}` },
+      body: JSON.stringify({ enabled: true }),
+    });
+    expect(leaderToggle.status).toBe(403);
+
+    const devLogin = await (await login('dev', 'pw')).json();
+    expect(devLogin.user.canUnlockAll).toBe(true);
+    expect(devLogin.user.unlockAll).toBe(false);
+    const devToken = devLogin.token as string;
+
+    // With toggle off, later missions are locked as usual.
+    expect((await complete(devToken, { journeyId: 'sample', missionId: 'video-why-rest-matters', seconds: 5 })).status).toBe(409);
+
+    // Turning the switch ON unlocks all published missions for dev (but keeps drafts/hidden/meetings protected).
+    const onRes = await fetch(`${base}/api/dev/unlock-all`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${devToken}` },
+      body: JSON.stringify({ enabled: true }),
+    });
+    expect(onRes.status).toBe(200);
+    expect(await onRes.json()).toEqual({ unlockAll: true });
+
+    const meOn = await (await fetch(`${base}/api/me`, { headers: { authorization: `Bearer ${devToken}` } })).json();
+    expect(meOn.unlockAll).toBe(true);
+
+    const prog = await (await fetch(`${base}/api/progress/sample`, { headers: { authorization: `Bearer ${devToken}` } })).json();
+    expect(prog.state.levels.flatMap((l: { missions: unknown[]; test: unknown[] }) => [...l.missions, ...l.test])
+      .every((m: { status: string }) => m.status === 'available')).toBe(true);
+    expect((await complete(devToken, { journeyId: 'sample', missionId: 'video-why-rest-matters', seconds: 5 })).status).toBe(200);
+    expect((await complete(devToken, { journeyId: 'sample', missionId: 'meeting-hrbp', seconds: 5 })).status).toBe(403);
+    expect((await complete(devToken, { journeyId: 'drafts', missionId: 'quiz-team-basics', seconds: 5 })).status).toBe(404);
+
+    // Turning it back OFF restores normal progression for dev (and never affected regular leader).
+    const offRes = await fetch(`${base}/api/dev/unlock-all`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${devToken}` },
+      body: JSON.stringify({ enabled: false }),
+    });
+    expect(offRes.status).toBe(200);
+    expect(await offRes.json()).toEqual({ unlockAll: false });
+    expect((await complete(devToken, { journeyId: 'sample', missionId: 'quiz-team-basics', seconds: 5 })).status).toBe(409);
   });
 
   it('rejects a malformed body with 400', async () => {
@@ -637,7 +685,7 @@ describe('HR dashboard API', () => {
     const res = await get('/api/hr/overview?journeyId=sample', 'hr');
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.leaders.map((l: { id: string }) => l.id).sort()).toEqual(['user-demo', 'user-leader', 'user-leader-2', 'user-leader-3', 'user-leader-4', 'user-leader-5', 'user-meister', 'user-mentor']);
+    expect(body.leaders.map((l: { id: string }) => l.id).sort()).toEqual(['user-demo', 'user-dev', 'user-leader', 'user-leader-2', 'user-leader-3', 'user-leader-4', 'user-leader-5', 'user-meister', 'user-mentor']);
     expect((await (await get('/api/hr/overview', 'admin')).json()).journeyId).toEqual(expect.any(String)); // default journey
     expect((await get('/api/hr/overview?journeyId=sample', 'leader')).status).toBe(403);
     expect((await get('/api/hr/overview?journeyId=sample', 'manager')).status).toBe(403);

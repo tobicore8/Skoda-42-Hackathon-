@@ -21,13 +21,14 @@ describe('first-90-days journey', () => {
     expect(JourneySchema.safeParse(journey).error?.issues ?? []).toEqual([]);
   });
 
-  it('has 3 levels of 4 to 5 short tasks per leader profile and a final test', () => {
+  it('keeps levels short for every leader profile, including the extra feedback practice in level 3', () => {
     expect(journey.levels).toHaveLength(3);
     for (const level of journey.levels) {
       for (const p of PROFILES) {
         const visible = level.missionIds.filter(visibleTo(p));
         expect(visible.length, `${level.id} ${p.experience} ${p.environment}`).toBeGreaterThanOrEqual(4);
-        expect(visible.length, `${level.id} ${p.experience} ${p.environment}`).toBeLessThanOrEqual(5);
+        const maxTasks = visible.includes('scenario-feedback-coach') ? 6 : 5;
+        expect(visible.length, `${level.id} ${p.experience} ${p.environment}`).toBeLessThanOrEqual(maxTasks);
       }
       expect(level.finalTest.missionIds.length, level.id).toBeGreaterThan(0);
       for (const id of level.missionIds) {
@@ -37,6 +38,14 @@ describe('first-90-days journey', () => {
         expect(m.estMinutes, id).toBeLessThanOrEqual(4);
       }
     }
+  });
+
+  it('offers the Culture feedback practice in level 3 to every leader profile', () => {
+    const id = 'scenario-feedback-coach';
+    const level = journey.levels.find((entry) => entry.id === 'level-3');
+    expect(level?.missionIds).toContain(id);
+    expect(byId.get(id)).toMatchObject({ topic: 'culture', type: 'scenario', config: { packId: 'feedback-coach' } });
+    for (const profile of PROFILES) expect(visibleTo(profile)(id)).toBe(true);
   });
 
   it('shows every mission type to every leader profile and tags every mission with an audience', () => {

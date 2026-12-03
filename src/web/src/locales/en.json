@@ -1,4 +1,14 @@
 {
+  "feedbackCoach.situation": "Handover conversation",
+  "feedbackCoach.intro": "The last two shift handovers ran late. Talk privately with the team member who prepares the notes and work toward a better handover.",
+  "feedbackCoach.clarity": "Clarity",
+  "feedbackCoach.trust": "Trust",
+  "feedbackCoach.step": "Step {step} of {total}",
+  "feedbackCoach.reply": "Your teammate replies",
+  "feedbackCoach.score": "Feedback score {score}",
+  "feedbackCoach.takeaway": "Name what you observed, explain how it affected the team, then agree on a specific next step together.",
+  "feedbackCoach.finish": "Finish conversation",
+  "feedbackCoach.next": "Next step",
   "sprint.title": "Today’s sprint",
   "sprint.goal": "Daily learning goal",
   "sprint.goalProgress": "{minutes} of {goal} min",
@@ -406,5 +416,7 @@
   "hazard.again": "Walk again",
   "hazard.finish": "Finish",
   "hr.showAll": "Show all",
-  "hr.showFewer": "Show fewer"
+  "hr.showFewer": "Show fewer",
+  "dev.unlockAllOn": "All games: ON",
+  "dev.unlockAllOff": "All games: OFF"
 }

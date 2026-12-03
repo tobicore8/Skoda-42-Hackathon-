@@ -12,7 +12,7 @@ import { PathView } from './PathView';
 import { planSprint, recordSprintTask, type SprintSession } from './sprint';
 import { TopicDashboard } from './TopicDashboard';
 
-export function JourneyList({ journeyId, onBack }: { journeyId: string; onBack: () => void }) {
+export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyId: string; unlockAll?: boolean; onBack: () => void }) {
   const { t } = useT();
   const [journey, setJourney] = useState<Journey | null>(null);
   const [state, setState] = useState<JourneyState | null>(null);
@@ -29,7 +29,7 @@ export function JourneyList({ journeyId, onBack }: { journeyId: string; onBack: 
     Promise.all([fetchJourney(journeyId), fetchProgress(journeyId)])
       .then(([j, p]) => { setJourney(j); setState(p.state); setProgress(p.progress); })
       .catch(() => setError(true));
-  }, [journeyId]);
+  }, [journeyId, unlockAll]);
 
   if (error) return <p className="error" role="alert">{t('error.network')}</p>;
   if (!journey || !state || !progress) return null;
