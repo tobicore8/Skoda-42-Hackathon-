@@ -50,6 +50,17 @@ describe('hrOverview', () => {
     expect(leaders.every((l) => l.stuck && l.lastActive === null)).toBe(true);
   });
 
+  it('does not count an HR reminder as leader activity', () => {
+    const reminder: AppEvent = { type: 'reminder_sent', userId: 'b', at: daysAgo(0), payload: { by: 'hr' } };
+    const b = hrOverview({ ...input, events: [...events, reminder] }).leaders.find((l) => l.id === 'b')!;
+    expect(b).toMatchObject({ stuck: true, lastActive: daysAgo(STUCK_DAYS + 2) });
+  });
+
+  it('does not count a mission started recently as skipped', () => {
+    const recent: AppEvent = { type: 'mission_started', userId: 'a', missionId: m2.id, at: daysAgo(1) };
+    expect(hrOverview({ ...input, events: [...events, recent] }).content.mostSkipped[0]).toMatchObject({ id: m2.id, skipped: 1 });
+  });
+
   it('counts pending meetings', () => {
     const meetings = journey.missions.filter((m) => m.type === 'meeting').length;
     expect(hrOverview(input).leaders[0].pendingMeetings).toBe(meetings);

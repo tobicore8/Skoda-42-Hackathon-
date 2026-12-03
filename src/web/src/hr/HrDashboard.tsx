@@ -22,8 +22,10 @@ export function HrDashboard({ role, onBack }: { role: Role; onBack: () => void }
   }, []);
 
   useEffect(() => {
+    let ignore = false; // a slower earlier response must not overwrite a newer filter
     setFailed(false);
-    fetchHrOverview(journeyId, unit).then(setData).catch(() => setFailed(true));
+    fetchHrOverview(journeyId, unit).then((d) => { if (!ignore) setData(d); }).catch(() => { if (!ignore) setFailed(true); });
+    return () => { ignore = true; };
   }, [journeyId, unit]);
 
   const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale === 'cs' ? 'cs-CZ' : 'en-GB') : t('hr.never'));

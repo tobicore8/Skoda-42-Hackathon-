@@ -22,7 +22,8 @@ export function hrOverview({ journey, users, progress, events, now, unit }: HrIn
   const missions = placedMissions(journey);
   const progressOf = new Map(progress.filter((p) => p.journeyId === journey.id).map((p) => [p.userId, p]));
   const lastActive = new Map<string, string>();
-  for (const e of ownEvents) if (e.at > (lastActive.get(e.userId) ?? '')) lastActive.set(e.userId, e.at);
+  // A reminder is HR's action, not the leader's, so it must not end the stuck state.
+  for (const e of ownEvents) if (e.type !== 'reminder_sent' && e.at > (lastActive.get(e.userId) ?? '')) lastActive.set(e.userId, e.at);
   const stuckBefore = new Date(now.getTime() - STUCK_DAYS * 86400000).toISOString();
 
   const rows = leaders.map((u) => {
@@ -70,7 +71,8 @@ export function hrOverview({ journey, users, progress, events, now, unit }: HrIn
       id: m.id, title: m.title as L10n, type: m.type, estMinutes: m.estMinutes,
       up: ratings.filter((r) => r === 1).length,
       down: ratings.filter((r) => r === -1).length,
-      skipped: new Set(of.filter((e) => e.type === 'mission_started' && !doneBy.has(e.userId)).map((e) => e.userId)).size,
+      // Skipped: started at least STUCK_DAYS ago and never finished, so leaders still working on it do not count.
+      skipped: new Set(of.filter((e) => e.type === 'mission_started' && e.at < stuckBefore && !doneBy.has(e.userId)).map((e) => e.userId)).size,
       avgSeconds: seconds.length ? Math.round(seconds.reduce((a, b) => a + b, 0) / seconds.length) : null,
     };
   });

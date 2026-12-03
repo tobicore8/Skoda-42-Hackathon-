@@ -1,4 +1,5 @@
 import type { CompletionResult } from '../../engine/progress';
+import type { AssistantAnswer, AssistantQuestion } from '../../server/assistant';
 import type { JourneyState } from '../../engine/unlock';
 import type { Journey, Progress, User } from '../../shared/types';
 
@@ -49,6 +50,8 @@ export const saveJourney = (journey: Journey) =>
 export const createJourney = (journey: Journey) =>
   request<Journey>('/api/journeys', { method: 'POST', body: JSON.stringify(journey) });
 
+export const askAssistant = (body: AssistantQuestion) =>
+  request<AssistantAnswer>('/api/assistant', { method: 'POST', body: JSON.stringify(body) });
 export type HrOverview = ReturnType<typeof import('../../server/hrDashboard').hrOverview>;
 export type LeaderDetail = ReturnType<typeof import('../../server/hrDashboard').leaderDetail>;
 export const fetchHrOverview = (journeyId: string, unit: string) =>

@@ -3,6 +3,7 @@ import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { AssistantPanel } from './assistant/AssistantChat';
 import { HrDashboard } from './hr/HrDashboard';
 import { JourneyList } from './journey/JourneyList';
 
@@ -113,6 +114,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
         <main id="main" className="card wide path-card">
           <JourneyList journeyId={openJourney} onBack={() => setOpenJourney(null)} />
         </main>
+        <AssistantPanel />
       </div>
     );
   }
@@ -142,6 +144,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
         )}{' '}
         <button type="button" className="button secondary" onClick={onLogout}>{t('home.logout')}</button>
       </main>
+      <AssistantPanel />
     </div>
   );
 }
