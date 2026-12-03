@@ -110,8 +110,9 @@ h2 { font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; color: var(--e
 @media (max-width: 359px) { .button:not(.small) { width: 100%; } }
 
 .error { color: var(--color-error); margin: 0; }
-/* Footer (DESIGN.md 5.10): caption left, wordmark right, 18 px high (1300 x 140 SVG). */
-.footer { width: 100%; max-width: 420px; min-height: 18px; padding-right: calc(167px + var(--space-2)); font-size: .75rem; line-height: 1rem; color: var(--grey); background: url('/skoda-wordmark-dark.svg') right center / auto 18px no-repeat; }
+/* Footer (DESIGN.md 5.10): caption left, wordmark right, 18 px high. */
+.footer { width: 100%; max-width: 420px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; font-size: .75rem; line-height: 1rem; color: var(--grey); }
+.footer-wordmark { height: 18px; width: auto; flex: none; }
 
 .app-shell { min-height: 100vh; }
 .app-shell > .page { min-height: calc(100vh - 76px); }
@@ -195,8 +196,19 @@ h2 { font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; color: var(--e
 .path-layout .xp-fill { background: var(--electric); }
 .level-block { margin-bottom: 1.5rem; }
 .level-block.locked { opacity: 0.75; }
-.trail { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
-.node-row { display: flex; align-items: center; gap: 0.75rem; transition: margin-left 0.2s; }
+/* Score blocks for rank and streak (DESIGN.md 5.8). */
+.score-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: 0 0 var(--space-2); }
+.score-block { display: flex; flex-direction: column; gap: 2px; }
+.score-value { font-size: 2rem; line-height: 2.25rem; font-weight: 700; color: var(--electric); font-variant-numeric: tabular-nums; }
+.score-label { font-size: .875rem; line-height: 1.25rem; color: var(--on-dark-muted); }
+/* 4 px vertical path line between nodes (DESIGN.md 6): electric for done, dashed white/20% for upcoming. */
+.trail { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.25rem; }
+.node-row { position: relative; display: flex; align-items: center; gap: 0.75rem; transition: margin-left 0.2s; }
+.node-row:not(:last-child)::after {
+  content: ''; position: absolute; left: 30px; top: 64px; height: 1.25rem;
+  border-left: 4px dashed rgba(255, 255, 255, .2);
+}
+.node-row.is-done:not(:last-child)::after { border-left: 4px solid var(--electric); }
 .node-row.pos-1 { margin-left: 2.5rem; }
 .node-row.pos-2 { margin-left: 4rem; }
 .node-row.pos-3 { margin-left: 2.5rem; }
@@ -249,7 +261,6 @@ h2 { font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; color: var(--e
 .discovery { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
 .discovery label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 600; width: 100%; }
 .discovery input { font: inherit; padding: 0.6rem; border: 1px solid var(--grey); border-radius: var(--radius-field); min-height: 44px; }
-.discovery input:focus-visible { outline: 3px solid var(--color-emerald); outline-offset: 1px; }
 .discovery p { margin: 0; }
 
 /* Level test result (#30) */
@@ -263,8 +274,10 @@ h2 { font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; color: var(--e
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .chip { font: inherit; font-size: 0.9rem; min-height: 36px; padding: 0.3rem 0.75rem; border: 0; background: var(--mint-grey); color: var(--emerald); cursor: pointer; }
 .chip:hover:enabled { box-shadow: var(--shadow); }
-/* Answer as an info panel (DESIGN.md 5.5): emerald, white text, electric label; "AI answer" gets the cyan dot. */
+/* Answer as an info panel (DESIGN.md 5.5): emerald, white text, electric label, icon badge avatar; "AI answer" gets the cyan dot. */
 .answer { background: var(--emerald); color: var(--white); padding: var(--space-3); box-shadow: var(--shadow); }
+.answer-head { display: flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-1); }
+.assistant-avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--electric); color: var(--emerald); font-size: .95rem; font-weight: 700; }
 .answer .muted { color: var(--on-dark-muted); }
 .answer .badge { padding: 0; background: none; color: var(--electric); text-transform: uppercase; letter-spacing: .04em; font-size: .75rem; line-height: 1rem; }
 .answer.llm .badge::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-1); border-radius: 50%; background: var(--cyan); }
@@ -344,7 +357,6 @@ h2 { font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; color: var(--e
 .hr-stuck h2 { margin-top: 0; color: var(--color-electric); }
 .hr-stuck .hr-list li { border-color: rgb(120 250 174 / 0.35); }
 .hr-stuck .button { background: var(--color-electric); color: var(--color-emerald); }
-.hr-stuck :focus-visible { outline-color: var(--color-surface); }
 .hr-list { list-style: none; padding: 0; margin: 0; }
 ol.hr-list { list-style: decimal; padding-left: 1.5rem; }
 .hr-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--color-bg); }

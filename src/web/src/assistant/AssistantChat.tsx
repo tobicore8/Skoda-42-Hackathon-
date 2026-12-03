@@ -69,7 +69,10 @@ export function AssistantChat({ starterPrompts = [], context, onAnswered }: Prop
       {error && <p className="error" role="alert">{t(error)}</p>}
       {answer && !loading && (
         <div className={`answer ${answer.mode}`} aria-live="polite">
-          <span className="badge">{t(BADGE[answer.mode])}</span>
+          <div className="answer-head">
+            <span className="assistant-avatar" aria-hidden="true">✦</span>
+            <span className="badge">{t(BADGE[answer.mode])}</span>
+          </div>
           {answer.mode === 'none' && <Illustration name="empty-answer" className="illustration illustration-empty" />}
           {answer.answer && <p className="answer-text">{answer.answer}</p>}
           {answer.mode === 'retrieval' && locale === 'cs' && <p className="muted small">{t('assistant.englishSource')}</p>}

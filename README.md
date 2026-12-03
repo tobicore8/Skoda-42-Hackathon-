@@ -82,6 +82,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Daily sprint home | Done | #31 |
 | Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |
 | Flat illustrations: login hero, level intro and level passed, empty states (journeys, assistant, HR and management dashboards) and the rubber duck mascot | Done | #87 |
+| DESIGN.md visual system across all screens (tokens, Inter font, wordmarks, dark path view with score blocks and 4 px path line, tables, forms, assistant avatar, unified focus ring) | Done | #81 |
 | Reproducible demo route and Chrome, Safari, phone and offline smoke matrix | Runbook ready; device pass pending | #27 |
 
 ## Team & members

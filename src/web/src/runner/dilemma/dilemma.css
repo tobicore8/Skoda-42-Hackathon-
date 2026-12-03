@@ -83,7 +83,7 @@
 }
 .dl-bubble.open { animation: dl-pop 350ms var(--ease-pop) both, dl-pulse 1.8s 400ms ease-in-out infinite; }
 .dl-bubble.open:hover, .dl-bubble.focus { background: var(--color-electric); }
-.dl-bubble:focus-visible { outline: 3px solid var(--color-emerald); outline-offset: 2px; }
+.dl-bubble:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
 .dl-bubble:disabled { cursor: default; }
 .dl-bubble.handled { background: var(--mint); border-color: var(--green); }
 .dl-bubble.waiting { background: var(--yellow); border-color: var(--warning); color: var(--emerald); }
@@ -116,7 +116,7 @@
 /* Panels and choice cards */
 .dl-panel h3 { margin: 0 0 0.25rem; }
 .dl-panel h3:focus { outline: none; }
-.dl-panel h3:focus-visible { outline: 3px solid var(--color-emerald); outline-offset: 2px; }
+.dl-panel h3:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
 
 .dl-choices {
   display: grid; gap: 0.75rem;
@@ -135,7 +135,7 @@
   transition: transform var(--m-in) var(--ease-ui), border-color var(--m-in) var(--ease-ui);
 }
 .dl-choice:hover, .dl-choice.focus { border-color: var(--color-emerald); transform: translateY(-2px); }
-.dl-choice:focus-visible { outline: 3px solid var(--color-emerald); outline-offset: 2px; }
+.dl-choice:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
 .dl-choice:active { transform: scale(0.98); }
 .dl-choice-issue { font-weight: 700; font-size: 0.85rem; color: var(--color-muted); }
 .dl-choice-detail { font-size: 0.9rem; color: var(--color-muted); }

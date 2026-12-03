@@ -32,7 +32,7 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
     const disabled = status === 'locked';
     const label = `${l10n(mission.title)}: ${t(disabled ? 'status.locked' : status === 'done' ? 'status.done' : 'path.start')}`;
     return (
-      <li key={id} className={`node-row pos-${position % 4}`}>
+      <li key={id} className={`node-row pos-${position % 4}${status === 'done' ? ' is-done' : ''}`}>
         <button
           type="button"
           className={`node ${kind} ${status}${current ? ' current' : ''}`}
@@ -53,7 +53,16 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
       <aside className="path-side">
         <button type="button" className="button secondary small" onClick={onBack}>{t('runner.close')}</button>
         <h2>{l10n(journey.title)}</h2>
-        <p className="stats">{t('stats.rank').replace('{rank}', String(rank))}</p>
+        <div className="score-blocks">
+          <div className="score-block">
+            <span className="score-value" aria-hidden="true">{rank}</span>
+            <span className="score-label">{t('stats.rank').replace('{rank}', String(rank))}</span>
+          </div>
+          <div className="score-block">
+            <span className="score-value" aria-hidden="true">⚡ {progress.streakDays}</span>
+            <span className="score-label">{t('stats.streak').replace('{streak}', String(progress.streakDays))}</span>
+          </div>
+        </div>
         <div
           className="xp-bar"
           role="progressbar"
@@ -69,7 +78,6 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
             ? t('stats.xpToNext').replace('{xp}', String(progress.xp)).replace('{left}', String(xpForNext - xpInRank))
             : t('stats.xpMax').replace('{xp}', String(progress.xp))}
         </p>
-        <p className="stats">{t('stats.streak').replace('{streak}', String(progress.streakDays))}</p>
         {progress.badges.length > 0 && (
           <ul className="badges" aria-label={t('stats.badges')}>
             {progress.badges.map((b) => <li key={b}>{badgeLabel(b)}</li>)}
