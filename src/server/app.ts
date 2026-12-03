@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { applyCompletion } from '../engine/rules';
-import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
+import { emptyProgress, journeyState, leaderView, levelsWithoutTest, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
 import type { AppEvent, Role } from '../shared/types';
 import { answerQuestion, RateLimiter } from './assistant';
@@ -99,31 +99,42 @@ export function createApp({
     res.json(toPublicUser(user));
   });
 
-  app.get('/api/journeys', (_req, res) => {
+  app.get('/api/journeys', auth(), (_req, res) => {
     res.json(listJourneys(journeysDir).map(({ id, title, audience }) => ({ id, title, audience })));
   });
 
-  app.get('/api/journeys/:id', (req, res) => {
-    const journey = readJourney(journeysDir, req.params.id);
+  app.get('/api/journeys/:id', auth(), (req: AuthedRequest, res) => {
+    const journey = readJourney(journeysDir, String(req.params.id));
     if (!journey) return void res.status(404).json({ error: 'not_found' });
-    res.json(journey);
+    // Only content editors see drafts and hidden missions (and the answers of draft quizzes).
+    res.json(['admin', 'hr'].includes(req.auth!.role) ? journey : leaderView(journey));
   });
 
   // Validates a journey body. Sends 400 with a readable message and returns null when it is invalid.
   const parseJourney = (body: unknown, res: Response) => {
     const result = JourneySchema.safeParse(body);
-    if (result.success) return result.data;
-    res.status(400).json({ error: 'invalid_journey', message: z.prettifyError(result.error), issues: result.error.issues });
-    return null;
+    if (!result.success) {
+      res.status(400).json({ error: 'invalid_journey', message: z.prettifyError(result.error), issues: result.error.issues });
+      return null;
+    }
+    const stuck = levelsWithoutTest(result.data);
+    if (stuck.length) {
+      res.status(400).json({
+        error: 'level_without_test',
+        message: `The final test of level ${stuck.join(', ')} has no published, visible mission, so leaders could never pass it.`,
+      });
+      return null;
+    }
+    return result.data;
   };
 
   app.post('/api/journeys', auth('admin'), (req, res) => {
     const journey = parseJourney(req.body, res);
     if (!journey) return;
     const file = journeyPath(journeysDir, journey.id);
-    if (!file) return void res.status(400).json({ error: 'invalid_id', message: 'Use lowercase letters, digits and dashes.' });
-    // Ids live inside the files, so a file with another name may already use this id.
-    if (existsSync(file) || listJourneys(journeysDir).some((j) => j.id === journey.id)) {
+    if (!file) return void res.status(400).json({ error: 'invalid_id', message: 'Use 1-64 lowercase letters, digits and dashes, starting with a letter or digit.' });
+    // Files whose id differs from their name are ignored (see storage), so the file name is enough.
+    if (existsSync(file)) {
       return void res.status(409).json({ error: 'journey_exists' });
     }
     writeJourney(journeysDir, journey);
@@ -224,9 +235,18 @@ export function createApp({
   });
 
   // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.
-  app.use((error: { status?: number }, _req: Request, res: Response, next: NextFunction) => {
-    if (res.headersSent || !error.status || error.status >= 500) return next(error);
+  app.use((error: { status?: number } | null | undefined, _req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent || !error?.status || error.status >= 500) return next(error);
     res.status(error.status).json({ error: 'bad_request' });
+  });
+
+  // Anything else: log it and answer with JSON, never Express's HTML page with a stack trace.
+  app.use((error: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) return next(error);
+    // A JSON parse error message quotes the file it read (for example users.json with password hashes): log its name only.
+    const detail = !(error instanceof Error) ? 'unknown' : error instanceof SyntaxError ? error.name : error.stack;
+    console.error(`Internal error on ${req.method} ${req.path}: ${detail}`);
+    res.status(500).json({ error: 'internal_error' });
   });
 
   return app;

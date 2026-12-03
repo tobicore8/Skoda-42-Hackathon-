@@ -138,7 +138,9 @@ Data flow: journeys are loaded from `config/journeys/*.json` and validated with 
 
 AI assistant (`POST /api/assistant`, signed in): search runs on our server over `data/processed/knowledge.json` (keyword ranking, no key needed). It picks the one best sentence of the material. With `LLM_API_KEY` set, Gemini gets only the question and that one sentence (organizer rule, enforced in `src/server/llm.ts`), and answers in English or Czech, labelled "AI answer" with its source. For a Czech question, or an English one whose words are not in the material, Gemini first turns the question alone into English search words. Without a key, or when Gemini is busy or slow, the app shows the best passage with its source. Questions are not stored or logged. 10 questions per minute per user. The prompt is in `config/prompts/assistant.md`. After `make ingest` the server picks up the new knowledge base without a restart.
 
-Admin API (role `admin`): `POST /api/journeys` creates a journey, `PUT /api/journeys/:id` replaces one. Both validate with the zod schema and answer 400 with a readable `message` on errors. Writes are atomic (temp file + rename) and keep the previous version as `config/journeys/<id>.json.bak` (gitignored). Journeys saved this way change committed files: commit them if you want to keep them.
+Admin API (role `admin`): `POST /api/journeys` creates a journey, `PUT /api/journeys/:id` replaces one. Both validate with the zod schema and answer 400 with a readable `message` on errors. Writes are atomic (temp file + rename) and keep the previous version as `config/journeys/<id>.json.bak` (gitignored). Journeys saved this way change committed files: commit them if you want to keep them. A save is also refused when a level's final test has no published, visible mission, because leaders could never pass that level. Journey ids are lowercase letters, digits and dashes, at most 64 characters.
+
+Reading journeys (`GET /api/journeys`, `GET /api/journeys/:id`) needs a login. Only `admin` and `hr` receive drafts and hidden missions; for everyone else they are removed from the journey, so draft quiz answers never reach a leader.
 
 ## Team workflow
 
