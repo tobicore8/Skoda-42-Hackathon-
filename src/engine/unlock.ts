@@ -13,11 +13,19 @@ export const shownIds = (journey: Journey, ids: string[]): string[] =>
     return m !== undefined && isShown(m);
   });
 
-/** Lessons to look at again after a failed test: the ones on the same topic as the test missions. All lessons when none match. */
-export function reviewLessons(journey: Journey, level: Level): string[] {
+/** Ids from a list that this leader sees: shown to leaders and matching the profile (personalization, #19). */
+export const visibleIds = (journey: Journey, ids: string[], profile: Progress['profile']): string[] =>
+  shownIds(journey, ids).filter((id) => matchesAudience(journey.missions.find((m) => m.id === id)!.audience, profile));
+
+/**
+ * Lessons to look at again after a failed test: the ones on the same topic as the test missions. All lessons when none match.
+ * With a profile, only the missions this leader sees count.
+ */
+export function reviewLessons(journey: Journey, level: Level, profile?: Progress['profile']): string[] {
+  const ids = (list: string[]) => (profile ? visibleIds(journey, list, profile) : shownIds(journey, list));
   const topicOf = (id: string) => journey.missions.find((m) => m.id === id)?.topic;
-  const testTopics = new Set(shownIds(journey, level.finalTest.missionIds).map(topicOf));
-  const lessons = shownIds(journey, level.missionIds);
+  const testTopics = new Set(ids(level.finalTest.missionIds).map(topicOf));
+  const lessons = ids(level.missionIds);
   const matching = lessons.filter((id) => testTopics.has(topicOf(id)));
   return matching.length ? matching : lessons;
 }
@@ -39,9 +47,17 @@ export function leaderView(journey: Journey): Journey {
   };
 }
 
-/** Ids of levels whose final test has no shown mission. Such a level can never be passed, so it blocks all later levels. */
-export const levelsWithoutTest = (journey: Journey): string[] =>
-  leaderView(journey).levels.filter((l) => l.finalTest.missionIds.length === 0).map((l) => l.id);
+const PROFILES: Progress['profile'][] = (['first', 'experienced'] as const).flatMap((experience) =>
+  (['office', 'production'] as const).map((environment) => ({ experience, environment })));
+
+/**
+ * Ids of levels whose final test has no visible mission for some profile the journey is meant for. Such a level
+ * can never be passed by those leaders, so it blocks all later levels.
+ */
+export function levelsWithoutTest(journey: Journey): string[] {
+  const profiles = PROFILES.filter((p) => matchesAudience(journey.audience, p));
+  return journey.levels.filter((l) => profiles.some((p) => visibleIds(journey, l.finalTest.missionIds, p).length === 0)).map((l) => l.id);
+}
 
 export type MissionStatus = 'unknown' | 'hidden' | 'locked' | 'available' | 'done';
 /** open = lessons to do, test = lessons done and the final test waits, passed = final test passed. */
@@ -107,7 +123,7 @@ function computeLevel(journey: Journey, p: Progress, index: number): LevelState 
 
   const status: LevelStatus = !unlocked ? 'locked' : levelPassed(p, level.id) ? 'passed' : lessonsDone ? 'test' : 'open';
   const failed = p.levelResults[level.id]?.passed === false && level.finalTest.onFail === 'review';
-  return { id: level.id, status, missions, test, review: failed ? reviewLessons(journey, level) : [] };
+  return { id: level.id, status, missions, test, review: failed ? reviewLessons(journey, level, p.profile) : [] };
 }
 
 export function journeyState(journey: Journey, progress: Progress): JourneyState {

@@ -1,7 +1,7 @@
 // Level final test: scoring, pass or fail, and what happens after a fail. Pure functions.
 import type { Journey, Progress } from '../shared/types';
 import { awardBadges } from './rules';
-import { reviewLessons, shownIds } from './unlock';
+import { reviewLessons, visibleIds } from './unlock';
 
 export { reviewLessons };
 
@@ -18,7 +18,9 @@ export interface LevelTestResult { levelId: string; score: number; passed: boole
 export function applyLevelTest(progress: Progress, journey: Journey, missionId: string): { progress: Progress; result: LevelTestResult | null } {
   const level = journey.levels.find((l) => l.finalTest.missionIds.includes(missionId));
   if (!level || progress.levelResults[level.id]?.passed) return { progress, result: null };
-  const tests = shownIds(journey, level.finalTest.missionIds);
+  // Only the test missions this leader sees count (personalization, #19).
+  const tests = visibleIds(journey, level.finalTest.missionIds, progress.profile);
+  if (!tests.length) return { progress, result: null };
   if (!tests.every((id) => id in progress.completed)) return { progress, result: null };
 
   const score = Math.round((tests.reduce((sum, id) => sum + (progress.completed[id].score ?? 1), 0) / tests.length) * 100) / 100;
@@ -29,7 +31,7 @@ export function applyLevelTest(progress: Progress, journey: Journey, missionId: 
 
   if (passed) return { progress: awardBadges({ ...progress, levelResults }, journey), result };
 
-  const clear = new Set([...tests, ...(level.finalTest.onFail === 'review' ? reviewLessons(journey, level) : [])]);
+  const clear = new Set([...tests, ...(level.finalTest.onFail === 'review' ? reviewLessons(journey, level, progress.profile) : [])]);
   const completed = Object.fromEntries(Object.entries(progress.completed).filter(([id]) => !clear.has(id)));
   return { progress: { ...progress, completed, levelResults }, result };
 }

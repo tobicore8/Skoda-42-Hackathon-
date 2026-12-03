@@ -44,7 +44,7 @@ function loadJourney(file: string, id: string): Journey | null {
   }
   // The admin API refuses such a journey; a hand-edited file only gets a warning so it still loads.
   const stuck = levelsWithoutTest(result.data);
-  if (stuck.length) console.warn(`Journey ${file}: the final test of level ${stuck.join(', ')} has no shown mission, so leaders can never pass it.`);
+  if (stuck.length) console.warn(`Journey ${file}: the final test of level ${stuck.join(', ')} has no shown mission for some profile, so those leaders can never pass it.`);
   return result.data;
 }
 

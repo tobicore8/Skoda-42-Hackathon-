@@ -71,3 +71,24 @@ describe('applyLevelTest', () => {
     expect(applyLevelTest(passed, journey, 't2').result).toBeNull();
   });
 });
+
+describe('level test and personalization', () => {
+  const production = { environment: ['production' as const] };
+  const journey = JourneySchema.parse({
+    id: 'j', title: l('J'),
+    levels: [{ id: 'l1', title: l('L1'), missionIds: ['a', 'p'], finalTest: { missionIds: ['t1', 'tp'], passScore: 0.7, onFail: 'review' } }],
+    missions: [article('a', 'hr'), { ...article('p', 'hr'), audience: production }, article('t1', 'hr'), { ...article('tp', 'hr'), audience: production }],
+  });
+  const office = (ids: string[], scores: Record<string, number> = {}): Progress => ({ ...done(ids, scores), profile: { experience: 'first', environment: 'office' } });
+
+  it('scores only the test missions the leader can see', () => {
+    const { result } = applyLevelTest(office(['a', 't1']), journey, 't1');
+    expect(result).toMatchObject({ passed: true, score: 1 });
+  });
+
+  it('reviews only lessons the leader can see', () => {
+    expect(reviewLessons(journey, journey.levels[0], { experience: 'first', environment: 'office' })).toEqual(['a']);
+    const failed = applyLevelTest(office(['a', 't1'], { t1: 0.2 }), journey, 't1');
+    expect(journeyState(journey, failed.progress).levels[0].review).toEqual(['a']);
+  });
+});
