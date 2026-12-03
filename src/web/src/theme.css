@@ -218,7 +218,9 @@ h2 { font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; color: var(--e
 .admin-layout { display: grid; gap: var(--space); }
 @media (min-width: 900px) { .admin-layout { grid-template-columns: 1fr 1fr; } }
 .admin .row { align-items: center; }
-.admin select, .admin input:not([type='checkbox']), .admin textarea { font: inherit; padding: 0.35rem 0.5rem; border: 1px solid var(--grey); border-radius: var(--radius-field); max-width: 100%; }
+/* Admin form fields (DESIGN.md 5.12): --surface-2 fill, grey border, 4 px corners, 44 px high; focus adds the green border and the ring. */
+.admin select, .admin input:not([type='checkbox']):not([type='radio']), .admin textarea { font-family: inherit; font-size: 1rem; font-weight: 400; min-height: 44px; padding: var(--space-1) 12px; border: 1px solid var(--grey); border-radius: var(--radius-field); background: var(--surface-2); color: var(--black); max-width: 100%; }
+.admin textarea { line-height: 1.5rem; }
 .admin-list { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; flex-direction: column; gap: 1px; }
 .admin-row { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.4rem 0.6rem; background: var(--surface); }
 .admin-row:nth-child(even) { background: var(--surface-2); }
@@ -230,8 +232,10 @@ h2 { font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; color: var(--e
 .mission-form fieldset, .fields fieldset { border: 1px solid var(--grey-light); border-radius: var(--radius); display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
 .l10n { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .l10n legend { grid-column: 1 / -1; }
-.l10n label { display: flex; flex-direction: column; font-weight: 600; min-width: 0; }
-.line { display: flex; flex-direction: column; font-weight: 600; gap: 0.2rem; }
+/* Labels above the field, body-sm bold (DESIGN.md 5.12). */
+.l10n label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: .875rem; line-height: 1.25rem; font-weight: 700; }
+.line { display: flex; flex-direction: column; gap: 4px; font-size: .875rem; line-height: 1.25rem; font-weight: 700; }
+.mission-form legend, .fields legend { font-size: .875rem; font-weight: 700; color: var(--emerald); }
 .list-item { display: flex; gap: 0.5rem; align-items: flex-start; }
 .list-item > :first-child { flex: 1; min-width: 0; }
 .admin-footer { margin-top: var(--space); position: sticky; bottom: 0; background: var(--white); border-top: 1px solid var(--grey-light); padding: 0.5rem 0; }
@@ -353,10 +357,9 @@ ol.hr-list li > :last-child { float: right; font-weight: 700; margin-left: 1rem;
 .hr-content { display: grid; gap: var(--space); }
 @media (min-width: 800px) { .hr-content { grid-template-columns: repeat(3, 1fr); } }
 .hr-table-wrap { overflow-x: auto; }
-.hr-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-.hr-table th, .hr-table td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--color-bg); white-space: nowrap; }
-.hr-table thead th { border-bottom: 2px solid var(--color-emerald); }
-.hr-table tr.is-stuck th[scope='row'] { box-shadow: inset 4px 0 0 var(--color-emerald); }
+.hr-table { font-size: 0.95rem; }
+.hr-table th, .hr-table td { text-align: left; white-space: nowrap; }
+.hr-table tr.is-stuck th[scope='row'] { box-shadow: inset 4px 0 0 var(--emerald); }
 .hr-kpis { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 1.25rem 0 0; font-size: 1.05rem; }
 .hr-kpis strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; margin-right: 0.25rem; }
 .hr-list li > :first-child { min-width: 0; flex: 1 1 12rem; }
@@ -373,11 +376,8 @@ ol.hr-list li > :last-child { float: right; font-weight: 700; margin-left: 1rem;
 .mgmt .notice { margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .table-wrap { overflow-x: auto; }
-.mgmt table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-.mgmt th, .mgmt td { text-align: right; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--color-line); }
+.mgmt th, .mgmt td { text-align: right; }
 .mgmt th:first-child, .mgmt thead th:first-child { text-align: left; }
-.mgmt thead th { font-weight: 700; }
-.mgmt tbody th { font-weight: 400; }
 .bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .bars li { display: grid; grid-template-columns: 9rem 1fr 3.5rem; gap: 0.5rem; align-items: center; }
 .bar-track { height: 8px; background: var(--grey-light); border-radius: var(--radius); overflow: hidden; }
@@ -406,3 +406,12 @@ ol.hr-list li > :last-child { float: right; font-weight: 700; margin-left: 1rem;
 .empty-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; margin: var(--space) 0; }
 @keyframes illustration-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .illustration { animation: none; } }
+
+/* Tables (DESIGN.md 5.7): emerald header row with white bold text, rows alternate --surface and --surface-2
+   with a 1 px white gap, first column bold emerald. Square corners, no borders. */
+.hr-table, .mgmt table { width: 100%; border-collapse: separate; border-spacing: 0 1px; font-variant-numeric: tabular-nums; }
+.hr-table :is(th, td), .mgmt table :is(th, td) { padding: var(--space-1) 12px; border: 0; }
+.hr-table thead th, .mgmt table thead th { background: var(--emerald); color: var(--white); font-weight: 700; }
+.hr-table tbody tr > *, .mgmt table tbody tr > * { background: var(--surface); }
+.hr-table tbody tr:nth-child(even) > *, .mgmt table tbody tr:nth-child(even) > * { background: var(--surface-2); }
+.hr-table tbody tr > :first-child, .mgmt table tbody tr > :first-child { font-weight: 700; color: var(--emerald); }
