@@ -141,4 +141,13 @@ describe('sources, draft status and AI origin (#40)', () => {
     const event = { type: 'assistant_asked', userId: 'u1', at: new Date().toISOString(), payload };
     expect(AppEventSchema.safeParse(event).success).toBe(false);
   });
+
+  it('accepts an assistant_no_answer event with a short topic only', () => {
+    const event = (payload: unknown) => ({ type: 'assistant_no_answer', userId: 'u1', at: new Date().toISOString(), payload });
+    expect(AppEventSchema.safeParse(event({ topic: 'shift handover' })).success).toBe(true);
+    expect(AppEventSchema.safeParse(event({ topic: 'x'.repeat(61) })).success).toBe(false);
+    expect(AppEventSchema.safeParse(event({ topic: '' })).success).toBe(false);
+    expect(AppEventSchema.safeParse(event({ topic: 'shift handover', question: 'my own words' })).success).toBe(false);
+    expect(AppEventSchema.safeParse(event(undefined)).success).toBe(false);
+  });
 });

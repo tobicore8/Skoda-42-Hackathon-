@@ -38,6 +38,8 @@ export function Minigame({ mission, onComplete, saving }: RendererProps<'minigam
     ? ''
     : t(isCorrect(config, lastPlacement, placements[lastPlacement]) ? 'minigame.correct' : 'minigame.incorrect');
 
+  if (items.length < 2) return <p className="notice">{t('minigame.incomplete')}</p>;
+
   return (
     <div className="minigame">
       <p>{l10n(config.prompt)}</p>

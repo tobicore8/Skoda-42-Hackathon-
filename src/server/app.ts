@@ -2,18 +2,23 @@
 // journeys (admin can create and replace), progress, events, notes and the assistant.
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { applyLevelTest } from '../engine/levelTest';
 import { applyCompletion } from '../engine/rules';
-import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
+import { emptyProgress, journeyState, leaderView, levelsWithoutTest, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
 import type { AppEvent, Role } from '../shared/types';
+import { buildManagement } from './management';
+import { canConfirm, currentCode, findByCode, qrPayload, verifyQr } from './meeting';
 import { answerQuestion, RateLimiter } from './assistant';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
-import type { LlmConfig } from './llm';
+import { buildDraft, DRAFT_TYPES, PROMPT_FILE as BUILDER_PROMPT_FILE } from './drafts';
+import { oneSentence, type LlmConfig } from './llm';
+import { missingTopics, normalizeTopic } from './missingTopics';
 import { buildIndex, loadKnowledge, type KnowledgeIndex } from './retrieval';
 import {
-  appendEvent, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeNote, writeProgress,
+  appendEvent, readAllProgress, readEvents, isMeetingVerified, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeNote, writeProgress,
 } from './storage';
 
 export interface AssistantOptions {
@@ -24,7 +29,7 @@ export interface AssistantOptions {
   rateLimit?: { max: number; windowMs: number };
 }
 export interface AppOptions {
-  journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string;
+  journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string; eventsFile?: string; meetingsFile?: string;
   assistant: AssistantOptions;
 }
 
@@ -52,6 +57,17 @@ const EventBody = z.object({
   payload: z.record(z.string(), z.unknown()).optional(),
 });
 
+const VerifyBody = z.object({
+  journeyId: z.string().min(1),
+  missionId: z.string().min(1),
+  scanned: z.string().max(200).optional(),
+  code: z.string().max(10).optional(),
+}).refine((b) => (b.scanned === undefined) !== (b.code === undefined), 'send either scanned or code');
+const ProfileBody = z.object({
+  experience: z.enum(['first', 'experienced']),
+  environment: z.enum(['office', 'production']),
+});
+
 export type AuthedRequest = Request & { auth?: TokenPayload };
 
 /** Middleware: rejects requests without a valid token. Pass roles to also restrict by role. */
@@ -65,6 +81,14 @@ export const requireAuth = (secret: string, ...roles: Role[]) =>
     next();
   };
 
+const DraftBody = z.object({
+  sourceId: z.string().min(1),
+  type: z.enum(DRAFT_TYPES),
+  sentenceIndex: z.number().int().min(0).optional(),
+  // A typed fact may be pasted organizer text, so it gets the same one-sentence limit as an excerpt.
+  fact: z.string().trim().min(10).max(300).refine((f) => oneSentence(f) === f, 'The fact must be one sentence.').optional(),
+}).refine((b) => (b.sentenceIndex === undefined) !== (b.fact === undefined), 'Give sentenceIndex or fact, not both.');
+
 const MAX_NOTE_CHARS = 5000;
 const ACTION_NOTE_MIN_CHARS = 10;
 
@@ -72,6 +96,7 @@ export function createApp({
   journeysDir, usersFile, progressFile, secret, assistant,
   notesFile = join(dirname(progressFile), 'notes.json'),
   eventsFile = join(dirname(progressFile), 'events.jsonl'),
+  meetingsFile = join(dirname(progressFile), 'meetings.json'),
 }: AppOptions) {
   const app = express();
   app.use(express.json({ limit: '1mb' })); // journeys are larger than the 100 kB default
@@ -99,31 +124,42 @@ export function createApp({
     res.json(toPublicUser(user));
   });
 
-  app.get('/api/journeys', (_req, res) => {
+  app.get('/api/journeys', auth(), (_req, res) => {
     res.json(listJourneys(journeysDir).map(({ id, title, audience }) => ({ id, title, audience })));
   });
 
-  app.get('/api/journeys/:id', (req, res) => {
-    const journey = readJourney(journeysDir, req.params.id);
+  app.get('/api/journeys/:id', auth(), (req: AuthedRequest, res) => {
+    const journey = readJourney(journeysDir, String(req.params.id));
     if (!journey) return void res.status(404).json({ error: 'not_found' });
-    res.json(journey);
+    // Only content editors see drafts and hidden missions (and the answers of draft quizzes).
+    res.json(['admin', 'hr'].includes(req.auth!.role) ? journey : leaderView(journey));
   });
 
   // Validates a journey body. Sends 400 with a readable message and returns null when it is invalid.
   const parseJourney = (body: unknown, res: Response) => {
     const result = JourneySchema.safeParse(body);
-    if (result.success) return result.data;
-    res.status(400).json({ error: 'invalid_journey', message: z.prettifyError(result.error), issues: result.error.issues });
-    return null;
+    if (!result.success) {
+      res.status(400).json({ error: 'invalid_journey', message: z.prettifyError(result.error), issues: result.error.issues });
+      return null;
+    }
+    const stuck = levelsWithoutTest(result.data);
+    if (stuck.length) {
+      res.status(400).json({
+        error: 'level_without_test',
+        message: `The final test of level ${stuck.join(', ')} has no published, visible mission, so leaders could never pass it.`,
+      });
+      return null;
+    }
+    return result.data;
   };
 
   app.post('/api/journeys', auth('admin'), (req, res) => {
     const journey = parseJourney(req.body, res);
     if (!journey) return;
     const file = journeyPath(journeysDir, journey.id);
-    if (!file) return void res.status(400).json({ error: 'invalid_id', message: 'Use lowercase letters, digits and dashes.' });
-    // Ids live inside the files, so a file with another name may already use this id.
-    if (existsSync(file) || listJourneys(journeysDir).some((j) => j.id === journey.id)) {
+    if (!file) return void res.status(400).json({ error: 'invalid_id', message: 'Use 1-64 lowercase letters, digits and dashes, starting with a letter or digit.' });
+    // Files whose id differs from their name are ignored (see storage), so the file name is enough.
+    if (existsSync(file)) {
       return void res.status(409).json({ error: 'journey_exists' });
     }
     writeJourney(journeysDir, journey);
@@ -145,14 +181,25 @@ export function createApp({
     readProgress(progressFile, userId, journeyId) ?? emptyProgress(userId, journeyId);
 
   // Progress of the signed-in user, plus the computed unlock state so the client does not repeat the rules.
-  app.get('/api/progress/:journeyId', auth(), (req: AuthedRequest, res) => {
+  app.get('/api/progress/:journeyId', auth('leader'), (req: AuthedRequest, res) => {
     const journey = readJourney(journeysDir, String(req.params.journeyId));
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     const progress = progressOf(req.auth!.sub, journey.id);
-    res.json({ progress, state: journeyState(journey, progress) });
+    res.json({ progress, state: journeyState(journey, progress), profileSet: readProgress(progressFile, req.auth!.sub, journey.id) !== null });
   });
 
-  app.post('/api/progress/complete', auth(), (req: AuthedRequest, res) => {
+  // Answers of the onboarding questions. The path is filtered by them, see engine/audience.ts.
+  app.put('/api/profile/:journeyId', auth('leader'), (req: AuthedRequest, res) => {
+    const body = ProfileBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
+    const journey = readJourney(journeysDir, String(req.params.journeyId));
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const progress = { ...progressOf(req.auth!.sub, journey.id), profile: body.data };
+    writeProgress(progressFile, progress);
+    res.json({ progress, state: journeyState(journey, progress), profileSet: true });
+  });
+
+  app.post('/api/progress/complete', auth('leader'), (req: AuthedRequest, res) => {
     const body = CompleteBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     const { journeyId, missionId, ...result } = body.data;
@@ -163,16 +210,61 @@ export function createApp({
     if (status === 'unknown' || status === 'hidden') return void res.status(404).json({ error: 'not_found' });
     if (status === 'locked') return void res.status(409).json({ error: 'mission_locked' });
     const mission = journey.missions.find((m) => m.id === missionId)!;
-    const progress = applyCompletion(before, journey, mission, result);
+    // A real meeting counts only after the other person was confirmed by QR code or code.
+    if (mission.type === 'meeting' && !isMeetingVerified(meetingsFile, req.auth!.sub, journey.id, missionId)) {
+      return void res.status(403).json({ error: 'meeting_not_verified' });
+    }
+    const completed = applyCompletion(before, journey, mission, result);
+    const { progress, result: levelResult } = applyLevelTest(completed, journey, missionId);
     writeProgress(progressFile, progress);
     const userId = req.auth!.sub;
     log({ type: 'mission_completed', userId, missionId, payload: { seconds: result.seconds, ...(result.score === undefined ? {} : { score: result.score }) } });
     if (result.rating !== undefined) log({ type: 'rating', userId, missionId, payload: { rating: result.rating } });
-    res.json({ progress, state: journeyState(journey, progress) });
+    if (levelResult) {
+      log({ type: levelResult.passed ? 'level_passed' : 'level_failed', userId, levelId: levelResult.levelId, payload: { score: levelResult.score, attempts: levelResult.attempts } });
+    }
+    res.json({ progress, state: journeyState(journey, progress), levelResult });
+  });
+
+  // Own QR payload and 6-digit code, shown on the profile so the other person can confirm a meeting.
+  app.get('/api/meeting/token', auth(), (req: AuthedRequest, res) => {
+    res.json({ qr: qrPayload(req.auth!.sub, secret), ...currentCode(req.auth!.sub, secret) });
+  });
+
+  // The leader scanned the other person's QR code or typed their code. Checks who it is and that they may confirm.
+  // 10 tries a minute per leader, so nobody can guess a 6-digit code.
+  const meetingLimiter = new RateLimiter(10, 60_000);
+  app.post('/api/meeting/verify', auth('leader'), (req: AuthedRequest, res) => {
+    if (!meetingLimiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
+    const body = VerifyBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body' });
+    const { journeyId, missionId, scanned, code } = body.data;
+    const mission = readJourney(journeysDir, journeyId)?.missions.find((m) => m.id === missionId);
+    if (mission?.type !== 'meeting') return void res.status(404).json({ error: 'not_found' });
+    const me = { id: req.auth!.sub };
+    const users = readUsers(usersFile);
+    const other = scanned !== undefined
+      ? users.find((u) => u.id === verifyQr(scanned, secret))
+      : findByCode(code!, users.filter((u) => canConfirm(mission.config.withRole, me, u)), secret);
+    if (!other) return void res.status(400).json({ error: 'invalid_code' });
+    if (!canConfirm(mission.config.withRole, me, other)) return void res.status(403).json({ error: 'wrong_person' });
+    writeMeeting(meetingsFile, me.id, journeyId, missionId, other.id);
+    log({ type: 'meeting_verified', userId: me.id, missionId, payload: { withRole: mission.config.withRole, withUserId: other.id } });
+    res.json({ ok: true, with: other.displayName });
+  });
+
+  // Aggregates for managers: per unit, no names, small units merged or hidden (see management.ts).
+  app.get('/api/dashboard/management', auth('manager'), (req, res) => {
+    const journeys = listJourneys(journeysDir).sort((a, b) => b.levels.length - a.levels.length);
+    const journey = (typeof req.query.journeyId === 'string' ? journeys.find((j) => j.id === req.query.journeyId) : journeys[0]);
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const events = readEvents(eventsFile);
+    const now = Math.max(Date.now(), ...events.map((e) => Date.parse(e.at)));
+    res.json(buildManagement(journey, readUsers(usersFile), readAllProgress(progressFile), events, now));
   });
 
   // Analytics events from the web app. The user id and time always come from the server.
-  app.post('/api/events', auth(), (req: AuthedRequest, res) => {
+  app.post('/api/events', auth('leader'), (req: AuthedRequest, res) => {
     const body = EventBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     const event = { ...body.data, userId: req.auth!.sub, at: new Date().toISOString() };
@@ -189,12 +281,12 @@ export function createApp({
     return mission?.type === 'reflect' || mission?.type === 'action' ? mission : null;
   };
 
-  app.get('/api/notes/:journeyId/:missionId', auth(), (req: AuthedRequest, res) => {
+  app.get('/api/notes/:journeyId/:missionId', auth('leader'), (req: AuthedRequest, res) => {
     const { journeyId, missionId } = req.params as Record<string, string>;
     res.json({ text: readNote(notesFile, req.auth!.sub, journeyId, missionId) ?? '' });
   });
 
-  app.put('/api/notes/:journeyId/:missionId', auth(), (req: AuthedRequest, res) => {
+  app.put('/api/notes/:journeyId/:missionId', auth('leader'), (req: AuthedRequest, res) => {
     const { journeyId, missionId } = req.params as Record<string, string>;
     const mission = noteMission(journeyId, missionId);
     if (!mission) return void res.status(404).json({ error: 'not_found' });
@@ -215,18 +307,64 @@ export function createApp({
   const limit = assistant.rateLimit ?? { max: 10, windowMs: 60_000 };
   const limiter = new RateLimiter(limit.max, limit.windowMs);
 
-  // The question is never logged or stored here: it can contain personal details.
+  // Source labels for missions and AI answers (#43). Labels only: the organizer text stays on the server.
+  app.get('/api/sources', auth(), (_req, res) => {
+    try {
+      res.json(Object.fromEntries(knowledgeIndex().chunks.map((c) => [c.id, c.label])));
+    } catch {
+      // A broken knowledge.json: missions show the bare ids. A missing one gives an empty index.
+      console.warn(`Cannot read ${assistant.knowledgeFile}. Run: make ingest`);
+      res.json({});
+    }
+  });
+
+  // The question itself is never logged: it can contain personal details. Only when there is no answer,
+  // its normalized topic (no stop words, max 60 characters) is logged, so HR can see what the material misses (#79).
   app.post('/api/assistant', auth(), async (req: AuthedRequest, res) => {
     const body = AskBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     if (!limiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
-    res.json(await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system }));
+    const answer = await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system });
+    const topic = answer.mode === 'none' ? normalizeTopic(body.data.question) : '';
+    if (topic) log({ type: 'assistant_no_answer', userId: req.auth!.sub, payload: { topic } });
+    res.json(answer);
+  });
+
+  // Topics the assistant could not answer, asked by at least 2 different people. No user ids.
+  app.get('/api/hr/missing-topics', auth('hr', 'admin'), (_req, res) => {
+    res.json(missingTopics(readEvents(eventsFile)));
+  });
+
+  // AI mission builder (#41). Source sentences stay on this server; Gemini gets one sentence per request.
+  const builderPrompt = readFileSync(BUILDER_PROMPT_FILE, 'utf8');
+  const draftLimiter = new RateLimiter(limit.max, limit.windowMs);
+
+  app.get('/api/admin/sources', auth('admin', 'hr'), (_req, res) => {
+    res.json(knowledgeIndex().chunks.map(({ id, label, sentences }) => ({ id, label, sentences })));
+  });
+
+  app.post('/api/admin/drafts', auth('admin', 'hr'), async (req: AuthedRequest, res) => {
+    const body = DraftBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', message: z.prettifyError(body.error) });
+    const chunk = knowledgeIndex().chunks.find((c) => c.id === body.data.sourceId);
+    if (!chunk || (body.data.sentenceIndex ?? -1) >= chunk.sentences.length) return void res.status(404).json({ error: 'not_found' });
+    if (!draftLimiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
+    res.json(await buildDraft({ chunk, ...body.data }, assistant.llm, builderPrompt));
   });
 
   // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.
-  app.use((error: { status?: number }, _req: Request, res: Response, next: NextFunction) => {
-    if (res.headersSent || !error.status || error.status >= 500) return next(error);
+  app.use((error: { status?: number } | null | undefined, _req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent || !error?.status || error.status >= 500) return next(error);
     res.status(error.status).json({ error: 'bad_request' });
+  });
+
+  // Anything else: log it and answer with JSON, never Express's HTML page with a stack trace.
+  app.use((error: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) return next(error);
+    // A JSON parse error message quotes the file it read (for example users.json with password hashes): log its name only.
+    const detail = !(error instanceof Error) ? 'unknown' : error instanceof SyntaxError ? error.name : error.stack;
+    console.error(`Internal error on ${req.method} ${req.path}: ${detail}`);
+    res.status(500).json({ error: 'internal_error' });
   });
 
   return app;
