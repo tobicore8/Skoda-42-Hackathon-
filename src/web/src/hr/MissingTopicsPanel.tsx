@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { MissingTopic } from '../../../server/missingTopics';
 import { fetchMissingTopics } from '../api';
 import { useT } from '../i18n';
+import { formatHrDate } from './hrTypes';
 
 export function MissingTopicsPanel({ onCreate }: { onCreate?: (topic: string) => void }) {
   const { t, locale } = useT();
@@ -11,30 +12,65 @@ export function MissingTopicsPanel({ onCreate }: { onCreate?: (topic: string) =>
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    fetchMissingTopics().then(setTopics).catch(() => setFailed(true));
+    let ignore = false;
+    fetchMissingTopics()
+      .then((res) => { if (!ignore) setTopics(res); })
+      .catch(() => { if (!ignore) setFailed(true); });
+    return () => { ignore = true; };
   }, []);
 
   return (
-    <section className="missing-topics" aria-labelledby="missing-topics-title">
+    <section
+      id="hr-section-topics"
+      className="missing-topics"
+      style={{ scrollMarginTop: '84px' }}
+      aria-labelledby="missing-topics-title"
+    >
       <h2 id="missing-topics-title">{t('missingTopics.title')}</h2>
       <p className="muted">{t('missingTopics.intro')}</p>
       {failed && <p className="error" role="alert">{t('missingTopics.failed')}</p>}
-      {topics?.length === 0 && <p>{t('missingTopics.empty')}</p>}
+      {topics?.length === 0 && (
+        <p className="hr-empty-calm muted" role="status">
+          {t('missingTopics.empty')}
+        </p>
+      )}
       {!!topics?.length && (
         <ul className="missing-topics-list">
-          {topics.map(({ topic, count, lastAsked }) => (
-            <li key={topic}>
-              <div>
-                <strong>{topic}</strong>
-                <span className="muted">
-                  {t('missingTopics.asked').replace('{n}', String(count)).replace('{date}', new Date(lastAsked).toLocaleDateString(locale))}
+          {topics.map(({ topic, count, lastAsked }) => {
+            const formattedDate = formatHrDate(lastAsked, locale, '');
+            const askedSummary = t('missingTopics.asked')
+              .replace('{n}', String(count))
+              .replace('{date}', formattedDate);
+
+            return (
+              <li key={topic}>
+                <div>
+                  <strong>{topic}</strong>
+                  <span className="muted" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    {askedSummary}
+                  </span>
+                </div>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                  <span
+                    className="hr-ranked-count"
+                    style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, whiteSpace: 'nowrap' }}
+                    aria-hidden="true"
+                  >
+                    {count}×
+                  </span>
+                  {onCreate && (
+                    <button
+                      type="button"
+                      className="button small"
+                      onClick={() => onCreate(topic)}
+                    >
+                      {t('missingTopics.create')}
+                    </button>
+                  )}
                 </span>
-              </div>
-              {onCreate && (
-                <button type="button" className="button small" onClick={() => onCreate(topic)}>{t('missingTopics.create')}</button>
-              )}
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

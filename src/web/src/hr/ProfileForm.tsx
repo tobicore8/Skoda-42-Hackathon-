@@ -1,8 +1,9 @@
 // HR sets a leader's experience and work environment (#19). The path is filtered by it (engine/audience.ts).
 // Leaders are not asked: the profile comes with their account.
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import type { Progress } from '../../../shared/types';
 import { useT, type MessageKey } from '../i18n';
+import { triggerParticleBurst, usePrefersReducedMotion } from './hrMotion';
 
 type Profile = Progress['profile'];
 
@@ -15,6 +16,8 @@ const QUESTIONS: { field: keyof Profile; title: MessageKey; options: { value: st
 
 export function ProfileForm({ initial, onSave }: { initial: Profile; onSave: (profile: Profile) => Promise<void> }) {
   const { t } = useT();
+  const reducedMotion = usePrefersReducedMotion();
+  const submitBtnRef = useRef<HTMLButtonElement | null>(null);
   const [profile, setProfile] = useState<Profile>(initial);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -28,6 +31,7 @@ export function ProfileForm({ initial, onSave }: { initial: Profile; onSave: (pr
     try {
       await onSave(profile);
       setSaved(true);
+      triggerParticleBurst(submitBtnRef.current, reducedMotion);
     } catch {
       setFailed(true);
     }
@@ -35,30 +39,52 @@ export function ProfileForm({ initial, onSave }: { initial: Profile; onSave: (pr
   }
 
   return (
-    <form className="profile-form" onSubmit={submit}>
-      <h2>{t('profile.title')}</h2>
-      <p className="muted">{t('profile.hint')}</p>
+    <form className="hr-profile-form" onSubmit={submit}>
+      <div className="hr-profile-head">
+        <h3>{t('profile.title')}</h3>
+        <p className="muted">{t('profile.hint')}</p>
+      </div>
       {QUESTIONS.map((q) => (
-        <fieldset key={q.field}>
+        <fieldset key={q.field} className="hr-profile-fieldset">
           <legend>{t(q.title)}</legend>
-          {q.options.map((o) => (
-            <label key={o.value} className="check">
-              <input
-                type="radio"
-                name={`profile-${q.field}`}
-                value={o.value}
-                checked={profile[q.field] === o.value}
-                onChange={() => setProfile({ ...profile, [q.field]: o.value })}
-              />
-              {t(o.label)}
-            </label>
-          ))}
+          <div className="hr-radio-grid">
+            {q.options.map((o) => {
+              const checked = profile[q.field] === o.value;
+              return (
+                <label key={o.value} className={`hr-radio-card${checked ? ' is-checked' : ''}`}>
+                  <input
+                    type="radio"
+                    name={`profile-${q.field}`}
+                    value={o.value}
+                    checked={checked}
+                    onChange={() => {
+                      setProfile({ ...profile, [q.field]: o.value });
+                      setSaved(false);
+                      setFailed(false);
+                    }}
+                  />
+                  <span>{t(o.label)}</span>
+                </label>
+              );
+            })}
+          </div>
         </fieldset>
       ))}
-      {failed && <p className="error" role="alert">{t('profile.failed')}</p>}
-      {saved && <p role="status">{t('profile.saved')}</p>}
-      <div className="row">
-        <button type="submit" className="button" disabled={busy}>{t('profile.save')}</button>
+      {failed && (
+        <p className="hr-alert-banner" role="alert" style={{ marginBottom: 0 }}>
+          {t('profile.failed')}
+        </p>
+      )}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+        <button ref={submitBtnRef} type="submit" className="hr-btn-primary" disabled={busy}>
+          {t('profile.save')}
+        </button>
+        {saved && (
+          <span className="hr-status-pill is-finished" role="status">
+            <span className="hr-status-dot" aria-hidden="true" />
+            <span>{t('profile.saved')}</span>
+          </span>
+        )}
       </div>
     </form>
   );

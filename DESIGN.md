@@ -7,7 +7,7 @@ Version 2 (3 Dec 2026). Two sources:
 
 Rule of precedence: **brand surfaces follow the deck, interactive controls and accessibility follow Flow.** Where neither says anything, the rule is our extension in the same spirit, marked **[ext]**. Rules taken from Flow are marked **[flow]**. Every colour pair used for text or controls below was measured against WCAG 2.2 (section 2.3).
 
-> **For Claude Code:** treat this file as the source of truth for all UI work. Use only the tokens defined here: no ad-hoc hex values, no extra colours, no radii other than those in section 4. If a component isn't covered, compose it from the existing tokens and components and stay flat, green-on-dark / dark-on-light.
+> **For Claude Code:** treat this file as the source of truth for all UI work. Use only the tokens defined here: no ad-hoc hex values, no extra colours, no radii other than those in section 4. The HR dashboard has its own layout but the same tokens (section 10). If a component isn't covered, compose it from the existing tokens and components and stay flat, green-on-dark / dark-on-light.
 
 > **Licence note:** the Flow package and the SKODA Next font files are licensed only for Škoda products (SKODA AUTO Library EULA). Never install, copy or commit them in this public repo. We only reuse colour values and rules, which are documented here.
 
@@ -289,3 +289,18 @@ That is 5–6 illustrations in total. Never inside a lesson, quiz or form, where
 - Mix in other greens (framework green scales, #00FF…).
 - Load fonts from a CDN, or commit the Flow package or SKODA Next font files.
 - Put illustrations inside lessons, quizzes or forms, or give people faces, real names or Škoda logos.
+
+---
+
+## 10. HR dashboard layout [ext]
+
+The HR dashboard (`.hr-cockpit`, plus its drawer and burst overlays) is a dense working screen, so it gets its own **layout**: a collapsible sidebar, a sticky top bar, a "needs a nudge" list, a sortable cohort table and a leader detail drawer. Its **look follows sections 1–9**: the `--hr-*` variables in `src/web/src/hr/hrCockpit.css` map to the tokens above (Inter, `--surface` canvas, white cards, square corners, electric-green pill buttons, emerald headings).
+
+Two additions, only inside the HR dashboard:
+
+- **Numbers in monospace:** `JetBrains Mono` with `tabular-nums` for KPIs, counts, ratios and dates, so columns line up. Self-hosted from a pinned `@fontsource` package (no CDN).
+- **Status labels:** square chips with a dot plus text, never colour alone, in the signal colours of 2.2: finished = `--mint` with emerald text; "needs a nudge" = `--yellow` fill with emerald text and a `--warning` border; "attention" = `--red` text and border on white.
+
+Everything else uses sections 1–9 unchanged: no extra colours, buttons are pills, fields 4 px, all other corners square, every control 44 px high on touch screens.
+
+Motion uses transform and opacity only and respects `prefers-reduced-motion`.
