@@ -84,5 +84,12 @@
   "a11y.skip": "Skip to content",
   "stats.xp": "XP",
   "lang.label": "Language",
-  "error.network": "The server is not reachable. Is make run running?"
+  "error.network": "The server is not reachable. Is make run running?",
+  "quiz.progress": "Question {n} of {total}",
+  "quiz.correct": "Correct!",
+  "quiz.wrong": "Not quite.",
+  "quiz.next": "Next question",
+  "quiz.finish": "Finish quiz",
+  "quiz.tagCorrect": "Right answer",
+  "quiz.tagYours": "Your answer"
 }
