@@ -40,6 +40,13 @@
   "badge.real-meeting": "First real meeting",
   "media.showTranscript": "Show transcript",
   "media.hideTranscript": "Hide transcript",
+  "note.count": "{n} of at least {min} characters",
+  "note.private": "Only you can read this.",
+  "note.submit": "Save and finish",
+  "note.saveFailed": "Your text was not saved. Try again.",
+  "action.noteLabel": "What did you do? Write a short note as proof.",
+  "action.checkbox": "I did this",
+  "action.done": "Finish",
   "lang.label": "Language",
   "error.network": "The server is not reachable. Is make run running?"
 }

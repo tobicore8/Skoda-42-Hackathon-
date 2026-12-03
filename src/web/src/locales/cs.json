@@ -40,6 +40,13 @@
   "badge.real-meeting": "První osobní schůzka",
   "media.showTranscript": "Zobrazit přepis",
   "media.hideTranscript": "Skrýt přepis",
+  "note.count": "{n} z alespoň {min} znaků",
+  "note.private": "Text uvidíte jen vy.",
+  "note.submit": "Uložit a dokončit",
+  "note.saveFailed": "Text se neuložil. Zkuste to znovu.",
+  "action.noteLabel": "Co jste udělali? Napište krátkou poznámku jako důkaz.",
+  "action.checkbox": "Udělal(a) jsem to",
+  "action.done": "Dokončit",
   "lang.label": "Jazyk",
   "error.network": "Server není dostupný. Běží make run?"
 }

@@ -110,4 +110,24 @@ describe('progress API', () => {
     expect((await complete(token, { journeyId: 'sample', missionId: 'article-welcome', seconds: -1 })).status).toBe(400);
     expect((await complete(token, { journeyId: 'sample', missionId: 'article-welcome', seconds: 5, score: 2 })).status).toBe(400);
   });
+
+  describe('notes', () => {
+    const tokenOf = async (user: string) => (await (await login(user, 'pw')).json()).token as string;
+    const put = (token: string, id: string, text: string) =>
+      fetch(`${base}/api/notes/sample/${id}`, { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ text }) });
+    const get = (token: string, id: string) =>
+      fetch(`${base}/api/notes/sample/${id}`, { headers: { authorization: `Bearer ${token}` } }).then((r) => r.json());
+
+    it('saves a reflection privately and rejects a too short one', async () => {
+      const leader = await tokenOf('leader');
+      expect((await put(leader, 'reflect-first-month', 'short')).status).toBe(400);
+      expect((await put(leader, 'reflect-first-month', 'x'.repeat(80))).status).toBe(200);
+      expect((await get(leader, 'reflect-first-month')).text).toHaveLength(80);
+      expect((await get(await tokenOf('hr'), 'reflect-first-month')).text).toBe('');
+    });
+
+    it('only accepts notes for reflect and action missions', async () => {
+      expect((await put(await tokenOf('leader'), 'quiz-team-basics', 'x'.repeat(100))).status).toBe(404);
+    });
+  });
 });

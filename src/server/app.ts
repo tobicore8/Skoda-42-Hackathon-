@@ -6,9 +6,10 @@ import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, missionStatus } from '../engine/unlock';
 import type { Role } from '../shared/types';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
-import { listJourneys, readJourney, readProgress, readUsers, toPublicUser, writeProgress } from './storage';
+import { dirname, join } from 'node:path';
+import { listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeNote, writeProgress } from './storage';
 
-export interface AppOptions { journeysDir: string; usersFile: string; progressFile: string; secret: string }
+export interface AppOptions { journeysDir: string; usersFile: string; progressFile: string; secret: string; notesFile?: string }
 
 const CompleteBody = z.object({
   journeyId: z.string().min(1),
@@ -31,7 +32,10 @@ export const requireAuth = (secret: string, ...roles: Role[]) =>
     next();
   };
 
-export function createApp({ journeysDir, usersFile, progressFile, secret }: AppOptions) {
+const MAX_NOTE_CHARS = 5000;
+const ACTION_NOTE_MIN_CHARS = 10;
+
+export function createApp({ journeysDir, usersFile, progressFile, secret, notesFile = join(dirname(progressFile), 'notes.json') }: AppOptions) {
   const app = express();
   app.use(express.json());
 
@@ -91,6 +95,28 @@ export function createApp({ journeysDir, usersFile, progressFile, secret }: AppO
     const progress = applyCompletion(before, journey, mission, result);
     writeProgress(progressFile, progress);
     res.json({ progress, state: journeyState(journey, progress) });
+  });
+
+  // Private notes for reflect missions and action proofs. Each user can only read and write their own.
+  const noteMission = (journeyId: string, missionId: string) => {
+    const mission = readJourney(journeysDir, journeyId)?.missions.find((m) => m.id === missionId);
+    return mission?.type === 'reflect' || mission?.type === 'action' ? mission : null;
+  };
+
+  app.get('/api/notes/:journeyId/:missionId', auth(), (req: AuthedRequest, res) => {
+    const { journeyId, missionId } = req.params as Record<string, string>;
+    res.json({ text: readNote(notesFile, req.auth!.sub, journeyId, missionId) ?? '' });
+  });
+
+  app.put('/api/notes/:journeyId/:missionId', auth(), (req: AuthedRequest, res) => {
+    const { journeyId, missionId } = req.params as Record<string, string>;
+    const mission = noteMission(journeyId, missionId);
+    if (!mission) return void res.status(404).json({ error: 'not_found' });
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+    const minChars = mission.type === 'reflect' ? mission.config.minChars : ACTION_NOTE_MIN_CHARS;
+    if (text.length < minChars || text.length > MAX_NOTE_CHARS) return void res.status(400).json({ error: 'invalid_text' });
+    writeNote(notesFile, req.auth!.sub, journeyId, missionId, text);
+    res.json({ ok: true });
   });
 
   return app;
