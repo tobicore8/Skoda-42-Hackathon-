@@ -42,7 +42,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Boot & Wasser module | Planned | #6 |
 | Journey path view with levels, locks and XP bar | Planned | #7 |
 | Mission runner, completion and unlock logic (mission types without a renderer show 'Mark as done') | Done | #8 |
-| XP, badges and streak engine | Planned | #9 |
+| XP, ranks, badges and day streak (rules and a simple display; XP bar and animations come with #7) | Done | #9 |
 | Quiz renderer | Planned | #11 |
 | Article, video and podcast renderers | Planned | #12 |
 | Reflect and real-life action renderers | Planned | #13 |
@@ -117,7 +117,7 @@ TypeScript everywhere, one npm package.
 
 ```
 src/shared/     Data contract: types.ts and zod schemas.ts. Changes need lead approval.
-src/engine/     Game rules as pure functions, used by server and web: unlock state, recording completions.
+src/engine/     Game rules as pure functions, used by server and web: unlock state, XP, ranks, streak, badges.
 src/server/     Express API: login, journeys, progress. Auth with node:crypto (scrypt, signed tokens).
 src/web/        React + Vite app: login, start page, a plain journey list and the mission runner.
 src/modules/    Self-contained modules, e.g. the Boot & Wasser scenario engine (planned).

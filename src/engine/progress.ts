@@ -1,4 +1,4 @@
-// Recording a finished mission. XP, badges and streaks are added by the game rules in #9.
+// Recording a finished mission. XP, streak and badges are added on top by applyCompletion in rules.ts.
 import type { Completion, Progress } from '../shared/types';
 
 export interface CompletionResult { seconds: number; score?: number; rating?: 1 | -1 }

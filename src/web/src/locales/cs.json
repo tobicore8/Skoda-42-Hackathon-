@@ -30,5 +30,13 @@
   "level.open": "Probíhá",
   "level.test": "Čeká test",
   "level.passed": "Splněno",
+  "stats.line": "{xp} XP · Hodnost {rank} · Dny v řadě: {streak}",
+  "stats.badges": "Odznaky",
+  "badge.first-mission": "První mise",
+  "badge.first-level": "První úroveň splněna",
+  "badge.all-types": "Vyzkoušeny všechny typy misí",
+  "badge.streak-3": "3 dny v řadě",
+  "badge.scenario-survived": "Loď zůstala nad vodou",
+  "badge.real-meeting": "První osobní schůzka",
   "error.network": "Server není dostupný. Běží make run?"
 }

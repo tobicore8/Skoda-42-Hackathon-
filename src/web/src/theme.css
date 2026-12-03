@@ -92,3 +92,6 @@ h2 { font-size: 1.15rem; }
 .mission > * { vertical-align: middle; }
 .mission > :last-child { margin-left: 0.5rem; }
 .mission.locked { color: var(--color-muted); }
+.stats { font-weight: 700; margin: 0 0 0.5rem; }
+.badges { list-style: none; padding: 0; margin: 0 0 var(--space); display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.badges li { background: var(--color-emerald); color: var(--color-electric); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.85rem; }

@@ -85,6 +85,9 @@ describe('progress API', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.progress.completed['article-welcome'].seconds).toBe(30);
+    expect(body.progress.xp).toBe(10);
+    expect(body.progress.badges).toEqual(['first-mission']);
+    expect(body.progress.streakDays).toBe(1);
     expect(body.state.next).toBe('video-why-rest-matters');
     const again = await (await get('/api/progress/sample', token)).json();
     expect(again.progress.completed).toHaveProperty('article-welcome');
