@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { Journey, User } from '../../shared/types';
-import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
+import { clearToken, fetchJourneys, fetchMe, getToken, login, setDevUnlockAll, type SessionUser } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
 import { MissingTopicsPanel } from './hr/MissingTopicsPanel';
@@ -27,7 +27,7 @@ function SkipLink() {
 }
 
 function Screens() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const [checking, setChecking] = useState(Boolean(getToken()));
 
   useEffect(() => {
@@ -40,7 +40,7 @@ function Screens() {
 
   if (checking) return null;
   if (user) {
-    return <Home user={user} onLogout={() => { clearToken(); setUser(null); }} />;
+    return <Home user={user} onUserChange={setUser} onLogout={() => { clearToken(); setUser(null); }} />;
   }
   return (
     <>
@@ -50,7 +50,7 @@ function Screens() {
   );
 }
 
-function Login({ onLogin }: { onLogin: (user: User) => void }) {
+function Login({ onLogin }: { onLogin: (user: SessionUser) => void }) {
   const { t } = useT();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -95,7 +95,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
   );
 }
 
-function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
+function Home({ user, onUserChange, onLogout }: { user: SessionUser; onUserChange: (user: SessionUser) => void; onLogout: () => void }) {
   const { t } = useT();
   const home = roleHome(user.role);
   const [adminOpen, setAdminOpen] = useState(home === 'admin');
@@ -103,6 +103,18 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [hrOpen, setHrOpen] = useState(false);
   const [choosingJourney, setChoosingJourney] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
+  const [togglingUnlock, setTogglingUnlock] = useState(false);
+
+  async function toggleUnlockAll() {
+    if (!user.canUnlockAll || togglingUnlock) return;
+    setTogglingUnlock(true);
+    try {
+      const { unlockAll } = await setDevUnlockAll(!user.unlockAll);
+      onUserChange({ ...user, unlockAll });
+    } finally {
+      setTogglingUnlock(false);
+    }
+  }
 
   return (
     <div className="app-shell">
@@ -113,6 +125,18 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
         </span>
         <div className="header-user">
           <span>{user.displayName} <span className="role-badge">{t(`role.${user.role}`)}</span></span>
+          {user.canUnlockAll && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(user.unlockAll)}
+              className={`button small${user.unlockAll ? '' : ' secondary'}`}
+              disabled={togglingUnlock}
+              onClick={toggleUnlockAll}
+            >
+              {t(user.unlockAll ? 'dev.unlockAllOn' : 'dev.unlockAllOff')}
+            </button>
+          )}
           <LanguageSwitch />
           <button type="button" className="button secondary small" aria-pressed={codeOpen} onClick={() => setCodeOpen((open) => !open)}>{t('meeting.myCode')}</button>
           <button type="button" className="button secondary small" onClick={onLogout}>{t('home.logout')}</button>
@@ -123,7 +147,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
       )}
       {!codeOpen && home === 'journey' && (
         openJourney
-          ? <JourneyScreen journeyId={openJourney} onBack={() => { setOpenJourney(null); setChoosingJourney(true); }} />
+          ? <JourneyScreen journeyId={openJourney} unlockAll={Boolean(user.unlockAll)} onBack={() => { setOpenJourney(null); setChoosingJourney(true); }} />
           : <LeaderHome onOpen={setOpenJourney} autoOpen={!choosingJourney} />
       )}
       {!codeOpen && home === 'hr-dashboard' && <HrScreen role={user.role}><MissingTopicsPanel /></HrScreen>}
@@ -139,11 +163,11 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   );
 }
 
-function JourneyScreen({ journeyId, onBack }: { journeyId: string; onBack: () => void }) {
+function JourneyScreen({ journeyId, unlockAll, onBack }: { journeyId: string; unlockAll: boolean; onBack: () => void }) {
   return (
     <div className="page">
       <main id="main" className="card wide path-card">
-        <JourneyList journeyId={journeyId} onBack={onBack} />
+        <JourneyList journeyId={journeyId} unlockAll={unlockAll} onBack={onBack} />
       </main>
       <AssistantPanel />
     </div>
