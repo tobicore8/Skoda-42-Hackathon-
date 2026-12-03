@@ -1,5 +1,6 @@
 import type { CompletionResult } from '../../engine/progress';
 import type { LevelTestResult } from '../../engine/levelTest';
+import type { AssistantAnswer, AssistantQuestion } from '../../server/assistant';
 import type { JourneyState } from '../../engine/unlock';
 import type { Journey, Progress, User } from '../../shared/types';
 
@@ -49,3 +50,6 @@ export const saveJourney = (journey: Journey) =>
   request<Journey>(`/api/journeys/${encodeURIComponent(journey.id)}`, { method: 'PUT', body: JSON.stringify(journey) });
 export const createJourney = (journey: Journey) =>
   request<Journey>('/api/journeys', { method: 'POST', body: JSON.stringify(journey) });
+
+export const askAssistant = (body: AssistantQuestion) =>
+  request<AssistantAnswer>('/api/assistant', { method: 'POST', body: JSON.stringify(body) });

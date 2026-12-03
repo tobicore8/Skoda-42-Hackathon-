@@ -19,9 +19,12 @@ export function MissionRunner({ mission, journeyId, onComplete, onClose }: Props
   const { t, l10n } = useT();
   const started = useRef(Date.now());
   const [saving, setSaving] = useState(false);
+  const busy = useRef(false); // blocks a double click before the saving state re-renders
   const [failed, setFailed] = useState(false);
 
   async function finish({ score }: RendererResult) {
+    if (busy.current) return;
+    busy.current = true;
     setSaving(true);
     setFailed(false);
     const seconds = Math.round((Date.now() - started.current) / 1000);
@@ -30,6 +33,7 @@ export function MissionRunner({ mission, journeyId, onComplete, onClose }: Props
     } catch {
       setFailed(true);
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   }
@@ -48,7 +52,7 @@ export function MissionRunner({ mission, journeyId, onComplete, onClose }: Props
       <ErrorCard fallback={<p className="error" role="alert">{t('runner.crashed')}</p>}>
         {pick.kind === 'renderer' && (
           <JourneyIdContext.Provider value={journeyId}>
-            <pick.component mission={mission} onComplete={finish} />
+            <pick.component mission={mission} onComplete={finish} saving={saving} />
           </JourneyIdContext.Provider>
         )}
         {pick.kind === 'missing' && (

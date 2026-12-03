@@ -21,6 +21,27 @@ export function reviewLessons(journey: Journey, level: Level): string[] {
   return matching.length ? matching : lessons;
 }
 
+/**
+ * The journey as a leader sees it: hidden missions and drafts removed everywhere, so their content never leaves the server.
+ * A level's lists may end up empty, so the result does not always pass JourneySchema (min 1); do not re-validate it.
+ */
+export function leaderView(journey: Journey): Journey {
+  const shown = new Set(journey.missions.filter(isShown).map((m) => m.id));
+  const keep = (ids: string[]) => ids.filter((id) => shown.has(id));
+  return {
+    ...journey,
+    // Requirements on hidden missions never block (see computeLevel), so dropping them changes no unlock state.
+    missions: journey.missions.filter((m) => shown.has(m.id)).map((m) => (m.requires ? { ...m, requires: keep(m.requires) } : m)),
+    levels: journey.levels.map((l) => ({
+      ...l, missionIds: keep(l.missionIds), finalTest: { ...l.finalTest, missionIds: keep(l.finalTest.missionIds) },
+    })),
+  };
+}
+
+/** Ids of levels whose final test has no shown mission. Such a level can never be passed, so it blocks all later levels. */
+export const levelsWithoutTest = (journey: Journey): string[] =>
+  leaderView(journey).levels.filter((l) => l.finalTest.missionIds.length === 0).map((l) => l.id);
+
 export type MissionStatus = 'unknown' | 'hidden' | 'locked' | 'available' | 'done';
 /** open = lessons to do, test = lessons done and the final test waits, passed = final test passed. */
 export type LevelStatus = 'locked' | 'open' | 'test' | 'passed';

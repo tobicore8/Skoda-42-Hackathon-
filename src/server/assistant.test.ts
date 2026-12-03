@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import { answerQuestion, RateLimiter } from './assistant';
+import type { LlmConfig } from './llm';
+import { buildIndex } from './retrieval';
+import { knowledge } from './test-knowledge';
+
+const index = buildIndex(knowledge);
+const SYSTEM = 'Answer in {{language}}. Reply NO_ANSWER if the sentence does not answer.';
+
+type Body = { input: string; system_instruction: string; response_format?: unknown };
+function fakeLlm(replies: string[]): LlmConfig & { bodies: Body[] } {
+  const bodies: Body[] = [];
+  const fetch = (async (_url: string, init: RequestInit) => {
+    bodies.push(JSON.parse(String(init.body)));
+    const text = replies.shift();
+    if (text === undefined) return new Response('', { status: 503 });
+    return new Response(JSON.stringify({ steps: [{ type: 'model_output', content: [{ type: 'text', text }] }] }), { status: 200 });
+  }) as unknown as typeof globalThis.fetch;
+  return { apiKey: 'k', models: ['m'], fetch, log: () => {}, bodies };
+}
+const noLlm: LlmConfig = { models: ['m'] };
+
+describe('answerQuestion without a key', () => {
+  it('answers with the best passage and its source', async () => {
+    const a = await answerQuestion({ question: 'When do we plan vacation?', locale: 'en' }, { index, llm: noLlm, system: SYSTEM });
+    expect(a.mode).toBe('retrieval');
+    expect(a.answer).toContain('Plan the team vacation in January.');
+    expect(a.sources).toEqual([{ id: 'vacation/slide-2', label: 'Label vacation/slide-2' }]);
+  });
+
+  it('says it has no answer when nothing matches', async () => {
+    const a = await answerQuestion({ question: 'What is the capital of France?', locale: 'en' }, { index, llm: noLlm, system: SYSTEM });
+    expect(a).toEqual({ mode: 'none', answer: null, sources: [], related: [] });
+  });
+});
+
+describe('answerQuestion with Gemini', () => {
+  const terms = (t: string) => JSON.stringify({ terms: t });
+
+  it('sends only the question and one source sentence, and labels the answer as AI', async () => {
+    const llm = fakeLlm(['Approve it by March.']);
+    const a = await answerQuestion({ question: 'By when must the plan be approved?', locale: 'en' }, { index, llm, system: SYSTEM });
+    expect(a).toMatchObject({ mode: 'llm', answer: 'Approve it by March.', sources: [{ id: 'vacation/slide-2' }] });
+    expect(llm.bodies).toHaveLength(1);
+    expect(llm.bodies[0].input).toBe('By when must the plan be approved?\n\nSource sentence: "Approve the plan by March."');
+    expect(llm.bodies[0].input).not.toContain('two weeks');
+    expect(llm.bodies[0].system_instruction).toBe('Answer in English. Reply NO_ANSWER if the sentence does not answer.');
+  });
+
+  it('asks for English search terms when the question alone finds nothing, sending only the question', async () => {
+    const llm = fakeLlm([terms('open position HR business partner'), 'Talk to your HR Business Partner first.']);
+    const a = await answerQuestion({ question: 'Who helps me when I want to hire somebody?', locale: 'en' }, { index, llm, system: SYSTEM });
+    expect(a.sources).toEqual([{ id: 'new-hire/slide-3', label: 'Label new-hire/slide-3' }]);
+    expect(llm.bodies[0]).toMatchObject({ input: 'Who helps me when I want to hire somebody?' });
+    expect(llm.bodies[0].response_format).toBeDefined();
+    expect(llm.bodies[1].input).toContain('Source sentence: "Talk to your HR Business Partner before you open a position."');
+  });
+
+  it('says it has no answer when the search terms cannot be made and the question finds nothing', async () => {
+    const a = await answerQuestion({ question: 'Who helps me when I want to hire somebody?', locale: 'en' }, { index, llm: fakeLlm(['not json']), system: SYSTEM });
+    expect(a.mode).toBe('none');
+  });
+
+  it('always gets search terms for a Czech question, because the material is English, and answers in Czech', async () => {
+    const llm = fakeLlm([terms('plan vacation approve'), 'Schvalte ho do března.']);
+    const a = await answerQuestion({ question: 'Dokdy musím schválit plán?', locale: 'cs' }, { index, llm, system: SYSTEM });
+    expect(a).toMatchObject({ mode: 'llm', answer: 'Schvalte ho do března.', sources: [{ id: 'vacation/slide-2' }] });
+    expect(llm.bodies[0].input).toBe('Dokdy musím schválit plán?');
+    expect(llm.bodies[1].system_instruction).toContain('Czech');
+  });
+
+  it('turns NO_ANSWER into no answer, but keeps the found passages as related', async () => {
+    const a = await answerQuestion({ question: 'How long is the vacation block?', locale: 'en' }, { index, llm: fakeLlm(['NO_ANSWER']), system: SYSTEM });
+    expect(a.mode).toBe('none');
+    expect(a.answer).toBeNull();
+    expect(a.related[0].id).toBe('vacation/slide-2');
+  });
+
+  it('falls back to the passage when Gemini is unavailable', async () => {
+    const a = await answerQuestion({ question: 'When do we plan vacation?', locale: 'en' }, { index, llm: fakeLlm([]), system: SYSTEM });
+    expect(a.mode).toBe('retrieval');
+    expect(a.answer).toContain('Plan the team vacation in January.');
+  });
+
+  it('adds quiz context to the search but not the answer options', async () => {
+    const llm = fakeLlm(['Talk to your HR Business Partner.']);
+    const a = await answerQuestion({ question: 'Who do I ask?', context: 'Who helps you open a new position?', locale: 'en' }, { index, llm, system: SYSTEM });
+    expect(a.sources[0].id).toBe('new-hire/slide-3');
+    expect(llm.bodies[0].input).toContain('Quiz question: Who helps you open a new position?');
+  });
+});
+
+describe('RateLimiter', () => {
+  it('allows max requests per window per user, then blocks until the window passes', () => {
+    const limiter = new RateLimiter(2, 60_000);
+    expect([limiter.allow('u', 0), limiter.allow('u', 1), limiter.allow('u', 2)]).toEqual([true, true, false]);
+    expect(limiter.allow('other', 2)).toBe(true);
+    expect(limiter.allow('u', 60_001)).toBe(true);
+  });
+});

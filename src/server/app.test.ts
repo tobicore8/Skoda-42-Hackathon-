@@ -1,11 +1,12 @@
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app';
 import { buildSeedUsers } from './seed';
 import { readEvents } from './storage';
+import { knowledge } from './test-knowledge';
 
 const usersFile = join(mkdtempSync(join(tmpdir(), 'users-')), 'users.json');
 writeFileSync(usersFile, JSON.stringify(buildSeedUsers({
@@ -20,13 +21,28 @@ const progressFile = join(mkdtempSync(join(tmpdir(), 'progress-')), 'progress.js
 // Copy of the sample journey only, so admin writes in tests never touch config/ and other journeys cannot collide.
 const journeysDir = mkdtempSync(join(tmpdir(), 'journeys-'));
 copyFileSync('config/journeys/sample.json', join(journeysDir, 'sample.json'));
-const server = createApp({ journeysDir, usersFile, progressFile, eventsFile, secret: 'test-secret' }).listen(0);
+// Same journey with one draft quiz and one hidden article, to check what leaders receive.
+const withDrafts = JSON.parse(readFileSync('config/journeys/sample.json', 'utf8'));
+withDrafts.id = 'drafts';
+withDrafts.missions.find((m: { id: string }) => m.id === 'quiz-team-basics').status = 'draft';
+withDrafts.missions.find((m: { id: string }) => m.id === 'article-welcome').hidden = true;
+writeFileSync(join(journeysDir, 'drafts.json'), JSON.stringify(withDrafts));
+const knowledgeFile = join(mkdtempSync(join(tmpdir(), 'knowledge-')), 'knowledge.json');
+writeFileSync(knowledgeFile, JSON.stringify(knowledge));
+const server = createApp({
+  journeysDir, usersFile, progressFile, eventsFile, secret: 'test-secret',
+  assistant: { knowledgeFile, llm: { models: ['m'] }, system: 'Answer in {{language}}.', rateLimit: { max: 3, windowMs: 60_000 } },
+}).listen(0);
 let base = '';
 beforeAll(() => { base = `http://localhost:${(server.address() as AddressInfo).port}`; });
 afterAll(() => { server.close(); });
+afterEach(() => { vi.restoreAllMocks(); }); // silenced console.error must not hide later failures
 
 const login = (username: string, password: string) =>
   fetch(`${base}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password }) });
+const tokenFor = async (user: string) => (await (await login(user, 'pw')).json()).token as string;
+const getAs = async (path: string, user: string) =>
+  fetch(`${base}${path}`, { headers: { authorization: `Bearer ${await tokenFor(user)}` } });
 
 describe('API', () => {
   it.each(['leader', 'hr', 'manager', 'admin'])('logs in %s and returns the role without the hash', async (role) => {
@@ -49,21 +65,39 @@ describe('API', () => {
   });
 
   it('serves the sample journey and 404s unknown or unsafe ids', async () => {
-    const res = await fetch(`${base}/api/journeys/sample`);
+    const res = await getAs('/api/journeys/sample', 'leader');
     expect(res.status).toBe(200);
     expect((await res.json()).missions.length).toBeGreaterThan(10);
-    expect((await fetch(`${base}/api/journeys/nope`)).status).toBe(404);
-    expect((await fetch(`${base}/api/journeys/..%2F.env`)).status).toBe(404);
+    expect((await getAs('/api/journeys/nope', 'leader')).status).toBe(404);
+    expect((await getAs('/api/journeys/..%2F.env', 'leader')).status).toBe(404);
   });
 
   it('lists journeys', async () => {
-    const list = await (await fetch(`${base}/api/journeys`)).json();
+    const list = await (await getAs('/api/journeys', 'leader')).json();
     expect(list.map((j: { id: string }) => j.id)).toContain('sample');
+  });
+
+  it('needs a login to read journeys', async () => {
+    expect((await fetch(`${base}/api/journeys`)).status).toBe(401);
+    expect((await fetch(`${base}/api/journeys/sample`)).status).toBe(401);
+  });
+
+  it.each(['leader', 'manager'])('hides drafts and hidden missions from %s', async (role) => {
+    const journey = await (await getAs('/api/journeys/drafts', role)).json();
+    const text = JSON.stringify(journey);
+    expect(text).not.toContain('quiz-team-basics');
+    expect(text).not.toContain('article-welcome');
+    expect(journey.levels[0].missionIds[0]).toBe('video-why-rest-matters');
+  });
+
+  it.each(['admin', 'hr'])('shows drafts and hidden missions to %s', async (role) => {
+    const journey = await (await getAs('/api/journeys/drafts', role)).json();
+    expect(journey.missions.map((m: { id: string }) => m.id)).toEqual(expect.arrayContaining(['quiz-team-basics', 'article-welcome']));
+    expect(journey.levels[0].missionIds).toContain('quiz-team-basics');
   });
 });
 
 describe('progress API', () => {
-  const tokenFor = async (user: string) => (await (await login(user, 'pw')).json()).token as string;
   const get = (path: string, token?: string) =>
     fetch(`${base}${path}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
   const complete = (token: string, body: unknown) =>
@@ -139,7 +173,6 @@ describe('progress API', () => {
 
 describe('admin journey API', () => {
   const sample = JSON.parse(readFileSync('config/journeys/sample.json', 'utf8'));
-  const tokenFor = async (user: string) => (await (await login(user, 'pw')).json()).token as string;
   const send = (method: 'PUT' | 'POST', path: string, body: unknown, token?: string) =>
     fetch(`${base}${path}`, {
       method,
@@ -158,7 +191,7 @@ describe('admin journey API', () => {
     const res = await send('PUT', '/api/journeys/sample', changed, await tokenFor('admin'));
     expect(res.status).toBe(200);
     expect((await res.json()).title.en).toBe('Changed');
-    expect((await (await fetch(`${base}/api/journeys/sample`)).json()).title.en).toBe('Changed');
+    expect((await (await getAs('/api/journeys/sample', 'leader')).json()).title.en).toBe('Changed');
     expect(existsSync(join(journeysDir, 'sample.json.bak'))).toBe(true);
   });
 
@@ -182,14 +215,32 @@ describe('admin journey API', () => {
     const token = await tokenFor('admin');
     const res = await send('POST', '/api/journeys', { ...sample, id: 'test-journey' }, token);
     expect(res.status).toBe(201);
-    expect((await fetch(`${base}/api/journeys/test-journey`)).status).toBe(200);
+    expect((await getAs('/api/journeys/test-journey', 'leader')).status).toBe(200);
     expect((await send('POST', '/api/journeys', { ...sample, id: 'test-journey' }, token)).status).toBe(409);
     expect((await send('POST', '/api/journeys', { ...sample, id: '../evil' }, token)).status).toBe(400);
   });
 
-  it('refuses a new id that another file already uses', async () => {
+  it('refuses a journey whose level test has no shown mission, because that level could never be passed', async () => {
+    const token = await tokenFor('admin');
+    const stuck = structuredClone(sample);
+    stuck.missions.find((m: { id: string }) => m.id === 'quiz-level-1-test').status = 'draft';
+    for (const res of [await send('PUT', '/api/journeys/sample', stuck, token), await send('POST', '/api/journeys', { ...stuck, id: 'stuck' }, token)]) {
+      expect(res.status).toBe(400);
+      const body = await res.json();
+      expect(body.error).toBe('level_without_test');
+      expect(body.message).toContain('level-1');
+    }
+    expect(existsSync(join(journeysDir, 'stuck.json'))).toBe(false);
+  });
+
+  it('ignores a file whose id does not match its name, so it neither lists nor blocks that id', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     writeFileSync(join(journeysDir, 'renamed.json'), JSON.stringify({ ...sample, id: 'taken' }));
-    expect((await send('POST', '/api/journeys', { ...sample, id: 'taken' }, await tokenFor('admin'))).status).toBe(409);
+    const list = await (await getAs('/api/journeys', 'leader')).json();
+    expect(list.map((j: { id: string }) => j.id)).not.toContain('taken');
+    expect((await send('POST', '/api/journeys', { ...sample, id: 'taken' }, await tokenFor('admin'))).status).toBe(201);
+    expect(JSON.parse(readFileSync(join(journeysDir, 'renamed.json'), 'utf8')).id).toBe('taken');
+    for (const f of ['renamed.json', 'taken.json']) rmSync(join(journeysDir, f)); // shared folder: leave it as found
   });
 
   it('answers malformed JSON with a JSON 400, not an HTML page', async () => {
@@ -249,5 +300,57 @@ describe('admin journey API', () => {
       expect(Object.values(passed.progress.levelResults)[0]).toMatchObject({ passed: true, attempts: 2 });
       expect(readEvents(eventsFile).filter((e) => e.type === 'level_failed' || e.type === 'level_passed').length).toBeGreaterThanOrEqual(2);
     });
+  });
+});
+
+describe('server errors', () => {
+  it('answers an unexpected error with a JSON 500, not an HTML page', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const brokenUsers = join(mkdtempSync(join(tmpdir(), 'users-')), 'users.json');
+    writeFileSync(brokenUsers, '{ not json');
+    const broken = createApp({ journeysDir, usersFile: brokenUsers, progressFile, secret: 'test-secret', assistant: { knowledgeFile, llm: { models: ['m'] }, system: '' } }).listen(0);
+    try {
+      const res = await fetch(`http://localhost:${(broken.address() as AddressInfo).port}/api/login`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'a', password: 'b' }),
+      });
+      expect(res.status).toBe(500);
+      expect(await res.json()).toEqual({ error: 'internal_error' });
+    } finally {
+      broken.close();
+    }
+  });
+});
+
+describe('assistant API', () => {
+  const ask = async (user: string | null, body: unknown) => {
+    const token = user ? (await (await login(user, 'pw')).json()).token : null;
+    return fetch(`${base}/api/assistant`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+    });
+  };
+
+  it('needs a token', async () => {
+    expect((await ask(null, { question: 'vacation?', locale: 'en' })).status).toBe(401);
+  });
+
+  it('rejects an empty question, an unknown locale and a too long question', async () => {
+    expect((await ask('leader', { question: ' ', locale: 'en' })).status).toBe(400);
+    expect((await ask('leader', { question: 'vacation?', locale: 'de' })).status).toBe(400);
+    expect((await ask('leader', { question: 'x'.repeat(501), locale: 'en' })).status).toBe(400);
+  });
+
+  it('answers from the knowledge base without a key', async () => {
+    const res = await ask('hr', { question: 'When do we plan vacation?', locale: 'en' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ mode: 'retrieval', sources: [{ id: 'vacation/slide-2' }] });
+  });
+
+  it('limits questions per user', async () => {
+    const statuses = [];
+    for (let i = 0; i < 4; i++) statuses.push((await ask('manager', { question: 'vacation?', locale: 'en' })).status);
+    expect(statuses).toEqual([200, 200, 200, 429]);
+    expect((await ask('admin', { question: 'vacation?', locale: 'en' })).status).toBe(200);
   });
 });

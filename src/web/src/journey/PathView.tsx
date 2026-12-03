@@ -56,7 +56,7 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
         <div
           className="xp-bar"
           role="progressbar"
-          aria-label="XP"
+          aria-label={t('stats.xp')}
           aria-valuemin={0}
           aria-valuemax={xpForNext ?? xpInRank}
           aria-valuenow={xpInRank}
