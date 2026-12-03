@@ -1,15 +1,23 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
-import { l10n, locale, t, type MessageKey } from './i18n';
+import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { JourneyList } from './journey/JourneyList';
 
 export function App() {
+  return (
+    <I18nProvider>
+      <div className="topbar"><LanguageSwitch /></div>
+      <Screens />
+    </I18nProvider>
+  );
+}
+
+function Screens() {
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(Boolean(getToken()));
 
   useEffect(() => {
-    document.documentElement.lang = locale;
     if (!getToken()) return;
     fetchMe()
       .then(setUser)
@@ -22,6 +30,7 @@ export function App() {
 }
 
 function Login({ onLogin }: { onLogin: (user: User) => void }) {
+  const { t } = useT();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<MessageKey | null>(null);
@@ -60,6 +69,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
 }
 
 function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
+  const { t, l10n } = useT();
   const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
   const [openJourney, setOpenJourney] = useState<string | null>(null);
 

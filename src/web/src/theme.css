@@ -95,3 +95,8 @@ h2 { font-size: 1.15rem; }
 .stats { font-weight: 700; margin: 0 0 0.5rem; }
 .badges { list-style: none; padding: 0; margin: 0 0 var(--space); display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .badges li { background: var(--color-emerald); color: var(--color-electric); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.85rem; }
+
+/* Language switch (#4) */
+.topbar { display: flex; justify-content: flex-end; padding: 0.5rem var(--space); }
+.lang-switch { display: flex; gap: 0.25rem; }
+.lang-switch .button[aria-pressed='true'] { background: var(--color-emerald); color: var(--color-electric); }

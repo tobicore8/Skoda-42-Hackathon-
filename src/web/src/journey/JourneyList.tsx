@@ -5,10 +5,11 @@ import { rankFor } from '../../../engine/rules';
 import type { JourneyState, MissionStatus } from '../../../engine/unlock';
 import type { Journey, Mission, Progress } from '../../../shared/types';
 import { completeMission, fetchJourney, fetchProgress } from '../api';
-import { l10n, t, type MessageKey } from '../i18n';
+import { useT, type MessageKey } from '../i18n';
 import { MissionRunner } from '../runner/MissionRunner';
 
 export function JourneyList({ journeyId, onBack }: { journeyId: string; onBack: () => void }) {
+  const { t, l10n } = useT();
   const [journey, setJourney] = useState<Journey | null>(null);
   const [state, setState] = useState<JourneyState | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -64,7 +65,7 @@ export function JourneyList({ journeyId, onBack }: { journeyId: string; onBack: 
       </p>
       {progress.badges.length > 0 && (
         <ul className="badges" aria-label={t('stats.badges')}>
-          {progress.badges.map((b) => <li key={b}>{badgeLabel(b)}</li>)}
+          {progress.badges.map((b) => <li key={b}>{badgeLabel(b, t)}</li>)}
         </ul>
       )}
       {journey.levels.map((level, i) => (
@@ -80,7 +81,7 @@ export function JourneyList({ journeyId, onBack }: { journeyId: string; onBack: 
 }
 
 /** Badge ids come from the server. An id without a translation is shown as it is. */
-function badgeLabel(id: string): string {
+function badgeLabel(id: string, t: (key: MessageKey) => string): string {
   const key = `badge.${id}` as MessageKey;
   return key in BADGE_KEYS ? t(key) : id;
 }
