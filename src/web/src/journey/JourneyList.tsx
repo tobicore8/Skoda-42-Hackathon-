@@ -1,11 +1,13 @@
 // Loads a journey and its progress, shows the path and opens missions in the runner.
 import { useEffect, useState } from 'react';
+import type { LevelTestResult } from '../../../engine/levelTest';
 import type { JourneyState } from '../../../engine/unlock';
 import type { Journey, Mission, Progress } from '../../../shared/types';
 import { completeMission, fetchJourney, fetchProgress, saveProfile } from '../api';
 import { useT } from '../i18n';
 import { MissionRunner } from '../runner/MissionRunner';
 import { Onboarding } from './Onboarding';
+import { LevelResult } from './LevelResult';
 import { PathView } from './PathView';
 
 export function JourneyList({ journeyId, onBack }: { journeyId: string; onBack: () => void }) {
@@ -17,6 +19,7 @@ export function JourneyList({ journeyId, onBack }: { journeyId: string; onBack: 
   const [profileSet, setProfileSet] = useState(true);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(false);
+  const [testResult, setTestResult] = useState<LevelTestResult | null>(null);
 
   useEffect(() => {
     Promise.all([fetchJourney(journeyId), fetchProgress(journeyId)])
@@ -43,6 +46,11 @@ export function JourneyList({ journeyId, onBack }: { journeyId: string; onBack: 
     );
   }
 
+  if (testResult) {
+    const level = journey.levels.find((l) => l.id === testResult.levelId)!;
+    return <LevelResult result={testResult} level={level} onContinue={() => setTestResult(null)} />;
+  }
+
   if (open) {
     return (
       <MissionRunner
@@ -54,6 +62,7 @@ export function JourneyList({ journeyId, onBack }: { journeyId: string; onBack: 
           const saved = await completeMission({ journeyId, missionId: open.id, ...result });
           setState(saved.state);
           setProgress(saved.progress);
+          setTestResult(saved.levelResult ?? null);
           setOpen(null);
         }}
       />

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { JourneySchema } from '../shared/schemas';
 import type { Journey, Mission, Progress } from '../shared/types';
-import { emptyProgress, journeyState, missionStatus } from './unlock';
+import { emptyProgress, journeyState, leaderView, levelsWithoutTest, missionStatus } from './unlock';
 
 const l = (en: string) => ({ en, cs: en });
 const article = (id: string, extra: Partial<Mission> = {}): Mission => ({
@@ -135,5 +135,29 @@ describe('personalization by audience', () => {
 
   it('reports a mission outside the audience as hidden', () => {
     expect(missionStatus(personal, progress([]), 'shop')).toBe('hidden');
+  });
+});
+
+describe('leaderView', () => {
+  it('removes hidden and draft missions from missions, lessons and final tests', () => {
+    const j = structuredClone(journey);
+    j.missions.find((m) => m.id === 't2')!.status = 'draft';
+    j.missions.find((m) => m.id === 'b1')!.requires = ['a2', 'a3'];
+    const view = leaderView(j);
+    expect(view.missions.find((m) => m.id === 'b1')!.requires).toEqual(['a2']);
+    expect(view.missions.map((m) => m.id)).toEqual(['a1', 'a2', 't1', 'b1']);
+    expect(view.levels[0].missionIds).toEqual(['a1', 'a2']);
+    expect(view.levels[1].finalTest.missionIds).toEqual([]);
+    expect(j.missions).toHaveLength(6); // input untouched
+  });
+});
+
+describe('levelsWithoutTest', () => {
+  it('lists levels whose final test has no shown mission', () => {
+    expect(levelsWithoutTest(journey)).toEqual([]);
+    const j = structuredClone(journey);
+    j.missions.find((m) => m.id === 't2')!.status = 'draft';
+    j.levels[0].finalTest.missionIds = ['a3', 'missing'];
+    expect(levelsWithoutTest(j)).toEqual(['l1', 'l2']);
   });
 });
