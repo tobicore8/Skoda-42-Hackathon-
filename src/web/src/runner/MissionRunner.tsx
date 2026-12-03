@@ -2,7 +2,7 @@
 import { Component, useRef, useState, type ReactNode } from 'react';
 import type { CompletionResult } from '../../../engine/progress';
 import type { Mission } from '../../../shared/types';
-import { l10n, t } from '../i18n';
+import { useT } from '../i18n';
 import { pickRenderer, type RendererResult } from './pick';
 import { renderers } from './registry';
 
@@ -14,6 +14,7 @@ interface Props {
 }
 
 export function MissionRunner({ mission, onComplete, onClose }: Props) {
+  const { t, l10n } = useT();
   const started = useRef(Date.now());
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);

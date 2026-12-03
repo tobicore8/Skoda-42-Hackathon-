@@ -38,5 +38,6 @@
   "badge.streak-3": "3 days in a row",
   "badge.scenario-survived": "Kept the boat afloat",
   "badge.real-meeting": "First real meeting",
+  "lang.label": "Language",
   "error.network": "The server is not reachable. Is make run running?"
 }
