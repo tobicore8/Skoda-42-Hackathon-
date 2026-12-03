@@ -70,6 +70,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Management dashboard (aggregated, small units hidden) | Planned | #36 |
 | Daily sprint home | Planned | #31 |
 | Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |
+| Reproducible demo route and Chrome, Safari, phone and offline smoke matrix | Runbook ready; device pass pending | #27 |
 
 ## Team & members
 
@@ -110,6 +111,7 @@ make run
 
 - URL: http://localhost:5173 (the API runs on http://localhost:3001; the web app forwards `/api` to it)
 - Test login: `leader` / `changeme`. All roles are listed under [Roles and test logins](#roles-and-test-logins).
+- Demo route and release smoke checklist: [docs/DEMO.md](docs/DEMO.md).
 
 Other commands:
 
