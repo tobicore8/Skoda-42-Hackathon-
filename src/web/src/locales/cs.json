@@ -1,0 +1,18 @@
+{
+  "app.name": "Cesta nového lídra",
+  "login.title": "Přihlášení",
+  "login.username": "Uživatelské jméno",
+  "login.password": "Heslo",
+  "login.submit": "Přihlásit se",
+  "login.failed": "Nesprávné uživatelské jméno nebo heslo.",
+  "login.footer": "the rubber duck has approved this message",
+  "home.signedInAs": "Přihlášen/a jako",
+  "home.journeys": "Cesty",
+  "home.empty": "Zatím žádné cesty.",
+  "home.logout": "Odhlásit se",
+  "role.leader": "Lídr",
+  "role.hr": "HR",
+  "role.manager": "Manažer",
+  "role.admin": "Administrátor",
+  "error.network": "Server není dostupný. Běží make run?"
+}

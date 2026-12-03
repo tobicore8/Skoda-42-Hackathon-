@@ -1,0 +1,18 @@
+{
+  "app.name": "New Leader Journey",
+  "login.title": "Sign in",
+  "login.username": "Username",
+  "login.password": "Password",
+  "login.submit": "Sign in",
+  "login.failed": "Wrong username or password.",
+  "login.footer": "the rubber duck has approved this message",
+  "home.signedInAs": "Signed in as",
+  "home.journeys": "Journeys",
+  "home.empty": "No journeys yet.",
+  "home.logout": "Sign out",
+  "role.leader": "Leader",
+  "role.hr": "HR",
+  "role.manager": "Manager",
+  "role.admin": "Admin",
+  "error.network": "The server is not reachable. Is make run running?"
+}

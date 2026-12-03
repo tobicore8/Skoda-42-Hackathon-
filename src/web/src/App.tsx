@@ -1,0 +1,84 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import type { Journey, User } from '../../shared/types';
+import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
+import { l10n, locale, t, type MessageKey } from './i18n';
+
+export function App() {
+  const [user, setUser] = useState<User | null>(null);
+  const [checking, setChecking] = useState(Boolean(getToken()));
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    if (!getToken()) return;
+    fetchMe()
+      .then(setUser)
+      .catch(() => clearToken())
+      .finally(() => setChecking(false));
+  }, []);
+
+  if (checking) return null;
+  return user ? <Home user={user} onLogout={() => { clearToken(); setUser(null); }} /> : <Login onLogin={setUser} />;
+}
+
+function Login({ onLogin }: { onLogin: (user: User) => void }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<MessageKey | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    try {
+      onLogin(await login(username, password));
+    } catch (err) {
+      setError((err as { status?: number }).status === 401 ? 'login.failed' : 'error.network');
+    }
+  }
+
+  return (
+    <div className="page">
+      <main className="card">
+        <h1 className="brand">{t('app.name')}</h1>
+        <h2>{t('login.title')}</h2>
+        <form onSubmit={submit} className="form">
+          <label>
+            {t('login.username')}
+            <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
+          </label>
+          <label>
+            {t('login.password')}
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          </label>
+          {error && <p className="error" role="alert">{t(error)}</p>}
+          <button type="submit" className="button">{t('login.submit')}</button>
+        </form>
+      </main>
+      <footer className="footer">{t('login.footer')}</footer>
+    </div>
+  );
+}
+
+function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
+  const [journeys, setJourneys] = useState<Pick<Journey, 'id' | 'title'>[] | null>(null);
+
+  useEffect(() => {
+    fetchJourneys().then(setJourneys).catch(() => setJourneys([]));
+  }, []);
+
+  return (
+    <div className="page">
+      <main className="card">
+        <h1 className="brand">{t('app.name')}</h1>
+        <p>
+          {t('home.signedInAs')} <strong>{user.displayName}</strong> ({t(`role.${user.role}`)})
+        </p>
+        <h2>{t('home.journeys')}</h2>
+        {journeys?.length === 0 && <p>{t('home.empty')}</p>}
+        <ul>
+          {journeys?.map((j) => <li key={j.id}>{l10n(j.title)}</li>)}
+        </ul>
+        <button type="button" className="button secondary" onClick={onLogout}>{t('home.logout')}</button>
+      </main>
+    </div>
+  );
+}
