@@ -24,11 +24,14 @@ export function planSprint(journey: Journey, state: JourneyState): Mission[] {
 }
 
 export function recordSprintTask(session: SprintSession | null, missionId: string, state: JourneyState, earnedXp: number): SprintSession | null {
-  if (!session || session.pending[0]?.id !== missionId) return session;
+  if (!session?.pending.some((task) => task.id === missionId)) return session;
 
-  const pending = session.pending.slice(1);
-  const statuses = state.levels.flatMap((level) => [...level.missions, ...level.test]);
-  const remaining = pending.filter((task) => statuses.some(({ id, status }) => id === task.id && status !== 'done'));
-  const nextAvailable = statuses.some(({ id, status }) => id === remaining[0]?.id && status === 'available');
+  const statuses = new Map(state.levels.flatMap((level) => [...level.missions, ...level.test])
+    .map(({ id, status }) => [id, status]));
+  const remaining = session.pending.filter((task) => {
+    const status = statuses.get(task.id);
+    return task.id !== missionId && (status === 'available' || status === 'locked');
+  });
+  const nextAvailable = remaining.length > 0 && statuses.get(remaining[0].id) === 'available';
   return { pending: nextAvailable ? remaining : [], xp: session.xp + earnedXp };
 }

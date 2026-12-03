@@ -29,7 +29,7 @@ describe('daily sprint', () => {
     expect(planSprint(edited, { levels: [], next: null })).toEqual([]);
   });
 
-  it('adds earned XP only for the current sprint task and finishes when the plan is done', () => {
+  it('adds earned XP only for planned tasks and finishes when the plan is done', () => {
     const tasks = planSprint(journey, journeyState(journey, progress)).slice(0, 2);
     const session = { pending: tasks, xp: 0 };
     const afterFirst = { ...progress, completed: { [tasks[0].id]: done } };
@@ -38,6 +38,21 @@ describe('daily sprint', () => {
     const advanced = recordSprintTask(session, tasks[0].id, state, 8);
     expect(advanced).toEqual({ pending: [tasks[1]], xp: 8 });
     expect(recordSprintTask(advanced, tasks[1].id, state, 10)).toEqual({ pending: [], xp: 18 });
+  });
+
+  it('removes a planned test task completed out of order from the path', () => {
+    const edited = structuredClone(journey);
+    const level = edited.levels[0];
+    const secondTest = 'quiz-team-basics';
+    level.missionIds = level.missionIds.filter((id) => id !== secondTest);
+    level.finalTest.missionIds.push(secondTest);
+    const completed = Object.fromEntries(level.missionIds.map((id) => [id, done]));
+    const before = journeyState(edited, { ...progress, completed });
+    const tasks = planSprint(edited, before);
+    expect(tasks.map(({ id }) => id)).toEqual(level.finalTest.missionIds);
+    const after = journeyState(edited, { ...progress, completed: { ...completed, [secondTest]: done } });
+    expect(recordSprintTask({ pending: tasks, xp: 0 }, secondTest, after, 12))
+      .toEqual({ pending: [tasks[0]], xp: 12 });
   });
 
   it('ends the session when the next planned task stays locked', () => {
