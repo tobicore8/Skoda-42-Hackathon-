@@ -40,7 +40,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Data contract, zod schemas, sample journey with all 11 mission types | Done | #3 |
 | Login with seeded test users for the 4 roles | Done | #32 |
 | Role-based views and API role checks | Planned | #32 |
-| CS/EN language switch (UI text uses EN/CS keys already) | Planned | #4 |
+| CS/EN language switch (choice is remembered) | Done | #4 |
 | Boot & Wasser module | Planned | #6 |
 | Journey path view with levels, locks and XP bar | Done | #7 |
 | Mission runner, completion and unlock logic (mission types without a renderer show 'Mark as done') | Done | #8 |
@@ -84,13 +84,22 @@ Only features that work today are marked Done. Each PR updates its row.
 
 ## Setup
 
-1. Create a repository from the template. The template link is shared on Slack.
-2. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged.
-3. Run setup. It installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over 8 weeks (`cohort-*` users, progress and events), so the dashboards are never empty. These users cannot log in. Running setup again replaces only the cohort data.
+1. Clone the repository, then open the cloned folder:
+   ```sh
+   git clone https://github.com/tobicore8/Skoda-42-Hackathon-.git
+   cd Skoda-42-Hackathon-
+   ```
+2. Optional for the local journey: download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged. The app and tests work without these files, but the assistant has no organizer material to retrieve.
+3. Run setup. It installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over 8 weeks (`cohort-*` users, progress and events), so the dashboards are never empty. These users cannot log in. Running setup again replaces only the cohort data. A warning that `esbuild` or `fsevents` install scripts are not covered by `allowScripts` is harmless if setup exits successfully.
    ```sh
    make setup
    ```
-4. Optional: edit `.env`, for example to set `LLM_API_KEY` (a Google Gemini API key) or other passwords, then run `make setup` again. Without a key the AI features run in mock mode. Check a key with `npm run llm:check` (prints model and time, never the key).
+4. Run the ingest pipeline:
+   ```sh
+   make ingest
+   ```
+   With no files in `data/raw/`, it creates an empty knowledge base and exits successfully. The journey still works, while the assistant can only show its no-answer response.
+5. Optional: edit `.env`, for example to set `LLM_API_KEY` (a Google Gemini API key) or other passwords, then run `make setup` again. Without a key the AI features run in mock mode. Check a key with `npm run llm:check` (prints model and time, never the key).
 
 Use synthetic or mock data only. Do not use real Skoda or personal data. Keep secrets in `.env`, never in Git. Document every required variable with a dummy value in `.env.example`.
 
@@ -117,6 +126,26 @@ Other commands:
 make test    # unit and API tests (vitest)
 make build   # type check and production build of the web app
 ```
+
+## Clean-clone check
+
+Run these commands in an empty folder before a submission:
+
+```sh
+git clone https://github.com/tobicore8/Skoda-42-Hackathon-.git
+cd Skoda-42-Hackathon-
+make setup
+make ingest
+make build
+make test
+make run
+```
+
+Expected result: setup creates `.env` and synthetic runtime users, ingest works
+with or without `data/raw/`, build and tests exit 0, and `make run` serves the
+web app at `http://localhost:5173`. Sign in with `leader` / `changeme`, open
+the sample journey, complete its first mission and confirm that XP increases
+and the next mission unlocks.
 
 ## Architecture
 
@@ -165,7 +194,8 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - The path view has no daily-goal ring yet (#31).
 - Media: `src/web/public/media/sample-podcast.m4a` exists (system text-to-speech, self-made). `sample-video.mp4` does not exist yet: run `sh scripts/make-mock-media.sh` on a Mac with ffmpeg installed to create it (#25).
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
-- The language follows the browser setting until the language switch (#4) exists.
+- The language switch covers UI text and mission content. The organizer
+  material quoted by the assistant stays in its original language.
 
 ## Working with Git
 
