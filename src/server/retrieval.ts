@@ -8,7 +8,7 @@ export const KNOWLEDGE_FILE = 'data/processed/knowledge.json';
 
 const STOP = new Set([
   'a', 'an', 'the', 'how', 'do', 'does', 'did', 'i', 'is', 'are', 'was', 'what', 'when', 'who', 'whom', 'why', 'where',
-  'which', 'should', 'can', 'could', 'my', 'me', 'we', 'our', 'you', 'your', 'to', 'of', 'in', 'on', 'for', 'and', 'or',
+  'which', 'should', 'can', 'could', 'my', 'me', 'we', 'our', 'you', 'your', 'to', 'of', 'off', 'in', 'on', 'for', 'and', 'or',
   'be', 'by', 'with', 'it', 'this', 'that', 'at', 'as', 'from', 'must', 'will', 'there', 'if', 'about', 'any', 'have', 'has',
   'want', 'wants', 'help', 'helps', 'somebody', 'someone', 'something', 'anyone', 'get', 'need', 'would', 'like', 'please', 'am',
   // Czech
@@ -114,7 +114,32 @@ export function search(index: KnowledgeIndex, query: string, k = 3): Hit[] {
     .slice(0, k);
 }
 
-export interface SentenceHit { chunk: KnowledgeChunk; sentence: string; score: number }
+export interface SentenceHit { chunk: KnowledgeChunk; sentence: string; score: number; matched: number; queryTerms: number }
+
+/** Minimum BM25 score for a retrieval-only answer without an LLM to check relevance (#133). */
+export const MIN_RETRIEVAL_SCORE = 1.8;
+
+/**
+ * Retrieval-only answers must beat the score floor and match strictly more than half of the query's
+ * non-stopword terms, so an off-topic question that shares only one generic word returns "no answer".
+ */
+export function meetsRetrievalThreshold(hit: SentenceHit): boolean {
+  return hit.queryTerms > 0 && hit.score >= MIN_RETRIEVAL_SCORE && hit.matched * 2 > hit.queryTerms;
+}
+
+/** Cleans missing spaces from extracted slide text and caps the excerpt length for retrieval answers. */
+export function formatExcerpt(text: string, maxChars = 240): string {
+  const spaced = text
+    .replace(/\s+/g, ' ')
+    .replace(/([a-záčďéěíňóřšťúůýž]{2,})([A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])/g, '$1 $2')
+    .replace(/([.!?])([A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])/g, '$1 $2')
+    .replace(/([:;])([A-Za-zÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž])/g, '$1 $2')
+    .trim();
+  if (spaced.length <= maxChars) return spaced;
+  const cut = spaced.slice(0, maxChars - 1);
+  const boundary = cut.lastIndexOf(' ');
+  return `${(boundary > maxChars * 0.6 ? cut.slice(0, boundary) : cut).trimEnd()}…`;
+}
 
 /**
  * Single sentences ranked for a query, from the best `chunks` chunks. Each sentence gets its own BM25 score
@@ -135,9 +160,10 @@ function isStatement(sentence: string): boolean {
 }
 
 export function rankSentences(index: KnowledgeIndex, query: string, extra = '', chunks = 5): SentenceHit[] {
+  const querySet = new Set(tokenize(query));
   const weights = new Map<string, number>();
   for (const term of tokenize(extra)) weights.set(term, 0.5);
-  for (const term of tokenize(query)) weights.set(term, 1);
+  for (const term of querySet) weights.set(term, 1);
   const hits = search(index, `${query} ${extra}`, chunks);
   if (!hits.length) return [];
   const top = hits[0].score;
@@ -146,12 +172,16 @@ export function rankSentences(index: KnowledgeIndex, query: string, extra = '', 
     return sentencesOf(hit.chunk).map((sentence, j) => {
       const terms = index.sentenceTerms[i][j];
       let score = 0;
-      if (!isStatement(sentence)) return { chunk: hit.chunk, sentence, score };
+      let matched = 0;
+      if (!isStatement(sentence)) return { chunk: hit.chunk, sentence, score, matched, queryTerms: querySet.size };
       for (const [term, weight] of weights) {
         const tf = terms.filter((t) => t === term).length;
-        if (tf) score += weight * bm25(tf, index.sentenceDf.get(term)!, index.sentenceCount, terms.length, index.avgSentenceLength);
+        if (tf) {
+          score += weight * bm25(tf, index.sentenceDf.get(term)!, index.sentenceCount, terms.length, index.avgSentenceLength);
+          if (querySet.has(term)) matched++;
+        }
       }
-      return { chunk: hit.chunk, sentence, score: score && score + 0.25 * (hit.score / top) };
+      return { chunk: hit.chunk, sentence, score: score && score + 0.25 * (hit.score / top), matched, queryTerms: querySet.size };
     });
   })
     .filter((h) => h.score > 0)

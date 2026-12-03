@@ -32,6 +32,18 @@ describe('answerQuestion without a key', () => {
     const a = await answerQuestion({ question: 'What is the capital of France?', locale: 'en' }, { index, llm: noLlm, system: SYSTEM });
     expect(a).toEqual({ mode: 'none', answer: null, sources: [], related: [] });
   });
+
+  it('says it has no answer for an off-topic question that only shares a generic word', async () => {
+    const a = await answerQuestion({ question: 'My team member has a broken laptop', locale: 'en' }, { index, llm: noLlm, system: SYSTEM });
+    expect(a).toEqual({ mode: 'none', answer: null, sources: [], related: [] });
+  });
+
+  it('returns only a short cleaned excerpt in retrieval mode rather than the whole slide', async () => {
+    const a = await answerQuestion({ question: 'When do we plan vacation?', locale: 'en' }, { index, llm: noLlm, system: SYSTEM });
+    expect(a.mode).toBe('retrieval');
+    expect(a.answer).toBe('Plan the team vacation in January.');
+    expect(a.answer).not.toContain('Approve the plan by March.');
+  });
 });
 
 describe('answerQuestion with Gemini', () => {
