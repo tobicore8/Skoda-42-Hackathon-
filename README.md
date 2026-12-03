@@ -12,10 +12,10 @@ New leaders get one guided journey instead of searching across systems and depar
 
 Example journeys we plan to ship. Another journey is one JSON file in `config/journeys/`.
 
-- **First 90 days** (office): role clarity, team, HR processes, digital tools, key contacts.
+- **First 90 days** (office and shop floor, `config/journeys/first-90-days.json`): 3 levels on role clarity and key contacts, vacation, overtime and appraisal, hiring, conflict and safety. Every mission type is used once or more. The Czech texts still need a check by a native speaker.
 - **Production leader** (shop floor, team lead: Meister or foreman): shift teams, working with the team coordinators, safety, and the Boot & Wasser scenario game.
 
-Today only `config/journeys/sample.json` exists. It holds one mission of every type for development.
+`config/journeys/sample.json` holds one mission of every type for development.
 
 ## Roles and test logins
 
@@ -55,7 +55,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Meeting mission with QR verification | Planned | #33 |
 | Admin API | Planned | #16 |
 | Admin UI | Planned | #18 |
-| Journey 'First 90 days' | Planned | #17 |
+| Journey 'First 90 days' | Done | #17 |
 | Journey 'Production leader' | Planned | #23 |
 | Personalization (first-time or experienced, office or production) | Planned | #19 |
 | Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
@@ -156,7 +156,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - No mission type has its own player yet (#11-#15, #21, #33, #34). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
 - A level is passed only once the level test is scored (#30). Until then the next level stays locked.
 - The journey screen is a plain list. The path view comes with #7.
-- Video and podcast sources in the sample journey point to placeholder paths. There are no media files yet (#25).
+- Video and podcast sources in the journeys point to placeholder paths. There are no media files yet (#25).
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language follows the browser setting until the language switch (#4) exists.
 

@@ -1,0 +1,1170 @@
+{
+  "id": "first-90-days",
+  "title": {
+    "en": "Your first 90 days as a leader",
+    "cs": "Vašich prvních 90 dní v roli vedoucího"
+  },
+  "levels": [
+    {
+      "id": "level-1",
+      "title": {
+        "en": "Level 1: Your role and your people",
+        "cs": "Úroveň 1: Vaše role a váš tým"
+      },
+      "missionIds": [
+        "article-role-90-days",
+        "minigame-who-to-call",
+        "discovery-digital-tools",
+        "video-team-manual",
+        "meeting-hrbp"
+      ],
+      "finalTest": {
+        "missionIds": [
+          "quiz-level-1-test"
+        ],
+        "passScore": 0.7,
+        "onFail": "review"
+      }
+    },
+    {
+      "id": "level-2",
+      "title": {
+        "en": "Level 2: Time off and performance",
+        "cs": "Úroveň 2: Volno a výkon"
+      },
+      "missionIds": [
+        "article-vacation-basics",
+        "minigame-sort-vacation-year",
+        "podcast-company-holiday",
+        "assistant-overtime",
+        "article-appraisal"
+      ],
+      "finalTest": {
+        "missionIds": [
+          "quiz-level-2-test"
+        ],
+        "passScore": 0.7,
+        "onFail": "review"
+      },
+      "requiresLevels": [
+        "level-1"
+      ]
+    },
+    {
+      "id": "level-3",
+      "title": {
+        "en": "Level 3: Leading your team",
+        "cs": "Úroveň 3: Vedení týmu"
+      },
+      "missionIds": [
+        "article-new-hire",
+        "action-team-manual",
+        "reflect-conflict",
+        "scenario-conflict-shift",
+        "quiz-safety-basics"
+      ],
+      "finalTest": {
+        "missionIds": [
+          "quiz-level-3-test"
+        ],
+        "passScore": 0.7,
+        "onFail": "review"
+      },
+      "requiresLevels": [
+        "level-2"
+      ]
+    }
+  ],
+  "missions": [
+    {
+      "id": "article-role-90-days",
+      "type": "article",
+      "topic": "transition",
+      "title": {
+        "en": "Your first 90 days as a new leader",
+        "cs": "Prvních 90 dní v roli nového vedoucího"
+      },
+      "summary": {
+        "en": "Learn how your role shifts, how to align early with your manager, and why listening comes before making changes.",
+        "cs": "Zjistěte, jak se mění vaše role, jak si včas sladit očekávání se svým nadřízeným a proč je dobré nejdřív naslouchat, než začnete dělat změny."
+      },
+      "xp": 10,
+      "estMinutes": 3,
+      "audience": {
+        "experience": [
+          "first"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "body": {
+          "en": "## A new kind of work\n\nStepping into your first leadership role changes how you create value. Until now, your main job was doing the work yourself. Now, your job is to get work done through others. You remove obstacles, set clear priorities, and help your team succeed, whether you lead an office group or a shop-floor shift.\n\n## Align early with your manager\n\nIn your first weeks, sit down with your own manager to agree on expectations. Ask what success looks like at 30, 60, and 90 days. Check which decisions you can make on your own and which ones you should align on first. Clear expectations protect both you and your team.\n\n## Listen before you change things\n\nIt is tempting to fix everything right away. Hold back and observe first. Meet each team member one to one to understand their daily reality:\n\n- What works well today and should stay?\n- What slows them down or causes frustration?\n- How do they prefer to communicate and receive feedback?\n\nWhen you listen first, you build trust and make smarter changes later.",
+          "cs": "## Nový způsob práce\n\nVstup do první vedoucí role mění způsob, jakým přinášíte výsledky. Dosud bylo vaším hlavním úkolem odvést práci sami. Teď je vaší prací dosahovat výsledků prostřednictvím ostatních. Odstraňujete překážky, nastavujete jasné priority a pomáháte svému týmu uspět – ať už vedete tým v kanceláři, nebo směnu ve výrobě.\n\n## Slaďte se včas se svým nadřízeným\n\nHned v prvních týdnech si sedněte se svým nadřízeným a vyjasněte si vzájemná očekávání. Zeptejte se, co bude znamenat úspěch po 30, 60 a 90 dnech. Ověřte si, o čem můžete rozhodovat samostatně a co je potřeba nejdřív společně sladit. Jasná očekávání chrání vás i váš tým.\n\n## Nejdřív naslouchejte, až pak měňte\n\nLáká to začít hned všechno napravovat. Zpomalte a nejdřív pozorujte. Sejděte se s každým členem týmu mezi čtyřma očima, abyste poznali jejich každodenní realitu:\n\n- Co dnes funguje dobře a mělo by zůstat?\n- Co je brzdí nebo jim přidělává starosti?\n- Jak preferují komunikovat a dostávat zpětnou vazbu?\n\nKdyž nejdřív nasloucháte, vybudujete si důvěru a pozdější změny budou mnohem rozumnější."
+        }
+      }
+    },
+    {
+      "id": "minigame-who-to-call",
+      "type": "minigame",
+      "topic": "communication",
+      "title": {
+        "en": "Who do you call?",
+        "cs": "Na koho se obrátit?"
+      },
+      "summary": {
+        "en": "Match common leadership situations with the right contact person or support team.",
+        "cs": "Přiřaďte běžné situace z praxe vedoucího ke správné kontaktní osobě nebo podpůrnému týmu."
+      },
+      "xp": 15,
+      "estMinutes": 2,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "variant": "match",
+        "prompt": {
+          "en": "Match each everyday leadership situation with the best person or team to contact first.",
+          "cs": "Přiřaďte ke každé každodenní situaci vedoucího osobu nebo tým, na které je nejlepší obrátit se jako první."
+        },
+        "passScore": 0.75,
+        "targets": [
+          {
+            "id": "hrbp",
+            "label": {
+              "en": "HR Business Partner",
+              "cs": "HR Business Partner"
+            }
+          },
+          {
+            "id": "manager",
+            "label": {
+              "en": "Your line manager",
+              "cs": "Váš přímý nadřízený"
+            }
+          },
+          {
+            "id": "safety",
+            "label": {
+              "en": "Safety specialist",
+              "cs": "Specialista BOZP"
+            }
+          },
+          {
+            "id": "it",
+            "label": {
+              "en": "IT service desk",
+              "cs": "IT podpora"
+            }
+          },
+          {
+            "id": "mentor",
+            "label": {
+              "en": "Your mentor",
+              "cs": "Váš mentor"
+            }
+          }
+        ],
+        "items": [
+          {
+            "id": "item-contract",
+            "label": {
+              "en": "You have a question about a team member's employment contract or role change.",
+              "cs": "Máte dotaz k pracovní smlouvě nebo změně pozice člena vašeho týmu."
+            },
+            "target": "hrbp"
+          },
+          {
+            "id": "item-priorities",
+            "label": {
+              "en": "You need to clarify your team's main priorities for this quarter.",
+              "cs": "Potřebujete si vyjasnit hlavní priority vašeho týmu pro toto čtvrtletí."
+            },
+            "target": "manager"
+          },
+          {
+            "id": "item-nearmiss",
+            "label": {
+              "en": "A near-miss just happened on the line and you need advice on preventive steps.",
+              "cs": "Na lince právě došlo ke skoronehodě a potřebujete poradit s preventivními opatřeními."
+            },
+            "target": "safety"
+          },
+          {
+            "id": "item-laptop",
+            "label": {
+              "en": "Your laptop is broken and you cannot open your team planning tools.",
+              "cs": "Porouchal se vám notebook a nedostanete se k nástrojům pro plánování týmu."
+            },
+            "target": "it"
+          },
+          {
+            "id": "item-decision",
+            "label": {
+              "en": "You feel unsure about a tricky leadership decision and want a trusted sounding board.",
+              "cs": "Váháte nad náročným rozhodnutím v roli vedoucího a potřebujete se s někým v důvěře poradit."
+            },
+            "target": "mentor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "discovery-digital-tools",
+      "type": "discovery",
+      "topic": "digital",
+      "title": {
+        "en": "Find the official rules",
+        "cs": "Najděte oficiální pravidla"
+      },
+      "summary": {
+        "en": "Discover where the company keeps official working-hours and vacation methodologies.",
+        "cs": "Zjistěte, kde firma ukládá oficiální metodiky k pracovní době a dovolené."
+      },
+      "xp": 15,
+      "estMinutes": 3,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "question": {
+          "en": "Where do you look up the company's official working-hours and vacation methodology?",
+          "cs": "Kde najdete oficiální firemní metodiku k pracovní době a dovolené?"
+        },
+        "hint": {
+          "en": "Look on the company intranet. Its name ends with \"Space\". Keep in mind that the internal AI assistant ŠkoPilot can help you draft texts, but it is not the official source of company rules.",
+          "cs": "Podívejte se na firemní intranet. Jeho název končí slovem „Space“. Mějte na paměti, že interní AI asistent ŠkoPilot vám může pomoct s návrhem textů, ale není oficiálním zdrojem firemních pravidel."
+        },
+        "accepted": [
+          "skoda space",
+          "škoda space",
+          "space"
+        ],
+        "link": "https://intranet.example.com/space"
+      }
+    },
+    {
+      "id": "video-team-manual",
+      "type": "video",
+      "topic": "team",
+      "title": {
+        "en": "How your team likes to work",
+        "cs": "Jak se vašemu týmu nejlépe pracuje"
+      },
+      "summary": {
+        "en": "A short video on the team manual: one page per person on how to work together.",
+        "cs": "Krátké video o týmovém manuálu: jedna stránka za každého člověka o tom, jak spolu dobře fungovat."
+      },
+      "xp": 10,
+      "estMinutes": 3,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "src": "/media/sample-video.mp4",
+        "transcript": {
+          "en": "People on your team work in different ways. One person answers messages at once, another blocks time to focus and replies later. If nobody knows this, small misunderstandings pile up. A team manual makes these habits visible. Each person writes a short page: when they have the most energy, which channel they want for urgent and for routine topics, how they like to get feedback, and what helps them. The aim is not to judge or change anyone. It is to agree how you work well together, and it helps you as a new leader learn your team much faster.",
+          "cs": "Lidé ve vašem týmu pracují různě. Někdo odpovídá na zprávy hned, jiný si vyhradí čas na soustředění a odepisuje až později. Když o tom ostatní nevědí, hromadí se drobná nedorozumění. Týmový manuál tyto návyky zviditelní. Každý napíše krátkou stránku o tom, kdy má nejvíc energie, jaký kanál preferuje pro naléhavé a jaký pro běžné věci, jak rád dostává zpětnou vazbu a co mu v práci pomáhá. Cílem není nikoho soudit ani předělávat. Jde o to domluvit se, jak spolu dobře spolupracovat – a vám jako novému vedoucímu to pomůže mnohem rychleji poznat váš tým."
+        }
+      }
+    },
+    {
+      "id": "meeting-hrbp",
+      "type": "meeting",
+      "topic": "hr",
+      "title": {
+        "en": "Meet your HR Business Partner",
+        "cs": "Seznamte se se svým HR Business Partnerem"
+      },
+      "summary": {
+        "en": "Build a strong working partnership with your HR Business Partner during your first month.",
+        "cs": "Navažte během prvního měsíce dobrou spolupráci se svým HR Business Partnerem."
+      },
+      "xp": 50,
+      "estMinutes": 30,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "withRole": "hrbp",
+        "instruction": {
+          "en": "Book 30 minutes with your HR Business Partner in your first month. Use the talking points below to get aligned, and scan their QR code at the end of the meeting to log this mission.",
+          "cs": "Domluvte si v prvním měsíci 30minutovou schůzku se svým HR Business Partnerem. Projděte si společně body níže a na konci schůzky naskenujte jeho QR kód, čímž tuto misi splníte."
+        },
+        "talkingPoints": [
+          {
+            "en": "How HR supports you as a direct supervisor and the best way to stay in touch.",
+            "cs": "Jak vás HR podporuje v roli přímého nadřízeného a jaký způsob komunikace vám bude oběma nejlépe vyhovovat."
+          },
+          {
+            "en": "What topics you should handle yourself and what to bring to your HR Business Partner early.",
+            "cs": "Jaká témata řešíte sami a s čím se vyplatí obrátit na HR Business Partnera včas."
+          },
+          {
+            "en": "How hiring, internal moves, and onboarding work when your team needs new people.",
+            "cs": "Jak funguje nábor, interní přesuny a adaptace, když budete do týmu potřebovat nové lidi."
+          },
+          {
+            "en": "How to handle absence and overtime questions, and where to check current rules.",
+            "cs": "Jak řešit otázky kolem absencí a přesčasů a kde si ověřovat aktuální pravidla."
+          }
+        ],
+        "verify": "qr"
+      }
+    },
+    {
+      "id": "quiz-level-1-test",
+      "type": "quiz",
+      "topic": "transition",
+      "title": {
+        "en": "Level 1 test: Your role and your people",
+        "cs": "Test úrovně 1: Vaše role a váš tým"
+      },
+      "summary": {
+        "en": "Complete the final check for Level 1 on role expectations, key contacts, official rules, and team manuals.",
+        "cs": "Dokončete závěrečný test úrovně 1 zaměřený na očekávání v roli, klíčové kontakty, oficiální pravidla a týmový manuál."
+      },
+      "xp": 30,
+      "estMinutes": 4,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "questions": [
+          {
+            "q": {
+              "en": "What should you do with your own manager during your first weeks in a leadership role?",
+              "cs": "Co byste měli udělat se svým nadřízeným během prvních týdnů v roli vedoucího?"
+            },
+            "options": [
+              {
+                "en": "Agree on clear expectations and what success looks like at 30, 60, and 90 days.",
+                "cs": "Domluvit se na jasných očekáváních a na tom, jak vypadá úspěch po 30, 60 a 90 dnech."
+              },
+              {
+                "en": "Avoid asking questions so you look completely independent right away.",
+                "cs": "Raději se na nic neptat, abyste hned působili zcela samostatně."
+              },
+              {
+                "en": "Change your team's processes first and discuss expectations later.",
+                "cs": "Nejdřív změnit procesy v týmu a očekávání probrat až později."
+              }
+            ],
+            "correct": 0,
+            "explain": {
+              "en": "Aligning early with your manager on expectations and priorities helps you focus on the right things from the start.",
+              "cs": "Včasné sladění očekávání a priorit s nadřízeným vám pomůže soustředit se od začátku na správné věci."
+            }
+          },
+          {
+            "q": {
+              "en": "You have a question about a team member's employment contract or role change. Who is your first contact?",
+              "cs": "Máte dotaz k pracovní smlouvě nebo změně pozice člena týmu. Na koho se obrátíte jako první?"
+            },
+            "options": [
+              {
+                "en": "The IT service desk",
+                "cs": "Na IT podporu"
+              },
+              {
+                "en": "Your safety specialist",
+                "cs": "Na specialistu BOZP"
+              },
+              {
+                "en": "Your HR Business Partner",
+                "cs": "Na svého HR Business Partnera"
+              }
+            ],
+            "correct": 2,
+            "explain": {
+              "en": "Your HR Business Partner supports you with employment contracts, role changes, and people-related processes.",
+              "cs": "Váš HR Business Partner vám pomůže s pracovními smlouvami, změnami pozic a dalšími personálními procesy."
+            }
+          },
+          {
+            "q": {
+              "en": "Where do the company's official working-hours and vacation rules live?",
+              "cs": "Kde najdete oficiální firemní pravidla pro pracovní dobu a dovolenou?"
+            },
+            "options": [
+              {
+                "en": "In ŠkoPilot chat answers",
+                "cs": "V odpovědích chatu ŠkoPilot"
+              },
+              {
+                "en": "On Škoda Space, the company intranet",
+                "cs": "Na firemním intranetu Škoda Space"
+              },
+              {
+                "en": "Only in informal team notes",
+                "cs": "Jen v neformálních týmových poznámkách"
+              }
+            ],
+            "correct": 1,
+            "explain": {
+              "en": "Official working-hours and vacation rules are published on Škoda Space. ŠkoPilot can help draft texts, but it is not the source of rules.",
+              "cs": "Oficiální pravidla pracovní doby a dovolené jsou zveřejněná na Škoda Space. ŠkoPilot vám může pomoct s návrhem textů, ale není zdrojem pravidel."
+            }
+          },
+          {
+            "q": {
+              "en": "What is a team manual?",
+              "cs": "Co je týmový manuál?"
+            },
+            "options": [
+              {
+                "en": "A mandatory rulebook written by the leader for the team to obey.",
+                "cs": "Závazný soubor pravidel, který sepíše vedoucí a tým se jím musí řídit."
+              },
+              {
+                "en": "A legal safety checklist stored in the HR system.",
+                "cs": "Zákonný kontrolní seznam BOZP uložený v HR systému."
+              },
+              {
+                "en": "One page per person on how they like to work, written voluntarily and not imposed as rules by the leader.",
+                "cs": "Jedna stránka za každého člena týmu o tom, jak se mu nejlépe pracuje – vzniká dobrovolně a vedoucí ji nenařizuje jako pravidla."
+              }
+            ],
+            "correct": 2,
+            "explain": {
+              "en": "A team manual is a short, voluntary one-page guide written by each person about how they work best, helping the team collaborate smoothly.",
+              "cs": "Týmový manuál je krátký dobrovolný jednostránkový přehled, který si každý sepíše o tom, jak se mu nejlépe pracuje, a který týmu pomáhá hladce spolupracovat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "article-vacation-basics",
+      "type": "article",
+      "topic": "hr",
+      "title": {
+        "en": "Vacation planning in a nutshell",
+        "cs": "Plánování dovolené v kostce"
+      },
+      "summary": {
+        "en": "Why rest matters and what you do as a leader in January.",
+        "cs": "Proč je odpočinek důležitý a co je vaším úkolem vedoucího v lednu."
+      },
+      "xp": 10,
+      "estMinutes": 3,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "body": {
+          "en": "## Rest is part of performance\n\nRested people concentrate better, make fewer mistakes and have fewer accidents. Treat vacation as something that keeps your team stable, not as a gap in the plan.\n\n## The basics\n\n- The collective agreement gives five weeks of vacation a year, counted in hours.\n- Vacation is usually taken in whole days.\n- Once a year, each person can take a two-week block. For most people this is the summer company-wide holiday.\n\n## Your job as a leader\n\n1. **January:** explain the rules to your team and collect their preferred dates in the absence app.\n2. **By the end of January:** check the dates against what the team must deliver, approve the plan and pass it on for union approval.\n3. **During the year:** keep an eye on who has taken leave and handle changes early.\n\nYour people propose dates, respect what the team needs and tell you early when a date has to move. Planning works best when both sides talk early.",
+          "cs": "## Odpočinek je součástí výkonu\n\nOdpočatí lidé se lépe soustředí, dělají méně chyb a mívají méně úrazů. Berte dovolenou jako něco, co udržuje váš tým stabilní, ne jako díru v plánu.\n\n## Základní pravidla\n\n- Podle kolektivní smlouvy mají zaměstnanci pět týdnů dovolené ročně, která se počítá v hodinách.\n- Dovolená se obvykle čerpá po celých dnech.\n- Jednou ročně má každý nárok na dvoutýdenní volno v kuse. Pro většinu lidí je to letní celozávodní dovolená.\n\n## Váš úkol jako vedoucího\n\n1. **Leden:** vysvětlete týmu pravidla a sesbírejte jejich návrhy termínů v aplikaci pro absence.\n2. **Do konce ledna:** zkontrolujte termíny s ohledem na to, co musí tým zajistit, schvalte plán a předejte ho ke schválení odborům.\n3. **Během roku:** hlídejte průběžné čerpání dovolené a případné změny řešte včas.\n\nČlenové vašeho týmu navrhují termíny, respektují potřeby týmu a dají vám včas vědět, když je potřeba termín posunout. Plánování funguje nejlépe, když obě strany mluví včas."
+        }
+      }
+    },
+    {
+      "id": "minigame-sort-vacation-year",
+      "type": "minigame",
+      "topic": "hr",
+      "title": {
+        "en": "Your vacation year",
+        "cs": "Váš rok s plánováním dovolené"
+      },
+      "summary": {
+        "en": "Put the steps of a leader's vacation year in order.",
+        "cs": "Seřaďte správně kroky vedoucího při plánování dovolené během roku."
+      },
+      "xp": 15,
+      "estMinutes": 2,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "variant": "sort",
+        "prompt": {
+          "en": "Sort the steps from the start of the year to the summer.",
+          "cs": "Seřaďte kroky od začátku roku až po léto."
+        },
+        "passScore": 0.75,
+        "items": [
+          {
+            "id": "explain-rules",
+            "label": {
+              "en": "Explain the vacation rules to your team",
+              "cs": "Vysvětlit týmu pravidla pro čerpání dovolené"
+            }
+          },
+          {
+            "id": "collect-dates",
+            "label": {
+              "en": "Collect everyone's preferred dates",
+              "cs": "Sesbírat od všech preferované termíny"
+            }
+          },
+          {
+            "id": "approve-plan",
+            "label": {
+              "en": "Approve the plan and send it on for union approval",
+              "cs": "Schválit plán a předat ho ke schválení odborům"
+            }
+          },
+          {
+            "id": "plan-oncall",
+            "label": {
+              "en": "Agree who is on call during the summer shutdown",
+              "cs": "Domluvit se, kdo bude držet pohotovost během letní celozávodní dovolené"
+            }
+          },
+          {
+            "id": "handover",
+            "label": {
+              "en": "Hand over open tasks in the last week before the shutdown",
+              "cs": "Předat rozpracované úkoly v posledním týdnu před celozávodní dovolenou"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "podcast-company-holiday",
+      "type": "podcast",
+      "topic": "legal-safety",
+      "title": {
+        "en": "Before and after the summer shutdown",
+        "cs": "Před letní celozávodní dovolenou a po ní"
+      },
+      "summary": {
+        "en": "How to close the workplace safely and restart well.",
+        "cs": "Jak bezpečně uzavřít pracoviště a dobře nastartovat po návratu."
+      },
+      "xp": 10,
+      "estMinutes": 4,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "src": "/media/sample-podcast.mp3",
+        "transcript": {
+          "en": "The summer company-wide holiday gives most people their two-week break, so plan early. In spring, check that everyone has enough leave left and decide who stays on call for technical or logistics emergencies. In the last week before the shutdown, leave the workplace tidy and safe: switch off what is not needed, lock away sensitive papers and hand over open tasks with their status and contacts. Set an out-of-office reply that names your deputy. When the team comes back, the first few days are a ramp-up, so keep big meetings out of them. On day one, hold a short morning check-in: is everyone back, did anything happen during the shutdown, and what comes first now.",
+          "cs": "Letní celozávodní dovolená znamená pro většinu lidí jejich dvoutýdenní volno v kuse, proto plánujte včas. Na jaře zkontrolujte, jestli má každý dostatek zbývající dovolené, a domluvte se, kdo zůstane na pohotovosti pro případ technických nebo logistických potíží. V posledním týdnu před odstávkou zanechte pracoviště uklizené a bezpečné: vypněte vše, co není potřeba, zamkněte citlivé dokumenty a předejte rozpracované úkoly včetně jejich aktuálního stavu a kontaktů. Nastavte si automatickou odpověď v nepřítomnosti se jménem vašeho zástupce. Když se tým vrátí, prvních pár dní slouží k rozjezdu, takže do nich neplánujte velké porady. První den udělejte krátké ranní setkání: jsou všichni zpátky, stalo se něco během dovolené a co je teď potřeba vyřešit jako první."
+        }
+      }
+    },
+    {
+      "id": "assistant-overtime",
+      "type": "assistant",
+      "topic": "hr",
+      "title": {
+        "en": "Check how overtime works",
+        "cs": "Ověřte si, jak fungují přesčasy"
+      },
+      "summary": {
+        "en": "Use the learning assistant to review what to check before you agree to overtime for your team.",
+        "cs": "Využijte výukového asistenta a ověřte si, co musíte zkontrolovat, než svému týmu schválíte přesčasy."
+      },
+      "xp": 10,
+      "estMinutes": 3,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "task": {
+          "en": "Ask the assistant how overtime works for your team and what you must check before you agree to it. For specific limits or local approvals, always verify the working-hours rules on Škoda Space or ask your HR Business Partner.",
+          "cs": "Zeptejte se asistenta, jak přesčasy ve vašem týmu fungují a co musíte před jejich schválením ověřit. Konkrétní limity nebo lokální schvalovací postupy si vždy zkontrolujte v pravidlech pracovní doby na Škoda Space, případně se zeptejte svého HR Business Partnera."
+        },
+        "starterPrompts": [
+          {
+            "en": "What do I need to check before I agree to overtime for someone on my team?",
+            "cs": "Co musím zkontrolovat, než někomu ze svého týmu schválím přesčas?"
+          },
+          {
+            "en": "How does overtime planning differ between office teams and shop-floor shifts?",
+            "cs": "V čem se liší plánování přesčasů u kancelářských týmů a u směn ve výrobě?"
+          },
+          {
+            "en": "Which working-hours rules on Škoda Space should I review before scheduling extra hours?",
+            "cs": "Která pravidla pracovní doby na Škoda Space si mám projít, než naplánuji přesčasy?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "article-appraisal",
+      "type": "article",
+      "topic": "hr",
+      "title": {
+        "en": "Run a clear yearly appraisal talk",
+        "cs": "Veďte srozumitelný roční hodnoticí rozhovor"
+      },
+      "summary": {
+        "en": "Prepare and lead a fair, structured yearly appraisal conversation with each team member.",
+        "cs": "Připravte se a veďte s každým členem týmu férový a strukturovaný roční hodnoticí rozhovor."
+      },
+      "xp": 10,
+      "estMinutes": 3,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "body": {
+          "en": "## Prepare the full picture\n\nYour yearly appraisal talk is a chance to reflect, recognize progress, and plan ahead. Before you meet, gather concrete examples of the person's work from across the whole year, not only the last month. Check Škoda Space or ask your HR Business Partner if you need the current templates and timeline.\n\n## Let them speak first\n\nOpen the meeting by inviting your team member to share their view first. Ask what went well, what felt challenging, and where they want to grow. Listen carefully before you share your own perspective.\n\n## Keep it fair and practical\n\n- **No surprises:** Share praise and concerns regularly during the year so nothing in the appraisal feels sudden.\n- **Agree on 2–3 goals:** Set a few clear, realistic goals for performance and development.\n- **Document the result:** Record the agreed summary and goals in the HR system so both of you can revisit them.\n\nA well-prepared talk builds clarity and trust for the year ahead.",
+          "cs": "## Připravte si ucelený obrázek\n\nRoční hodnoticí rozhovor je příležitost ohlédnout se zpět, ocenit pokrok a naplánovat další rok. Před schůzkou si připravte konkrétní příklady práce daného člověka za celý rok, ne jen za poslední měsíc. Pokud potřebujete aktuální šablony a harmonogram, podívejte se na Škoda Space nebo se zeptejte svého HR Business Partnera.\n\n## Dejte slovo nejdřív druhé straně\n\nZačněte schůzku tím, že dáte prostor pro pohled člena vašeho týmu. Zeptejte se, co se dařilo, co bylo náročné a v čem by se chtěl dál rozvíjet. Pozorně naslouchejte, než sdělíte svůj pohled.\n\n## Buďte féroví a věcní\n\n- **Žádná překvapení:** Chvalte i otevírejte problematické věci průběžně během roku, aby při rozhovoru nic nezaskočilo.\n- **Domluvte se na 2–3 cílech:** Nastavte několik jasných a realistických cílů pro výkon i další rozvoj.\n- **Zapište výsledek:** Zaznamenejte domluvené shrnutí a cíle do HR systému, abyste se k nim oba mohli vracet.\n\nDobře připravený rozhovor přináší do dalšího roku jasno a buduje důvěru."
+        }
+      }
+    },
+    {
+      "id": "quiz-level-2-test",
+      "type": "quiz",
+      "topic": "hr",
+      "title": {
+        "en": "Level 2 test: Time off and performance",
+        "cs": "Test úrovně 2: Volno a výkon"
+      },
+      "summary": {
+        "en": "Pass this test to unlock the last level.",
+        "cs": "Splňte tento test a odemkněte si poslední úroveň."
+      },
+      "xp": 30,
+      "estMinutes": 4,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "questions": [
+          {
+            "q": {
+              "en": "When does your team plan its vacation for the year?",
+              "cs": "Kdy váš tým plánuje dovolenou na celý rok?"
+            },
+            "options": [
+              {
+                "en": "In January, and you approve the plan by the end of the month",
+                "cs": "V lednu a do konce měsíce plán schválíte"
+              },
+              {
+                "en": "Each person books it a week before they leave",
+                "cs": "Každý si ji nahlásí týden před odjezdem"
+              },
+              {
+                "en": "Only after the summer shutdown",
+                "cs": "Až po letní celozávodní dovolené"
+              }
+            ],
+            "correct": 0,
+            "explain": {
+              "en": "Dates are collected in January. You check them against the team's work, approve the plan and send it on for union approval.",
+              "cs": "Termíny se sbírají v lednu. Zkontrolujete je s ohledem na práci týmu, plán schválíte a předáte ho ke schválení odborům."
+            }
+          },
+          {
+            "q": {
+              "en": "What do you do on the first morning after the summer shutdown?",
+              "cs": "Co uděláte první ráno po návratu z letní celozávodní dovolené?"
+            },
+            "options": [
+              {
+                "en": "Hold a big strategy meeting",
+                "cs": "Svoláte velkou strategickou poradu"
+              },
+              {
+                "en": "A short check-in: who is back, what happened, what comes first",
+                "cs": "Krátké ranní setkání: kdo je zpátky, co se stalo a co má teď přednost"
+              },
+              {
+                "en": "Nothing, everyone knows what to do",
+                "cs": "Nic, každý ví, co má dělat"
+              }
+            ],
+            "correct": 1,
+            "explain": {
+              "en": "The first days are a ramp-up. A short check-in gives everyone the same picture and sets the first priorities.",
+              "cs": "První dny slouží k rozjezdu. Krátké setkání zajistí, že mají všichni stejný přehled a znají první priority."
+            }
+          },
+          {
+            "q": {
+              "en": "Someone on your team asks for overtime next week. What do you do first?",
+              "cs": "Někdo z vašeho týmu chce příští týden pracovat přesčas. Co uděláte jako první?"
+            },
+            "options": [
+              {
+                "en": "Say yes, extra hours always help",
+                "cs": "Souhlasíte, hodiny navíc se vždycky hodí"
+              },
+              {
+                "en": "Say no, overtime is never allowed",
+                "cs": "Odmítnete, přesčasy nejsou nikdy dovolené"
+              },
+              {
+                "en": "Check the working-hours rules and agree it before the work is done",
+                "cs": "Ověříte pravidla pracovní doby a přesčas domluvíte předem, než práce začne"
+              }
+            ],
+            "correct": 2,
+            "explain": {
+              "en": "Overtime is agreed in advance and must fit the working-hours rules. When unsure, ask your HR Business Partner.",
+              "cs": "Přesčasy se domlouvají předem a musí odpovídat pravidlům pracovní doby. Pokud si nejste jistí, zeptejte se svého HR Business Partnera."
+            }
+          },
+          {
+            "q": {
+              "en": "What makes a yearly appraisal talk fair?",
+              "cs": "Díky čemu je roční hodnoticí rozhovor férový?"
+            },
+            "options": [
+              {
+                "en": "Examples from the whole year and no surprises",
+                "cs": "Příklady za celý rok a žádná překvapení"
+              },
+              {
+                "en": "Focusing on the last month, it is freshest",
+                "cs": "Zaměření na poslední měsíc, ten máte v paměti nejčerstvější"
+              },
+              {
+                "en": "You speak first and set all the goals",
+                "cs": "Mluvíte jako první a všechny cíle stanovíte sami"
+              }
+            ],
+            "correct": 0,
+            "explain": {
+              "en": "Use examples from the whole year, give feedback during the year, and let the person speak first.",
+              "cs": "Vycházejte z příkladů za celý rok, dávejte zpětnou vazbu průběžně během roku a nechte druhou stranu mluvit jako první."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "article-new-hire",
+      "type": "article",
+      "topic": "team",
+      "title": {
+        "en": "Hiring someone new",
+        "cs": "Nábor nového kolegy"
+      },
+      "summary": {
+        "en": "Who does your team really need, and how do you start?",
+        "cs": "Koho váš tým skutečně potřebuje a jak s náborem začít?"
+      },
+      "xp": 10,
+      "estMinutes": 3,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "body": {
+          "en": "## Ask the right question\n\nNot \"who can I hire fastest?\" but \"who does my team really need?\". A position left open too long means overload, more errors and the risk that others leave too.\n\n## Before you start\n\n- Talk to your own manager about the department's staffing targets.\n- Talk to your HR Business Partner or Recruitment about the current hiring approach.\n- Look inside the company first: rotation, trainees or vocational school graduates. External candidates and agency staff come next.\n- Every vacancy needs a requisition in the HR system.\n\n## Write a clear requisition\n\nDescribe the real tasks, the must-have and nice-to-have skills, place of work, shift pattern, start date and salary. Update old job descriptions instead of copying them, and avoid empty words like \"flexible\".\n\n## Choosing\n\nBe honest about the job and its prospects. Decide on criteria you set before the interviews, not on sympathy, and ask candidates for concrete examples.",
+          "cs": "## Položte si správnou otázku\n\nNeptejte se „koho dokážu nabrat nejrychleji?“, ale „koho můj tým skutečně potřebuje?“. Pozice, která zůstane dlouho neobsazená, znamená přetížení, více chyb a riziko, že odejdou i ostatní.\n\n## Než začnete\n\n- Promluvte si se svým nadřízeným o personálních cílech a plánu obsazenosti oddělení.\n- Poraďte se se svým HR Business Partnerem nebo s náborovým oddělením o aktuálním postupu náboru.\n- Nejdřív hledejte uvnitř firmy: interní rotace, trainee nebo absolventi učiliště. Externí uchazeči a agenturní zaměstnanci přicházejí na řadu až potom.\n- Na každé volné místo je potřeba založit požadavek v HR systému.\n\n## Napište jasný požadavek na nábor\n\nPopište skutečnou náplň práce, nezbytné i vítané dovednosti, místo výkonu práce, směnnost, termín nástupu a mzdové podmínky. Staré popisy pracovních míst aktualizujte místo pouhého kopírování a vyhněte se prázdným slovům jako „flexibilní“.\n\n## Výběr\n\nBuďte upřímní ohledně náplně práce i jejích perspektiv. Rozhodujte se podle kritérií, která si nastavíte před pohovory, ne podle sympatií, a ptejte se uchazečů na konkrétní příklady z praxe."
+        }
+      }
+    },
+    {
+      "id": "action-team-manual",
+      "type": "action",
+      "topic": "team",
+      "title": {
+        "en": "Start your team manual",
+        "cs": "Založte svůj týmový manuál"
+      },
+      "summary": {
+        "en": "Write your own page first, then invite the team.",
+        "cs": "Napište nejdřív svou vlastní stránku a pak přizvěte tým."
+      },
+      "xp": 40,
+      "estMinutes": 30,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "instruction": {
+          "en": "Pick five to seven practical questions, for example: When am I easiest to reach? Which channel for urgent topics? How do I like feedback? Answer them yourself on one page, then send the questions and your page to your team and give them at least a week. Sharing stays voluntary. Note below when you sent it.",
+          "cs": "Vyberte pět až sedm praktických otázek, například: Kdy jsem nejlépe k zastižení? Jaký kanál použít pro naléhavé věci? Jak preferuji zpětnou vazbu? Odpovězte na ně sami na jedné stránce, pak pošlete otázky i svou stránku týmu a dejte jim alespoň týden. Sdílení zůstává dobrovolné. Níže si zapište, kdy jste to poslali."
+        },
+        "proof": "note"
+      }
+    },
+    {
+      "id": "reflect-conflict",
+      "type": "reflect",
+      "topic": "communication",
+      "title": {
+        "en": "Facts or assumptions?",
+        "cs": "Fakta, nebo domněnky?"
+      },
+      "summary": {
+        "en": "Look back at a recent disagreement in your team.",
+        "cs": "Ohlédněte se za nedávnou neshodou ve vašem týmu."
+      },
+      "xp": 15,
+      "estMinutes": 4,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "prompt": {
+          "en": "Think of a recent problem or disagreement in your team. What did you actually see or hear, and what did you only assume? What would be a fair next step, and who would own it?",
+          "cs": "Vzpomeňte si na nedávný problém nebo neshodu ve vašem týmu. Co jste skutečně viděli nebo slyšeli a co jste se jen domnívali? Jaký by byl férový další krok a kdo by za něj nesl odpovědnost?"
+        },
+        "minChars": 80
+      }
+    },
+    {
+      "id": "scenario-conflict-shift",
+      "type": "scenario",
+      "topic": "leadership",
+      "title": {
+        "en": "Boot & Wasser: trouble on the shift",
+        "cs": "Boot & Wasser: potíže na směně"
+      },
+      "summary": {
+        "en": "Keep the boat afloat when a problem turns into a conflict.",
+        "cs": "Udržte loď nad vodou, když se z problému stane konflikt."
+      },
+      "xp": 30,
+      "estMinutes": 4,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "production"
+        ]
+      },
+      "config": {
+        "packId": "boot-wasser",
+        "role": "meister",
+        "chapterId": "chapter-1"
+      }
+    },
+    {
+      "id": "quiz-safety-basics",
+      "type": "quiz",
+      "topic": "legal-safety",
+      "title": {
+        "en": "Safety basics for leaders",
+        "cs": "Základy bezpečnosti práce pro vedoucí"
+      },
+      "summary": {
+        "en": "Test your everyday leadership habits around workplace safety, near-misses, and newcomer briefings.",
+        "cs": "Ověřte si své každodenní návyky vedoucího v oblasti bezpečnosti práce, skoronehod a školení nováčků."
+      },
+      "xp": 15,
+      "estMinutes": 3,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "questions": [
+          {
+            "q": {
+              "en": "Your team is behind on a tight deadline and someone suggests skipping a standard safety check to catch up. What should you do?",
+              "cs": "Váš tým nestíhá napjatý termín a někdo navrhne přeskočit standardní bezpečnostní kontrolu, abyste zpoždění dohnali. Co uděláte?"
+            },
+            "options": [
+              {
+                "en": "Allow it once so the team meets the target.",
+                "cs": "Jednorázově to dovolíte, aby tým splnil cíl."
+              },
+              {
+                "en": "Insist on the safety check because safety always comes before output.",
+                "cs": "Trváte na bezpečnostní kontrole, protože bezpečnost má vždy přednost před výkonem."
+              },
+              {
+                "en": "Let the employee decide on their own.",
+                "cs": "Necháte rozhodnutí na samotném zaměstnanci."
+              }
+            ],
+            "correct": 1,
+            "explain": {
+              "en": "Safety always comes before output, targets, or deadlines. Never trade safe work practices for speed.",
+              "cs": "Bezpečnost má vždy přednost před výkonem, plněním cílů i termíny. Nikdy neobětujte bezpečné pracovní postupy kvůli rychlosti."
+            }
+          },
+          {
+            "q": {
+              "en": "A heavy box slips off a cart near your work area, but nobody is hurt. What should you do?",
+              "cs": "U vašeho pracoviště sklouzne z vozíku těžká bedna, ale nikomu se nic nestane. Co uděláte?"
+            },
+            "options": [
+              {
+                "en": "Ignore it because no injury happened.",
+                "cs": "Necháte to být, protože nedošlo k žádnému zranění."
+              },
+              {
+                "en": "Wait to see if it happens again before telling anyone.",
+                "cs": "Počkáte, jestli se to stane znovu, než o tom někomu řeknete."
+              },
+              {
+                "en": "Make sure the area is safe and report the near-miss so the cause can be fixed.",
+                "cs": "Zajistíte bezpečnost místa a nahlásíte skoronehodu, aby se dala odstranit příčina."
+              }
+            ],
+            "correct": 2,
+            "explain": {
+              "en": "Reporting near-misses helps prevent serious accidents later. Follow the reporting guidance on Škoda Space or contact your safety specialist.",
+              "cs": "Hlášení skoronehod pomáhá předcházet vážným úrazům v budoucnu. Řiďte se postupem pro hlášení na Škoda Space nebo kontaktujte svého specialistu BOZP."
+            }
+          },
+          {
+            "q": {
+              "en": "A new team member is joining your area. What is your responsibility regarding their workplace safety?",
+              "cs": "Na vaše pracoviště nastupuje nový člen týmu. Jaká je vaše odpovědnost v oblasti bezpečnosti práce?"
+            },
+            "options": [
+              {
+                "en": "Make sure they complete the required local safety briefing before starting their tasks.",
+                "cs": "Zajistit, aby před zahájením práce absolvoval povinné školení BOZP na pracovišti."
+              },
+              {
+                "en": "Assume general onboarding already covered every risk in your workplace.",
+                "cs": "Spolehnout se na to, že obecný nástupní proces už pokryl všechna rizika na vašem pracovišti."
+              },
+              {
+                "en": "Wait until they have settled into the team before covering safety rules.",
+                "cs": "Počkat, až se v týmu zaběhne, a bezpečnostní pravidla probrat až potom."
+              }
+            ],
+            "correct": 0,
+            "explain": {
+              "en": "As their direct supervisor, you are responsible for ensuring every new team member receives the required workplace safety briefing before starting work.",
+              "cs": "Jako přímý nadřízený odpovídáte za to, že každý nový člen týmu projde před zahájením práce povinným školením BOZP na pracovišti."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz-level-3-test",
+      "type": "quiz",
+      "topic": "leadership",
+      "title": {
+        "en": "Level 3 test: Leading your team",
+        "cs": "Test úrovně 3: Vedení týmu"
+      },
+      "summary": {
+        "en": "The last check of your first 90 days.",
+        "cs": "Poslední test vašich prvních 90 dní."
+      },
+      "xp": 30,
+      "estMinutes": 4,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "questions": [
+          {
+            "q": {
+              "en": "A position on your team is open. What is the best first question?",
+              "cs": "Ve vašem týmu se uvolnilo místo. Jaká je nejlepší první otázka?"
+            },
+            "options": [
+              {
+                "en": "Who can I hire fastest?",
+                "cs": "Koho dokážu nabrat nejrychleji?"
+              },
+              {
+                "en": "Who does my team really need?",
+                "cs": "Koho můj tým skutečně potřebuje?"
+              },
+              {
+                "en": "Can I reuse last year's job ad?",
+                "cs": "Můžu znovu použít loňský inzerát?"
+              }
+            ],
+            "correct": 1,
+            "explain": {
+              "en": "Start from what the team needs, then talk to your manager and your HR Business Partner before you create the requisition.",
+              "cs": "Začněte tím, co tým skutečně potřebuje, a pak se domluvte se svým nadřízeným a HR Business Partnerem, než založíte požadavek na nábor."
+            }
+          },
+          {
+            "q": {
+              "en": "Two team members argue about how a task was done. How do you start?",
+              "cs": "Dva členové týmu se přou o to, jak byl splněn určitý úkol. Čím začnete?"
+            },
+            "options": [
+              {
+                "en": "Decide quickly who is right",
+                "cs": "Rychle rozhodnete, kdo má pravdu"
+              },
+              {
+                "en": "Wait, it usually sorts itself out",
+                "cs": "Počkáte, ono se to většinou vyřeší samo"
+              },
+              {
+                "en": "Hear both sides and separate facts from assumptions",
+                "cs": "Vyslechnete obě strany a oddělíte fakta od domněnek"
+              }
+            ],
+            "correct": 2,
+            "explain": {
+              "en": "Stay calm and neutral. The goal is not a winner but working together again, with a clear next step and an owner.",
+              "cs": "Zůstaňte klidní a nestranní. Cílem není najít vítěze, ale obnovit spolupráci – s jasným dalším krokem a konkrétním odpovědným člověkem."
+            }
+          },
+          {
+            "q": {
+              "en": "A problem is bigger than your team can solve. What do you do?",
+              "cs": "Objeví se problém, který přesahuje možnosti vašeho týmu. Co uděláte?"
+            },
+            "options": [
+              {
+                "en": "Bring in the right specialist department or your manager",
+                "cs": "Zapojíte příslušné odborné oddělení nebo svého nadřízeného"
+              },
+              {
+                "en": "Keep it in the team so nobody notices",
+                "cs": "Necháte si to v týmu, aby si toho nikdo nevšiml"
+              },
+              {
+                "en": "Pause all work until it is solved",
+                "cs": "Zastavíte veškerou práci, dokud se to nevyřeší"
+              }
+            ],
+            "correct": 0,
+            "explain": {
+              "en": "Escalating early is part of the job. Safety and quality come first.",
+              "cs": "Včasná eskalace patří k vaší práci. Bezpečnost a kvalita jsou vždy na prvním místě."
+            }
+          },
+          {
+            "q": {
+              "en": "A new person joins your shift tomorrow. What must happen before they start working?",
+              "cs": "Zítra na vaši směnu nastupuje nový člověk. Co musí proběhnout, než začne pracovat?"
+            },
+            "options": [
+              {
+                "en": "They read the team manual",
+                "cs": "Přečte si týmový manuál"
+              },
+              {
+                "en": "They get the required safety briefing",
+                "cs": "Absolvuje povinné školení BOZP"
+              },
+              {
+                "en": "They meet the whole department",
+                "cs": "Seznámí se s celým oddělením"
+              }
+            ],
+            "correct": 1,
+            "explain": {
+              "en": "The safety briefing comes first. Everything else can follow in the first days.",
+              "cs": "Školení BOZP je vždy na prvním místě. Vše ostatní může počkat na první dny."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
