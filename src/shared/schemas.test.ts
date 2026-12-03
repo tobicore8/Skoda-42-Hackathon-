@@ -132,4 +132,13 @@ describe('sources, draft status and AI origin (#40)', () => {
       payload: { missionId: 'quiz-team-basics', questionIndex: 0 } };
     expect(AppEventSchema.safeParse(event).success).toBe(true);
   });
+
+  it.each([
+    ['free text', { missionId: 'quiz-team-basics', questionIndex: 0, question: 'my own words' }],
+    ['no question index', { missionId: 'quiz-team-basics' }],
+    ['no payload', undefined],
+  ])('rejects an assistant_asked event with %s', (_, payload) => {
+    const event = { type: 'assistant_asked', userId: 'u1', at: new Date().toISOString(), payload };
+    expect(AppEventSchema.safeParse(event).success).toBe(false);
+  });
 });

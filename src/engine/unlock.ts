@@ -44,8 +44,9 @@ function computeLevel(journey: Journey, p: Progress, index: number): LevelState 
   const byId = new Map(journey.missions.map((m) => [m.id, m]));
   const unlocked = levelUnlocked(journey, p, index);
   const isDone = (id: string) => id in p.completed;
-  const requiresDone = (id: string) => (byId.get(id)?.requires ?? []).every(isDone);
   const visible = (id: string) => byId.has(id) && isShown(byId.get(id)!);
+  // A hidden or draft mission can never be done, so it must not block the missions that require it.
+  const requiresDone = (id: string) => (byId.get(id)?.requires ?? []).filter(visible).every(isDone);
 
   // Lessons run in fixed order: each one needs the previous visible lesson to be done.
   let previousDone = true;

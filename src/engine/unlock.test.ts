@@ -56,6 +56,13 @@ describe('missionStatus', () => {
     expect(journeyState(j, p).levels[0].missions.map((m) => m.id)).toEqual(['a1']);
   });
 
+  it('does not let a draft or hidden mission in requires block a mission', () => {
+    const j = structuredClone(journey);
+    j.missions.find((m) => m.id === 'b1')!.requires = ['a2', 'a3'];
+    j.missions.find((m) => m.id === 'a2')!.status = 'draft';
+    expect(missionStatus(j, progress(['a1', 't1'], { l1: passed }), 'b1')).toBe('available');
+  });
+
   it('opens the final test only when every visible mission of the level is done', () => {
     expect(missionStatus(journey, progress(['a1']), 't1')).toBe('locked');
     expect(missionStatus(journey, progress(['a1', 'a2']), 't1')).toBe('available');

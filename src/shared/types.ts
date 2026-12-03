@@ -29,7 +29,7 @@ interface MissionBase {
   hidden?: boolean;             // admin can hide without deleting
   sources?: string[];           // knowledge.json source ids, e.g. 'vacation/slide-3'
   status?: 'draft' | 'published'; // missing = published; drafts are never shown to leaders
-  origin?: 'team' | 'ai';       // who wrote it; AI drafts need HR review before publishing
+  origin?: 'team' | 'ai';       // AI drafts need HR review before publishing
 }
 
 export type Mission = MissionBase & (

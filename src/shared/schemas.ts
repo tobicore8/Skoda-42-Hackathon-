@@ -172,6 +172,12 @@ export const AppEventSchema = z.object({
   levelId: text.optional(),
   at: z.iso.datetime(),
   payload: z.record(z.string(), z.unknown()).optional(),
+}).superRefine((e, ctx) => {
+  // The quiz help event (#42) may only name the question, never carry the leader's own text.
+  const assistantPayload = z.strictObject({ missionId: text, questionIndex: z.number().int().nonnegative() });
+  if (e.type === 'assistant_asked' && !assistantPayload.safeParse(e.payload).success) {
+    ctx.addIssue({ code: 'custom', path: ['payload'], message: 'assistant_asked needs exactly { missionId, questionIndex }' });
+  }
 });
 
 export const CompletionSchema = z.object({
