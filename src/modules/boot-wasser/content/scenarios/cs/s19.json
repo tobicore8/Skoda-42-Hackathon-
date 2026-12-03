@@ -1,0 +1,62 @@
+{
+  "title": "Past posla",
+  "competency": "Most mezi týmem a vedením, jasnost role.",
+  "you": "Mluvčí týmu.",
+  "situation": "Logistika postavila nový regál na díly o dva metry dál od stanoviště 4. O přestávce tě skupina obklopí: „Jsi náš mluvčí. Jdi Radce říct, že tohle rozmístění je k ničemu a že takt nestihneme, dokud to logistika nevrátí!“",
+  "debrief": "Mluvčí týmu není ani odborář, ani hlásná trouba vedení. Fakta a data jsou zdrojem vlivu, který nepotřebuje autoritu (Raven, 1965), a malé, změřené návrhy na zlepšení jsou cesta, jak se má linka zlepšovat (Liker, 2004). Data ale potřebují čas a ten čas platí nejdřív skupina.",
+  "cast": {
+    "group": {
+      "name": "Tvoje skupina",
+      "position": "Operátoři",
+      "details": "Naštvaní kvůli novému regálu na díly.",
+      "aliases": [
+        "skupina",
+        "skupinou",
+        "skupině",
+        "skupiny",
+        "skupinu"
+      ]
+    },
+    "radka": {
+      "name": "Radka",
+      "position": "Mistrová",
+      "details": "Pod tlakem vedení závodu udržet výkon stabilní.",
+      "aliases": [
+        "Radka",
+        "Radce",
+        "Radku",
+        "Radkou"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Doručit ultimátum doslova",
+      "outcome": "Radka se cítí přepadená a odmítne. Skupina tě považuje za loajálního, ale nic jsi nedosáhl/a."
+    },
+    "B": {
+      "label": "Postavit se na stranu vedení",
+      "description": "Řekni skupině, že logistika rozmístění schválila a musí s tím žít.",
+      "outcome": "Řekneš skupině, že logistika rozmístění schválila. Když si k nim o přestávce přisedneš, hovor utichne.",
+      "when": "Příští týden",
+      "later": "Příští týden. Linka u stanoviště 4 jede pomaleji. Nikdo se k ničemu nepřizná."
+    },
+    "C": {
+      "label": "Proměnit vztek v data",
+      "description": "Změř se skupinou chůzi navíc (asi čtyři sekundy na cyklus) a přines Radce krátký návrh na zlepšení (KVP) s dopadem na takt a ergonomii.",
+      "outcome": "Místo odpovědi rozdáš stopky. Skupina je viditelně nenadšená. Radka si tvůj návrh přečte a řekne, že promluví s logistikou.",
+      "when": "Den 3",
+      "later": "Den 3. Regál je přesunutý. O přestávce někdo řekne: „Dobře, ty stopky fungovaly.“"
+    },
+    "D": {
+      "label": "Přivést Radku k lince",
+      "description": "Požádej Radku, aby o přestávce přišla ke stanovišti 4 a podívala se na problém sama.",
+      "outcome": "Problém hned vidí a zavolá logistiku. Nelíbí se jí, že ji někdo zavolal před celou skupinou."
+    }
+  },
+  "callbacks": {
+    "ROTATION_RESET": {
+      "note": "Po tabuli rotace dá skupina tvým stopkám šanci a pomůže ti změřit chůzi."
+    }
+  }
+}

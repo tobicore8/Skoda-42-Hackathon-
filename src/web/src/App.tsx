@@ -1,11 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { MissingTopicsPanel } from './hr/MissingTopicsPanel';
 import { ManagementDashboard } from './dashboard/ManagementDashboard';
 import { MyCode } from './meeting/MyCode';
 import { AssistantPanel } from './assistant/AssistantChat';
+import { HrDashboard } from './hr/HrDashboard';
+import { Illustration } from './components/Illustration';
 import { JourneyList } from './journey/JourneyList';
 import { roleHome } from './role';
 
@@ -67,6 +70,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
     <div className="page">
       <main id="main" className="card">
         <h1 className="brand">{t('app.name')}</h1>
+        <Illustration name="login-hero" className="illustration illustration-hero" />
         <h2>{t('login.title')}</h2>
         <form onSubmit={submit} className="form">
           <label>
@@ -81,7 +85,10 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
           <button type="submit" className="button">{t('login.submit')}</button>
         </form>
       </main>
-      <footer className="footer">{t('login.footer')}</footer>
+      <footer className="footer footer-duck">
+        <Illustration name="duck" className="illustration illustration-duck" />
+        <span>{t('login.footer')}</span>
+      </footer>
     </div>
   );
 }
@@ -91,6 +98,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   const home = roleHome(user.role);
   const [adminOpen, setAdminOpen] = useState(home === 'admin');
   const [openJourney, setOpenJourney] = useState<string | null>(null);
+  const [hrOpen, setHrOpen] = useState(false);
   const [choosingJourney, setChoosingJourney] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
 
@@ -113,12 +121,14 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
           ? <JourneyScreen journeyId={openJourney} onBack={() => { setOpenJourney(null); setChoosingJourney(true); }} />
           : <LeaderHome onOpen={setOpenJourney} autoOpen={!choosingJourney} />
       )}
-      {!codeOpen && home === 'hr-dashboard' && <RolePlaceholder title={t('dashboard.hr.title')} description={t('dashboard.hr.description')} />}
+      {!codeOpen && home === 'hr-dashboard' && <HrScreen role={user.role}><MissingTopicsPanel /></HrScreen>}
       {!codeOpen && home === 'management-dashboard' && <div className="page"><main id="main" className="card wide"><ManagementDashboard /></main></div>}
       {!codeOpen && home === 'admin' && (
         adminOpen
           ? <div className="page"><main id="main" className="card wide path-card"><AdminPage onBack={() => setAdminOpen(false)} /></main></div>
-          : <AdminHome onOpen={() => setAdminOpen(true)} />
+          : hrOpen
+            ? <HrScreen role={user.role} onBack={() => setHrOpen(false)} />
+            : <AdminHome onOpen={() => setAdminOpen(true)} onOpenHr={() => setHrOpen(true)} />
       )}
     </div>
   );
@@ -153,7 +163,12 @@ function LeaderHome({ onOpen, autoOpen }: { onOpen: (id: string) => void; autoOp
       <main id="main" className="card">
         <h1 className="brand">{t('app.name')}</h1>
         <h2>{t('home.journeys')}</h2>
-        {journeys?.length === 0 && <p>{t('home.empty')}</p>}
+        {journeys?.length === 0 && (
+          <div className="empty-state">
+            <Illustration name="empty-journeys" className="illustration illustration-empty" />
+            <p>{t('home.empty')}</p>
+          </div>
+        )}
         <ul>
           {journeys?.map((j) => (
             <li key={j.id}>
@@ -168,25 +183,28 @@ function LeaderHome({ onOpen, autoOpen }: { onOpen: (id: string) => void; autoOp
   );
 }
 
-function AdminHome({ onOpen }: { onOpen: () => void }) {
-  const { t } = useT();
+function HrScreen({ role, onBack, children }: { role: User['role']; onBack?: () => void; children?: ReactNode }) {
   return (
     <div className="page">
-      <main id="main" className="card">
-        <h1 className="brand">{t('admin.title')}</h1>
-        <button type="button" className="button" onClick={onOpen}>{t('home.admin')}</button>
+      <main id="main" className="card wide path-card">
+        <HrDashboard role={role} onBack={onBack} />
+        {children}
       </main>
     </div>
   );
 }
 
-function RolePlaceholder({ title, description }: { title: string; description: string }) {
+function AdminHome({ onOpen, onOpenHr }: { onOpen: () => void; onOpenHr: () => void }) {
+  const { t } = useT();
   return (
     <div className="page">
       <main id="main" className="card">
-        <h1 className="brand">{title}</h1>
-        <p>{description}</p>
+        <h1 className="brand">{t('admin.title')}</h1>
+        <button type="button" className="button" onClick={onOpen}>{t('home.admin')}</button>{' '}
+        <button type="button" className="button" onClick={onOpenHr}>{t('home.hr')}</button>
+        <MissingTopicsPanel />
       </main>
     </div>
   );
 }
+

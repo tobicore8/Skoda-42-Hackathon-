@@ -5,12 +5,19 @@ import { dirname } from 'node:path';
 import { buildCohort, COHORT_PREFIX } from '../src/server/cohort';
 import { EVENTS_FILE, JOURNEYS_DIR, listJourneys, PROGRESS_FILE, readEvents, USERS_FILE, type StoredUser } from '../src/server/storage';
 
-const journey = listJourneys(JOURNEYS_DIR).sort((a, b) => b.levels.length - a.levels.length)[0];
-if (!journey) {
+const journeys = listJourneys(JOURNEYS_DIR);
+if (!journeys.length) {
   console.log('No journey found in config/journeys, cohort not seeded.');
   process.exit(0);
 }
-const cohort = buildCohort(journey);
+// Ends at the current hour, so the cohort looks recent whenever setup runs. Same leaders on every journey.
+const end = new Date(Math.floor(Date.now() / 3600000) * 3600000);
+const cohorts = journeys.map((j) => buildCohort(j, end));
+const cohort = {
+  users: cohorts[0].users,
+  progress: cohorts.flatMap((c) => c.progress),
+  events: cohorts.flatMap((c) => c.events).sort((a, b) => a.at.localeCompare(b.at)),
+};
 const write = (file: string, text: string) => {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(`${file}.tmp`, text);
@@ -29,4 +36,4 @@ write(PROGRESS_FILE, JSON.stringify(progress, null, 2));
 const events = [...readEvents(EVENTS_FILE).filter((e) => !isCohort(e.userId)), ...cohort.events];
 write(EVENTS_FILE, events.map((e) => JSON.stringify(e)).join('\n') + '\n');
 
-console.log(`Seeded ${cohort.users.length} synthetic leaders, ${cohort.events.length} events (journey ${journey.id}).`);
+console.log(`Seeded ${cohort.users.length} synthetic leaders, ${cohort.events.length} events (journeys: ${journeys.map((j) => j.id).join(', ')}).`);

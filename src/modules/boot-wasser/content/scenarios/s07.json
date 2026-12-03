@@ -1,0 +1,72 @@
+{
+  "id": "s07",
+  "number": 7,
+  "title": "The Friend and the Flagship",
+  "competency": "Fair decisions, managing friendships at work.",
+  "anchors": [
+    "graen_uhlbien_1995",
+    "colquitt_2001"
+  ],
+  "you": "Team Lead.",
+  "situation": "You must nominate one person for a six-month assignment to the new flagship programme. Everyone knows it is a career step. Ben has hinted twice that he would love it.",
+  "debrief": "Leaders form in-groups without noticing, and the in-group gets the opportunities (Graen & Uhl-Bien, 1995). A transparent process makes even a disappointing outcome easier to accept (Colquitt, 2001). Option A doesn't hurt immediately; favouritism costs you later, in Scenario 16.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "ben",
+      "name": "Ben",
+      "position": "Engineer, your friend",
+      "details": "Your friend for years. Solid, well liked, fun.",
+      "aliases": [
+        "Ben"
+      ]
+    },
+    {
+      "id": "jana",
+      "name": "Jana",
+      "position": "Engineer",
+      "details": "The strongest engineer in your team technically. Blunt, not popular, and you personally find her exhausting.",
+      "aliases": [
+        "Jana"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Nominate Ben",
+      "effects": {
+        "team": 1,
+        "standing": -1,
+        "result": -1
+      },
+      "energy": 0,
+      "outcome": "The social core of the team is happy for Ben. The flagship's chief engineer later asks why you didn't send your best person.",
+      "flag": "FAVOURITISM"
+    },
+    {
+      "id": "B",
+      "label": "Nominate Jana",
+      "effects": {
+        "team": -1,
+        "standing": 2,
+        "result": 1
+      },
+      "energy": 1,
+      "outcome": "The flagship team is delighted. Ben is hurt, and the team grumbles that \"it's always about the technical stuff\"."
+    },
+    {
+      "id": "C",
+      "label": "Publish criteria first",
+      "description": "Announce the selection criteria to the team before deciding, and decide openly against them.",
+      "effects": {
+        "team": 1,
+        "standing": -1,
+        "result": 0
+      },
+      "energy": 2,
+      "outcome": "Jana gets it, and the team accepts the decision. Your boss asks why a simple nomination took three weeks."
+    }
+  ],
+  "callbacks": []
+}

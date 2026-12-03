@@ -1,0 +1,98 @@
+{
+  "id": "s24",
+  "number": 24,
+  "title": "The Young Meister and the Veteran",
+  "competency": "Earning credibility beyond title and age, handling a passed-over rival.",
+  "anchors": [
+    "hill_2003",
+    "scott_2017"
+  ],
+  "you": "Newly appointed Meister, 29, strong technical background.",
+  "situation": "Since you took over two weeks ago, Josef has done exactly what he's told and not a bit more. He no longer shares his troubleshooting tips, and within earshot of younger operators he mutters: \"Let's see how the textbook works when the press jams.\"",
+  "debrief": "On the shopfloor, a title is worth even less than in the office compared with earned credibility (Hill, 2003). Real respect for the veteran's craft, combined with a clear, direct boundary (Scott, 2017), is the approach the literature favours. It takes weeks to pay off.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "josef",
+      "name": "Josef",
+      "position": "Veteran operator",
+      "details": "30 years in the plant. Applied for your job and didn't get it. Recognises every machine by its sound and has great informal authority.",
+      "aliases": [
+        "Josef"
+      ]
+    },
+    {
+      "id": "radka",
+      "name": "Radka",
+      "position": "Production manager, your boss",
+      "aliases": [
+        "Radka"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Pull rank",
+      "description": "On the floor, remind Josef that you are the Meister now and expect full cooperation.",
+      "effects": {
+        "team": -2,
+        "standing": 1,
+        "result": -1
+      },
+      "energy": 0,
+      "delayed": {
+        "effects": {
+          "result": -1
+        },
+        "when": "The following weeks",
+        "outcome": "The following weeks. Josef does exactly what he is told and nothing more. When the press jams, nobody volunteers the trick that fixes it."
+      },
+      "outcome": "You make your point on the floor. Josef nods and says nothing. Radka, passing by, looks satisfied."
+    },
+    {
+      "id": "B",
+      "label": "Let Josef run things",
+      "description": "Let Josef run the line informally while you do paperwork.",
+      "effects": {
+        "team": 1,
+        "standing": -2,
+        "result": 1
+      },
+      "energy": 0,
+      "outcome": "The line runs well, and the veterans are content. Everyone, including your boss, can see who is really in charge."
+    },
+    {
+      "id": "C",
+      "label": "One-on-one: respect his craft, set a clear line",
+      "description": "Invite Josef for coffee away from the line. \"You wanted this job, and you know these machines better than I do. I'd like your help with our changeover times. And when you undermine me in front of the young ones, it hurts the whole shift. How do we make this work?\"",
+      "effects": {
+        "team": 1,
+        "standing": 0,
+        "result": -1
+      },
+      "energy": 3,
+      "outcome": "Josef is surprised. He doesn't become your friend overnight, but the remarks stop. For a few weeks, changeover problems continue until he starts sharing what he knows."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "EVA_EMPOWERED",
+      "options": [
+        "C"
+      ],
+      "set": {
+        "team": 2
+      },
+      "note": "Because you once strengthened Eva's role, she backs you openly in front of her group."
+    },
+    {
+      "flag": "EVA_SIDELINED",
+      "options": "all",
+      "add": {
+        "team": -1
+      },
+      "note": "Because you once handled Karel's request past Eva, the line already sees you as someone who sidelines people."
+    }
+  ]
+}

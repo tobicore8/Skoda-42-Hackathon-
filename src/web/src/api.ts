@@ -1,9 +1,10 @@
 import type { CompletionResult } from '../../engine/progress';
 import type { LevelTestResult } from '../../engine/levelTest';
 import type { AssistantAnswer, AssistantQuestion } from '../../server/assistant';
+import type { MissingTopic } from '../../server/missingTopics';
 import type { JourneyState } from '../../engine/unlock';
 import type { Management } from '../../server/management';
-import type { AppEvent, Journey, Progress, User } from '../../shared/types';
+import type { AppEvent, Journey, Mission, Progress, User } from '../../shared/types';
 
 const TOKEN_KEY = 'nlj.token';
 
@@ -38,7 +39,7 @@ export const fetchJourneys = () => request<Pick<Journey, 'id' | 'title' | 'audie
 
 export const fetchJourney = (id: string) => request<Journey>(`/api/journeys/${encodeURIComponent(id)}`);
 export const fetchProgress = (journeyId: string) =>
-  request<{ progress: Progress; state: JourneyState; profileSet: boolean }>(`/api/progress/${encodeURIComponent(journeyId)}`);
+  request<{ progress: Progress; state: JourneyState }>(`/api/progress/${encodeURIComponent(journeyId)}`);
 export const completeMission = (body: { journeyId: string; missionId: string } & CompletionResult) =>
   request<{ progress: Progress; state: JourneyState; levelResult?: LevelTestResult }>('/api/progress/complete', { method: 'POST', body: JSON.stringify(body) });
 
@@ -52,6 +53,11 @@ export const saveJourney = (journey: Journey) =>
 export const createJourney = (journey: Journey) =>
   request<Journey>('/api/journeys', { method: 'POST', body: JSON.stringify(journey) });
 
+export interface DraftSource { id: string; label: string; sentences: string[] }
+export const fetchSources = () => request<DraftSource[]>('/api/admin/sources');
+export const draftMission = (body: { sourceId: string; type: 'article' | 'quiz' | 'action'; sentenceIndex?: number; fact?: string }) =>
+  request<Mission>('/api/admin/drafts', { method: 'POST', body: JSON.stringify(body) });
+
 export const fetchManagement = () => request<Management>('/api/dashboard/management');
 
 export interface MeetingToken { qr: string; code: string; expiresAt: string }
@@ -59,11 +65,22 @@ export const fetchMeetingToken = () => request<MeetingToken>('/api/meeting/token
 export const verifyMeeting = (body: { journeyId: string; missionId: string } & ({ scanned: string } | { code: string })) =>
   request<{ ok: true; with: string }>('/api/meeting/verify', { method: 'POST', body: JSON.stringify(body) });
 
-export const saveProfile = (journeyId: string, profile: Progress['profile']) =>
-  request<{ progress: Progress; state: JourneyState }>(`/api/profile/${encodeURIComponent(journeyId)}`, { method: 'PUT', body: JSON.stringify(profile) });
 
 export const askAssistant = (body: AssistantQuestion) =>
   request<AssistantAnswer>('/api/assistant', { method: 'POST', body: JSON.stringify(body) });
+export type HrOverview = ReturnType<typeof import('../../server/hrDashboard').hrOverview>;
+export type LeaderDetail = ReturnType<typeof import('../../server/hrDashboard').leaderDetail>;
+export const fetchHrOverview = (journeyId: string, unit: string) =>
+  request<HrOverview>(`/api/hr/overview?${new URLSearchParams({ journeyId, unit })}`);
+export const fetchLeaderDetail = (journeyId: string, id: string) =>
+  request<LeaderDetail>(`/api/hr/leaders/${encodeURIComponent(id)}?${new URLSearchParams({ journeyId })}`);
+/** HR or admin sets a leader's profile (experience and work environment). */
+export const saveLeaderProfile = (userId: string, profile: Progress['profile']) =>
+  request<{ profile: Progress['profile'] }>(`/api/hr/leaders/${encodeURIComponent(userId)}/profile`, { method: 'PUT', body: JSON.stringify(profile) });
+export const sendReminder = (userId: string) =>
+  request<{ ok: true }>('/api/hr/reminders', { method: 'POST', body: JSON.stringify({ userId }) });
+
+export const fetchMissingTopics = () => request<MissingTopic[]>('/api/hr/missing-topics');
 
 export const postEvent = (event: Pick<AppEvent, 'type' | 'missionId' | 'payload'>) =>
   request<{ ok: true }>('/api/events', { method: 'POST', body: JSON.stringify(event) });

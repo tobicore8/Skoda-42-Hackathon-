@@ -1,0 +1,60 @@
+{
+  "title": "Dodavatel, který vždycky řekne ano",
+  "competency": "Odpovědnost bez hierarchie, řízení externích partnerů.",
+  "you": "Projektový manažer, Kestrel.",
+  "situation": "Už třetí týden po sobě říká Thomas na společné týdenní schůzce: „Žádný problém, data budete mít do středy.“ Středa uplyne a data nejsou. Dva tví inženýři nemají co dělat. Smlouva jde přes nákup, ne přes tebe.",
+  "debrief": "Edmondsonové rozlišení platí i pro externí partnery: tlak bez bezpečí vede k obranným odpovědím „ano“ a bezpečí bez odpovědnosti vede ke zmeškaným termínům. Soukromý hovor (B) odhalí skutečnou příčinu, ale tvůj tým potřebuje vidět, že odpovědnost existuje.",
+  "cast": {
+    "thomas": {
+      "name": "Thomas",
+      "position": "Account lead ve firmě Contech",
+      "details": "Contech je externí inženýrský dodavatel pro dveře a víka.",
+      "aliases": [
+        "Thomas",
+        "Thomase",
+        "Thomasovi",
+        "Thomasem"
+      ]
+    },
+    "engineers": {
+      "name": "Tví inženýři",
+      "position": "Tvůj vlastní tým",
+      "details": "Čekají na data od Contechu, než mohou pokračovat.",
+      "aliases": [
+        "inženýři",
+        "inženýrů",
+        "inženýry"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Říct to na týdenní schůzce",
+      "description": "Před oběma týmy vyjmenuj tři zmeškané termíny a požaduj závazný slib.",
+      "outcome": "Tví inženýři jsou ulevení. Thomas si stěžuje na nákupu, že jsi ho ponížil/a před jeho lidmi."
+    },
+    "B": {
+      "label": "Soukromý hovor, který odhalí příčinu",
+      "description": "Zavolej Thomasovi mezi čtyřma očima a zeptej se, co se doopravdy děje.",
+      "outcome": "Thomas přizná, že Contech přesunul své dva nejlepší modeláře k jiné automobilce. Domluvíte se na realistickém plánu. Tví inženýři nevidí žádný viditelný důsledek a reptají."
+    },
+    "C": {
+      "label": "Formální eskalace přes nákup",
+      "description": "Požaduj smluvní nápravu nebo jiného dodavatele.",
+      "outcome": "Contech dostane oficiální výtku. Výměna dodavatele by stála šest týdnů zaučení."
+    },
+    "D": {
+      "label": "Potichu to vstřebat",
+      "description": "Nech svůj tým chybějící data dopočítat přesčasy.",
+      "outcome": "Směrem nahoru vypadá všechno hladce. Tvůj tým platí za cizí selhání."
+    }
+  },
+  "callbacks": {
+    "MAREK_ALLY": {
+      "note": "Marek se o problému s Contechem doslechne a nabídne, že dva díly dopočítá sám."
+    },
+    "MAREK_COLD": {
+      "note": "Marek pomoc odmítne. „Není to můj projekt, jak jsi dal/a jasně najevo.“ Zbytek týmu to nese sám."
+    }
+  }
+}

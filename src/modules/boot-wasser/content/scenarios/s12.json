@@ -1,0 +1,135 @@
+{
+  "id": "s12",
+  "number": 12,
+  "title": "The Sandwich",
+  "competency": "Carrying a decision you argued against.",
+  "anchors": [
+    "balogun_johnson_2004"
+  ],
+  "you": "Senior Manager, three team leads, 25 engineers.",
+  "situation": "The Board has cancelled the plug-in hybrid variant of Kestrel, which your department worked on for 14 months. Behind closed doors you argued against the cancellation and lost. The Board expects you to announce it at tomorrow's department meeting. Until then, the decision is confidential.",
+  "debrief": "Middle managers don't just pass decisions down. They interpret them, and how they frame a decision shapes how it is received (Balogun & Johnson, 2004). Distancing yourself (A) protects the relationship and damages the organisation. Spin (B) protects your standing and destroys trust. Every honest option costs something.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "hannah",
+      "name": "Hannah",
+      "position": "One of your team leads",
+      "aliases": [
+        "Hannah"
+      ]
+    },
+    {
+      "id": "board",
+      "name": "The Board",
+      "position": "Executive board",
+      "details": "Has cancelled the plug-in hybrid variant of Kestrel. Your department worked on it for 14 months.",
+      "aliases": [
+        "Board"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "\"I fought it, they forced it\"",
+      "effects": {
+        "team": 1,
+        "standing": -2,
+        "result": -1
+      },
+      "energy": 0,
+      "outcome": "You're the good guy for ten minutes. The team concludes that you have no influence upstairs and that the company can't be trusted."
+    },
+    {
+      "id": "B",
+      "label": "Corporate spin",
+      "description": "Present the cancellation as a \"great chance to focus\".",
+      "effects": {
+        "team": -3,
+        "standing": 1,
+        "result": 0
+      },
+      "energy": 0
+    },
+    {
+      "id": "C",
+      "label": "Own it openly",
+      "description": "Admit your own disappointment without blaming the Board, explain the business reasons, and ask the leads to plan where people go next.",
+      "effects": {
+        "team": 1,
+        "standing": 1,
+        "result": -1
+      },
+      "energy": 3,
+      "outcome": "People are still disappointed but respect the honesty. Two engineers resign anyway; momentum takes a month to return."
+    },
+    {
+      "id": "D",
+      "label": "Brief your team leads the evening before",
+      "effects": {
+        "team": 2,
+        "standing": -2,
+        "result": 0
+      },
+      "energy": 2,
+      "outcome": "The leads feel trusted and prepare their people. Someone leaks the news before the official announcement, and the Board notices."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "HANNAH_ALLY",
+      "options": [
+        "C",
+        "D"
+      ],
+      "add": {
+        "team": 1
+      },
+      "note": "Because you once addressed Hannah's disappointment directly, she backs you in the meeting."
+    },
+    {
+      "flag": "HANNAH_CYNIC",
+      "options": "all",
+      "add": {
+        "team": -1
+      },
+      "note": "Because Hannah's cynicism was never addressed, she confirms the team's worst suspicions."
+    }
+  ],
+  "variants": {
+    "shopfloor": {
+      "you": "Production manager, final assembly. Four Meister and about 180 operators report to you.",
+      "situation": "The Board has cancelled the planned third shift for the plug-in hybrid ramp-up. Many operators had counted on the shift allowances and the extra overtime. Behind closed doors you argued against the cancellation and lost. The Board expects you to announce it at tomorrow's shift meetings. Until then, the decision is confidential.",
+      "cast": [
+        {
+          "id": "josef",
+          "name": "Josef",
+          "position": "One of your Meister",
+          "aliases": [
+            "Josef",
+            "Meister"
+          ]
+        },
+        {
+          "id": "board",
+          "name": "The Board",
+          "position": "Executive board",
+          "details": "Has cancelled the planned third shift for the plug-in hybrid ramp-up. Many operators had counted on the shift allowances and the extra overtime.",
+          "aliases": [
+            "Board"
+          ]
+        }
+      ],
+      "options": {
+        "C": {
+          "outcome": "People are still disappointed but respect the honesty. Two experienced operators resign anyway; momentum takes a month to return."
+        },
+        "D": {
+          "label": "Brief your Meister the evening before",
+          "outcome": "The Meister feel trusted and prepare their shifts. Someone leaks the news to the canteen before the official announcement, and the Board notices."
+        }
+      }
+    }
+  }
+}

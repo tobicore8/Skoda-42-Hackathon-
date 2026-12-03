@@ -1,0 +1,81 @@
+{
+  "id": "s23",
+  "number": 23,
+  "title": "Bypassing the Teamsprecher",
+  "competency": "Respecting the leadership layer below you.",
+  "anchors": [
+    "charan_2011"
+  ],
+  "you": "Meister.",
+  "situation": "For the third time this week, Karel walks past Eva to your desk and asks you to approve a station swap and get a missing parts bin delivered. Ten metres away, Eva is watching.",
+  "debrief": "A Meister who does the Teamsprecher's job weakens both layers (Charan, Drotter & Noel, 2011). Redirecting costs time at the moment it happens. Doing it yourself costs much more over the following weeks.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "eva",
+      "name": "Eva",
+      "position": "New Teamsprecher, line B",
+      "details": "Promoted four weeks ago.",
+      "aliases": [
+        "Eva"
+      ]
+    },
+    {
+      "id": "karel",
+      "name": "Karel",
+      "position": "Operator, line B",
+      "details": "Used to bringing everything straight to you.",
+      "aliases": [
+        "Karel"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Handle it yourself",
+      "description": "Approve the swap and radio logistics yourself.",
+      "effects": {
+        "team": -1,
+        "standing": 0,
+        "result": 1
+      },
+      "energy": 0,
+      "delayed": {
+        "effects": {
+          "result": -1
+        },
+        "when": "Two weeks later",
+        "outcome": "Two weeks later. Everyone on line B now comes straight to you. Your desk is buried in small requests, and Eva has stopped trying."
+      },
+      "outcome": "Swap approved, logistics called. Done in 30 seconds. Eva goes back to her station.",
+      "flag": "EVA_SIDELINED"
+    },
+    {
+      "id": "B",
+      "label": "Send Karel away curtly",
+      "description": "\"Don't bring me this. Go to Eva!\"",
+      "effects": {
+        "team": -2,
+        "standing": 0,
+        "result": -1
+      },
+      "energy": 0,
+      "outcome": "Karel feels brushed off and resents both you and Eva."
+    },
+    {
+      "id": "C",
+      "label": "Walk over to Eva together",
+      "description": "\"Good that you spotted the bin, Karel. Eva coordinates line B, so let's go to her together.\"",
+      "effects": {
+        "team": 1,
+        "standing": 0,
+        "result": -1
+      },
+      "energy": 2,
+      "outcome": "Eva's role on the line is visibly strengthened. Meanwhile the missing bin takes another 20 minutes, and the line runs short.",
+      "flag": "EVA_EMPOWERED"
+    }
+  ],
+  "callbacks": []
+}

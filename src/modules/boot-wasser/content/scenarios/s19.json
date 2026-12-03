@@ -1,0 +1,110 @@
+{
+  "id": "s19",
+  "number": 19,
+  "title": "The Messenger Trap",
+  "competency": "Bridging the team and management, role clarity.",
+  "anchors": [
+    "raven_1965",
+    "liker_2004",
+    "hill_2003"
+  ],
+  "you": "Teamsprecher.",
+  "situation": "Logistics has placed a new parts rack two metres too far from station 4. At break the group corners you: \"You're our Teamsprecher. Go tell Radka this layout is rubbish, and that we won't make takt until logistics moves it back!\"",
+  "debrief": "A Teamsprecher is neither a union speaker nor management's mouthpiece. Facts and data are a source of influence that doesn't require authority (Raven, 1965), and small, measured improvement proposals are how the line is supposed to improve (Liker, 2004). Data takes time, though, and the group pays for that time first.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "group",
+      "name": "Your group",
+      "position": "Operators",
+      "details": "Angry about a new parts rack.",
+      "aliases": [
+        "group"
+      ]
+    },
+    {
+      "id": "radka",
+      "name": "Radka",
+      "position": "Meister",
+      "details": "Under pressure from plant management to keep output stable.",
+      "aliases": [
+        "Radka"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Deliver the ultimatum word for word",
+      "effects": {
+        "team": 1,
+        "standing": -2,
+        "result": -1
+      },
+      "energy": 0,
+      "outcome": "Radka feels ambushed and refuses. The group sees you as loyal, but you achieved nothing.",
+      "flag": "RADKA_WARY"
+    },
+    {
+      "id": "B",
+      "label": "Side with management",
+      "description": "Tell the group that logistics approved the layout and they'll have to live with it.",
+      "effects": {
+        "team": -3,
+        "standing": 1,
+        "result": 0
+      },
+      "energy": 0,
+      "delayed": {
+        "effects": {
+          "result": -1
+        },
+        "when": "Next week",
+        "outcome": "Next week. The line runs slower around station 4. Nobody admits to anything."
+      },
+      "outcome": "You tell the group that logistics approved the layout. When you join them at break, the conversation stops."
+    },
+    {
+      "id": "C",
+      "label": "Turn the anger into data",
+      "description": "Time the extra walking with the group (about four seconds per cycle) and take Radka a short improvement proposal with the takt and ergonomic impact.",
+      "effects": {
+        "team": -1,
+        "standing": 2,
+        "result": 1
+      },
+      "energy": 3,
+      "delayed": {
+        "effects": {
+          "team": 2
+        },
+        "when": "Day 3",
+        "outcome": "Day 3. The rack has been moved. At break someone says: \"Okay, the stopwatch thing worked.\""
+      },
+      "outcome": "You hand out a stopwatch instead of an answer. The group is visibly unimpressed. Radka reads your proposal and says she will talk to logistics.",
+      "flag": "RADKA_TRUSTS"
+    },
+    {
+      "id": "D",
+      "label": "Bring Radka to the line",
+      "description": "Ask Radka to come to station 4 during break and see the problem herself.",
+      "effects": {
+        "team": 1,
+        "standing": -1,
+        "result": 1
+      },
+      "energy": 2,
+      "outcome": "She sees the problem immediately and calls logistics. She doesn't like being summoned in front of the group."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "ROTATION_RESET",
+      "options": [
+        "C"
+      ],
+      "energy": 2,
+      "note": "After the rotation board, the group gives your stopwatch a chance and helps you time the walk."
+    }
+  ]
+}

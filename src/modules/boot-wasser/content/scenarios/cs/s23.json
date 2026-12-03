@@ -1,0 +1,54 @@
+{
+  "title": "Obcházení mluvčí týmu",
+  "competency": "Respektovat úroveň vedení pod tebou.",
+  "you": "Mistr.",
+  "situation": "Potřetí tento týden jde Karel kolem Evy rovnou k tvému stolu a žádá tě, abys schválil/a výměnu stanovišť a zařídil/a dovoz chybějící přepravky s díly. Deset metrů odtud Eva přihlíží.",
+  "debrief": "Mistr, který dělá práci mluvčí týmu, oslabuje obě úrovně (Charan, Drotter & Noel, 2011). Přesměrování stojí čas ve chvíli, kdy se to děje. Udělat to sám/sama stojí v dalších týdnech mnohem víc.",
+  "cast": {
+    "eva": {
+      "name": "Eva",
+      "position": "Nová mluvčí týmu, linka B",
+      "details": "Povýšena před čtyřmi týdny.",
+      "aliases": [
+        "Eva",
+        "Evu",
+        "Evě",
+        "Evou",
+        "Evy",
+        "Evina",
+        "Evinu"
+      ]
+    },
+    "karel": {
+      "name": "Karel",
+      "position": "Operátor, linka B",
+      "details": "Zvyklý nosit všechno rovnou za tebou.",
+      "aliases": [
+        "Karel",
+        "Karla",
+        "Karlovi",
+        "Karlem"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Vyřídit to sám/sama",
+      "description": "Schval výměnu a sám/sama zavolej vysílačkou logistiku.",
+      "outcome": "Výměna schválena, logistika zavolána. Hotovo za 30 sekund. Eva se vrátí ke svému stanovišti.",
+      "when": "O dva týdny později",
+      "later": "O dva týdny později. Všichni z linky B teď chodí rovnou za tebou. Tvůj stůl se topí v drobných požadavcích a Eva to přestala zkoušet."
+    },
+    "B": {
+      "label": "Karla úsečně odbýt",
+      "description": "„Tohle mi nenos. Jdi za Evou!“",
+      "outcome": "Karel se cítí odbytý a zazlívá to tobě i Evě."
+    },
+    "C": {
+      "label": "Jít za Evou spolu",
+      "description": "„Dobře, žes tu přepravku zachytil, Karle. Linku B koordinuje Eva, tak za ní pojďme spolu.“",
+      "outcome": "Evina role na lince je viditelně posílena. Chybějící přepravka mezitím trvá o 20 minut déle a lince chybí díly."
+    }
+  },
+  "callbacks": {}
+}

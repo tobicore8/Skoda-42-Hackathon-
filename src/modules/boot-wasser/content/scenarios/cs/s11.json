@@ -1,0 +1,58 @@
+{
+  "title": "Tvoje vlastní skica",
+  "competency": "Rozvoj vedoucích, ustoupit z reflektorů.",
+  "you": "Vedoucí designu exteriéru, podléhají ti tři vedoucí týmů.",
+  "situation": "Vedle toho jsi vytvořil/a vlastní skici pro facelift. Upřímně si myslíš, že jsou silnější než návrh týmu. Hlavnímu designérovi by se nejspíš líbily.",
+  "debrief": "Na třetím přechodu je tvým úkolem dělat úspěšnými své vedoucí, ne být nejlepším designérem v místnosti (Charan, Drotter & Noel, 2011). Senior manažer, který soupeří s vlastním týmem, ukazuje, že pracovní hodnoty předchozí role nikdy neopustil. Pokušení je skutečné, protože tvůj nápad možná opravdu je lepší.",
+  "cast": {
+    "leo": {
+      "name": "Leo",
+      "position": "Jeden z tvých vedoucích týmů",
+      "details": "Jeho tým osm týdnů vyvíjel téma faceliftu.",
+      "aliases": [
+        "Leo",
+        "Lea",
+        "Leovi",
+        "Leem",
+        "Leův",
+        "Leova",
+        "Leovo"
+      ]
+    },
+    "chief_designer": {
+      "name": "Hlavní designér",
+      "position": "Vybírá téma",
+      "details": "V pátek přijde vybrat téma.",
+      "aliases": [
+        "Hlavní designér",
+        "hlavní designér",
+        "hlavnímu designérovi",
+        "Hlavního designéra"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Ukázat své skici „jako alternativu“",
+      "outcome": "Hlavní designér projeví zájem. Leův tým si uvědomí, že soutěžil s vlastním šéfem."
+    },
+    "B": {
+      "label": "Prezentovat jen návrh týmu",
+      "description": "Své skici nech v šuplíku.",
+      "outcome": "Vybere se téma týmu. Hlavní designér se ptá, jaký byl tvůj vlastní přínos, a ty si myslíš, že téma mohlo být lepší."
+    },
+    "C": {
+      "label": "Vložit svůj nápad přes Lea",
+      "description": "Ukaž své skici Leovi před pátkem a nech jeho tým rozhodnout, co z nich použije.",
+      "outcome": "Tým převezme části tvého nápadu a tři noci pracuje dlouho do noci. Někteří mají pocit, že neměli skutečnou volbu."
+    }
+  },
+  "callbacks": {
+    "LEO_DEPENDENT": {
+      "note": "Protože jsi kdysi Leovi přes noc přepsal/a práci, tvou skicu prostě zkopíruje."
+    },
+    "LEO_GROWING": {
+      "note": "Protože jsi nechal/a Lea růst, návrh jeho týmu je silnější."
+    }
+  }
+}

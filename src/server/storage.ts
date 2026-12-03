@@ -13,8 +13,11 @@ export const EVENTS_FILE = 'data/runtime/events.jsonl';
 /** Who a user can be for a meeting mission. 'peer' needs no entry: any other leader counts. */
 export type MeetingRole = 'hrbp' | 'mentor' | 'manager' | 'peer';
 
-/** A user as stored on disk. The password hash never leaves the server. */
-export interface StoredUser extends User { username: string; passwordHash: string; meetingRoles?: MeetingRole[] }
+/**
+ * A user as stored on disk. The password hash never leaves the server.
+ * profile: experience and work environment of a leader, set by HR (or seeded). It filters the path (engine/audience.ts).
+ */
+export interface StoredUser extends User { username: string; passwordHash: string; meetingRoles?: MeetingRole[]; profile?: Progress['profile'] }
 
 const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
@@ -44,7 +47,7 @@ function loadJourney(file: string, id: string): Journey | null {
   }
   // The admin API refuses such a journey; a hand-edited file only gets a warning so it still loads.
   const stuck = levelsWithoutTest(result.data);
-  if (stuck.length) console.warn(`Journey ${file}: the final test of level ${stuck.join(', ')} has no shown mission, so leaders can never pass it.`);
+  if (stuck.length) console.warn(`Journey ${file}: the final test of level ${stuck.join(', ')} has no shown mission for some profile, so those leaders can never pass it.`);
   return result.data;
 }
 
@@ -79,6 +82,17 @@ export function listJourneys(dir: string): Journey[] {
 export function readUsers(file: string): StoredUser[] {
   if (!existsSync(file)) return [];
   return JSON.parse(readFileSync(file, 'utf8')) as StoredUser[];
+}
+
+/** Sets a leader's profile. Writes a temp file and renames it. Returns false if there is no such leader. */
+export function writeUserProfile(file: string, userId: string, profile: Progress['profile']): boolean {
+  const users = readUsers(file);
+  const user = users.find((u) => u.id === userId && u.role === 'leader');
+  if (!user) return false;
+  user.profile = profile;
+  writeFileSync(`${file}.tmp`, `${JSON.stringify(users, null, 2)}\n`);
+  renameSync(`${file}.tmp`, file);
+  return true;
 }
 
 export const toPublicUser = ({ id, role, displayName, unit }: StoredUser): User =>

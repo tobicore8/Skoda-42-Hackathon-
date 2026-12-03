@@ -1,0 +1,105 @@
+{
+  "id": "s16",
+  "number": 16,
+  "title": "The Brilliant Problem",
+  "competency": "Output vs. team culture, setting behavioural standards.",
+  "anchors": [
+    "felps_2006",
+    "housman_minor_2015",
+    "edmondson_2018"
+  ],
+  "you": "You lead the team Viktor works in.",
+  "situation": "Viktor interrupts colleagues, keeps critical model knowledge to himself, and junior engineers are afraid to ask him anything. Two good engineers have hinted that they are thinking of leaving because of him. Start of production is in five months, and nobody else can run his simulations.",
+  "debrief": "One person who violates interpersonal norms can pull down the whole team's behaviour (Felps, Mitchell & Byington, 2006). In Housman and Minor's data, avoiding a toxic worker brought a larger benefit than hiring a top performer. Option B is what the research suggests, and in the short term it costs exactly what you fear: output and your boss's confidence.",
+  "floating": true,
+  "cast": [
+    {
+      "id": "viktor",
+      "name": "Viktor",
+      "position": "Crash simulation specialist",
+      "details": "Delivers 140% of target. Brilliant, fast and abrasive.",
+      "aliases": [
+        "Viktor"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Tolerate it for the numbers",
+      "effects": {
+        "team": -3,
+        "standing": 1,
+        "result": 1
+      },
+      "energy": 0,
+      "delayed": {
+        "effects": {
+          "result": -2
+        },
+        "when": "Three months later",
+        "outcome": "Three months later. Two engineers have resigned. Recruiting and onboarding their replacements costs more than Viktor's extra output brought in."
+      },
+      "outcome": "You tell the team that Viktor's output matters too much to risk. He carries on as before. Nobody argues."
+    },
+    {
+      "id": "B",
+      "label": "Tie rewards to behaviour",
+      "description": "Give Viktor specific examples and make it clear that bonus and promotion depend on how he treats people.",
+      "effects": {
+        "team": 2,
+        "standing": -1,
+        "result": -1
+      },
+      "energy": 3,
+      "outcome": "Your boss is nervous about losing Viktor before start of production. Viktor sulks and slows down for weeks. Then he either changes or leaves."
+    },
+    {
+      "id": "C",
+      "label": "Isolate him in a special role",
+      "description": "Move Viktor to a solo \"special projects\" role with little team contact.",
+      "effects": {
+        "team": -1,
+        "standing": 1,
+        "result": 1
+      },
+      "energy": 1,
+      "outcome": "Less friction now. The message to everyone else: brilliant people get special treatment."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "FAVOURITISM",
+      "options": "all",
+      "add": {
+        "team": -1
+      },
+      "note": "Because you once nominated your friend Ben over your strongest engineer, the team assumes you protect people you like."
+    }
+  ],
+  "variants": {
+    "shopfloor": {
+      "you": "Viktor works on a shift you are responsible for.",
+      "situation": "Viktor interrupts colleagues, keeps his tricks to himself, and younger operators are afraid to ask him anything. Two good operators have hinted that they want to move to another shift because of him. Ramp-up is in five months, and nobody else can do the complex rework.",
+      "cast": [
+        {
+          "id": "viktor",
+          "name": "Viktor",
+          "position": "Rework specialist",
+          "details": "The best rework specialist on the shift. Fixes anything, fast and brilliant, and abrasive.",
+          "aliases": [
+            "Viktor"
+          ]
+        }
+      ],
+      "options": {
+        "A": {
+          "later": "Three months later. Two good operators have moved to another shift. Training their replacements costs more than Viktor's extra output brought in."
+        },
+        "B": {
+          "description": "Give Viktor specific examples and make it clear that his specialist allowance and the senior technician role he wants depend on how he treats people."
+        }
+      }
+    }
+  }
+}

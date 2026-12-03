@@ -1,0 +1,107 @@
+{
+  "id": "s03",
+  "number": 3,
+  "title": "The Supplier Who Always Says Yes",
+  "competency": "Accountability without hierarchy, managing external partners.",
+  "anchors": [
+    "edmondson_1999",
+    "edmondson_2018",
+    "french_raven_1959"
+  ],
+  "you": "Project Manager, Kestrel.",
+  "situation": "For the third week running, Thomas says in the joint weekly meeting: \"No problem, you'll have the data by Wednesday.\" Wednesday passes without data. Two of your engineers are idle. The contract runs through Purchasing, not through you.",
+  "debrief": "Edmondson's distinction applies to external partners too: pressure without safety produces defensive \"yes\" answers, and safety without accountability produces missed dates. The private call (B) surfaces the real cause, but your own team needs to see that accountability exists.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "thomas",
+      "name": "Thomas",
+      "position": "Account lead at Contech",
+      "details": "Contech is the external engineering service provider for door and closure components.",
+      "aliases": [
+        "Thomas"
+      ]
+    },
+    {
+      "id": "engineers",
+      "name": "Your engineers",
+      "position": "Your own team",
+      "details": "They wait for Contech's data before they can continue.",
+      "aliases": [
+        "engineers"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Call it out in the weekly meeting",
+      "description": "In front of both teams, list the three missed dates and demand a firm commitment.",
+      "effects": {
+        "team": 1,
+        "standing": -1,
+        "result": 1
+      },
+      "energy": 1,
+      "outcome": "Your engineers are relieved. Thomas complains to Purchasing that you humiliated him in front of his staff."
+    },
+    {
+      "id": "B",
+      "label": "Private call to uncover the cause",
+      "description": "Call Thomas privately and ask what is really going on.",
+      "effects": {
+        "team": -1,
+        "standing": 1,
+        "result": 1
+      },
+      "energy": 2,
+      "outcome": "Thomas admits that Contech moved its two best modellers to another car maker. You agree on a realistic plan. Your engineers see no visible consequence and grumble."
+    },
+    {
+      "id": "C",
+      "label": "Formal escalation via Purchasing",
+      "description": "Request a contractual remedy or a replacement provider.",
+      "effects": {
+        "team": 1,
+        "standing": 1,
+        "result": -2
+      },
+      "energy": 2,
+      "outcome": "Contech is put on notice. Switching providers would cost six weeks of ramp-up."
+    },
+    {
+      "id": "D",
+      "label": "Absorb it quietly",
+      "description": "Have your own team rebuild the missing data with overtime.",
+      "effects": {
+        "team": -2,
+        "standing": 1,
+        "result": 1
+      },
+      "energy": 1,
+      "outcome": "Everything looks smooth upward. Your team pays for someone else's failure."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "MAREK_ALLY",
+      "options": [
+        "D"
+      ],
+      "set": {
+        "team": -1
+      },
+      "note": "Marek hears about the Contech problem and offers to rebuild two of the parts himself."
+    },
+    {
+      "flag": "MAREK_COLD",
+      "options": [
+        "D"
+      ],
+      "set": {
+        "team": -3
+      },
+      "note": "Marek refuses to help. \"Not my project, as you made very clear.\" The rest of the team carries it alone."
+    }
+  ]
+}

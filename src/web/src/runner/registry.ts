@@ -1,5 +1,5 @@
 // One renderer per mission type. Renderer issues add a line here:
-// scenario #15 (Boot & Wasser) plugs into ScenarioRenderer by packId.
+// all 11 types have a renderer.
 import { AssistantMission } from '../assistant/AssistantMission';
 import type { RendererRegistry } from './pick';
 import { Minigame } from './minigame/Minigame';

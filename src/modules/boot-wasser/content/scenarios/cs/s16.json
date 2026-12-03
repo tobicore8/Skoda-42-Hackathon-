@@ -1,0 +1,74 @@
+{
+  "title": "Brilantní problém",
+  "competency": "Výkon vs. týmová kultura, nastavení standardů chování.",
+  "you": "Vedeš tým, ve kterém Viktor pracuje.",
+  "situation": "Viktor skáče kolegům do řeči, nechává si kritické znalosti modelů pro sebe a juniorní inženýři se ho bojí na cokoli zeptat. Dva dobří inženýři naznačili, že kvůli němu přemýšlejí o odchodu. Start výroby je za pět měsíců a nikdo jiný jeho simulace spustit neumí.",
+  "debrief": "Jeden člověk, který porušuje mezilidské normy, může stáhnout chování celého týmu (Felps, Mitchell & Byington, 2006). V datech Housmana a Minora přineslo vyhnout se toxickému pracovníkovi víc než najmout špičkového. Možnost B je to, co doporučuje výzkum – a krátkodobě stojí přesně to, čeho se bojíš: výkon a důvěru tvého šéfa.",
+  "cast": {
+    "viktor": {
+      "name": "Viktor",
+      "position": "Specialista na crash simulace",
+      "details": "Dodává 140 % cíle. Brilantní, rychlý a příkrý.",
+      "aliases": [
+        "Viktor",
+        "Viktora",
+        "Viktorovi",
+        "Viktorem",
+        "Viktorovy",
+        "Viktorův"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Tolerovat to kvůli číslům",
+      "outcome": "Řekneš týmu, že Viktorův výkon je příliš důležitý, než aby se riskoval. Pokračuje jako dřív. Nikdo neodporuje.",
+      "when": "O tři měsíce později",
+      "later": "O tři měsíce později. Dva inženýři dali výpověď. Nábor a zaučení náhrady stojí víc, než přinesl Viktorův výkon navíc."
+    },
+    "B": {
+      "label": "Navázat odměny na chování",
+      "description": "Dej Viktorovi konkrétní příklady a jasně řekni, že bonus a povýšení závisejí na tom, jak jedná s lidmi.",
+      "outcome": "Tvůj šéf se bojí, že Viktora před startem výroby ztratí. Viktor trucuje a týdny zpomaluje. Pak se buď změní, nebo odejde."
+    },
+    "C": {
+      "label": "Izolovat ho ve zvláštní roli",
+      "description": "Přesuň Viktora do samostatné role „speciálních projektů“ s minimem kontaktu s týmem.",
+      "outcome": "Teď méně tření. Vzkaz pro všechny ostatní: brilantní lidé dostávají zvláštní zacházení."
+    }
+  },
+  "callbacks": {
+    "FAVOURITISM": {
+      "note": "Protože jsi kdysi nominoval/a svého kamaráda Bena místo své nejsilnější inženýrky, tým předpokládá, že chráníš lidi, které máš rád/a."
+    }
+  },
+  "variants": {
+    "shopfloor": {
+      "you": "Viktor pracuje na směně, za kterou odpovídáš.",
+      "situation": "Viktor skáče kolegům do řeči, nechává si své finty pro sebe a mladší operátoři se ho bojí na cokoli zeptat. Dva dobří operátoři naznačili, že kvůli němu chtějí přejít na jinou směnu. Náběh je za pět měsíců a nikdo jiný složité přepracování nezvládne.",
+      "cast": {
+        "viktor": {
+          "name": "Viktor",
+          "position": "Specialista na přepracování",
+          "details": "Nejlepší specialista na přepracování na směně. Opraví cokoli, rychle a brilantně – a je příkrý.",
+          "aliases": [
+            "Viktor",
+            "Viktora",
+            "Viktorovi",
+            "Viktorem",
+            "Viktorovy",
+            "Viktorův"
+          ]
+        }
+      },
+      "options": {
+        "A": {
+          "later": "O tři měsíce později. Dva dobří operátoři přešli na jinou směnu. Zaučení náhrady stojí víc, než přinesl Viktorův výkon navíc."
+        },
+        "B": {
+          "description": "Dej Viktorovi konkrétní příklady a jasně řekni, že jeho specialistický příplatek i role senior technika, o kterou stojí, závisejí na tom, jak jedná s lidmi."
+        }
+      }
+    }
+  }
+}

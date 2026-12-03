@@ -30,13 +30,15 @@ Every user has a personal QR code and a 6-digit code (button 'My QR code' in the
 
 | Role | What the role is for | Username | Password |
 |---|---|---|---|
-| leader | Follows the journey | `leader` | `changeme` |
+| leader | Follows the journey. Profile: first-time, office | `leader` | `changeme` |
 | hr | HR dashboard | `hr` | `changeme` |
 | manager | Management dashboard, aggregates only | `manager` | `changeme` |
 | admin | Edits journeys and missions | `admin` | `changeme` |
-| mentor (a leader) | Confirms mentor and peer meetings | `mentor` | `changeme` |
+| mentor (a leader) | Confirms mentor and peer meetings. Profile: experienced, office | `mentor` | `changeme` |
+| meister (a leader) | A new shop-floor team lead. Profile: first-time, production | `meister` | `changeme` |
+| demo (a leader) | Profile: first-time, production. For the live demo: in 'Your first 90 days' everything before the Boot & Wasser scenario is done ([docs/DEMO.md](docs/DEMO.md)) | `demo` | `changeme` |
 
-These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Each role lands on its own home view after login.
+These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Each role lands on its own home view after login. Leaders are not asked about themselves: HR sets each leader's profile (experience, work environment) in the HR dashboard's leader view, and the path shows only the missions for that profile. The test leaders get theirs from `make setup`.
 
 ## Status
 
@@ -45,10 +47,10 @@ Only features that work today are marked Done. Each PR updates its row.
 | Feature | Status | Issue |
 |---|---|---|
 | Scaffold: `make setup / ingest / run / test / build` | Done | #1 |
-| Data contract, zod schemas, sample journey with all 11 mission types | Done | #3 |
+| Data contract, Zod schemas, sample journey with all 11 mission types and API coverage from leader login to first mission completion | Done | #3 |
 | Login, seeded test users, role-based home views and API role checks | Done | #32 |
 | CS/EN language switch (choice is remembered) | Done | #4 |
-| Boot & Wasser module | Planned | #6 |
+| Boot & Wasser module: engine, 25 scenarios (EN, CS), its original tests | Done | #6 |
 | Journey path view with levels, locks and XP bar | Done | #7 |
 | Mission runner, completion and unlock logic (mission types without a renderer show 'Mark as done') | Done | #8 |
 | XP, ranks, badges and day streak (rules and a simple display; XP bar and animations come with #7) | Done | #9 |
@@ -56,8 +58,8 @@ Only features that work today are marked Done. Each PR updates its row.
 | Article, video and podcast renderers | Done | #12 |
 | Reflect and real-life action renderers (private notes in `data/runtime/notes.json`) | Done | #13 |
 | Discovery task renderer (hint lowers the XP to 60%) | Done | #14 |
-| Scenario mission adapter | Planned | #15 |
-| Scenario 'The Leadership Dilemma' (pack `leadership-dilemma`): three days, three issues at once, pick what comes first, meters and lessons show the consequences. Level 3 of 'First 90 days', office leaders | Done | - |
+| Scenario mission: plays 3 scenarios of the team lead or Meister chapter with the boat; a capsized boat gives less XP and can be replayed | Done | #15 |
+| Scenario 'The Leadership Dilemma' (pack `leadership-dilemma`): three days, three issues at once, pick what comes first, meters and lessons show the consequences. Level 3 test of 'First 90 days' (boss level), office leaders | Done | - |
 | Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
 | Mini-games (match and sort) | Done | #34 |
 | Meeting mission: scan the other person's QR code or type their 6-digit code; the mission cannot be completed without it | Done | #33 |
@@ -65,19 +67,22 @@ Only features that work today are marked Done. Each PR updates its row.
 | Admin UI: move, hide, add (form per type), remove missions, reorder levels, EN/CS side by side, live validation, preview | Done | #18 |
 | Journey 'First 90 days' | Done | #17 |
 | Journey 'Production leader' (`config/journeys/production-leader.json`, pure JSON) | Done | #23 |
-| Personalization: 2 onboarding questions (experience, environment) filter the path by `audience`; the 'top priority topic' question needs a contract change | Done | #19 |
+| Personalization: HR sets each leader's profile (experience, environment; `PUT /api/hr/leaders/:id/profile`), which filters the path by `audience`. Leaders get no questions | Done | #19 |
 | Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
 | Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
 | AI assistant with sources (Gemini, retrieval fallback) | Done | #21 |
 | Contract fields for sources, drafts and AI origin | Done | #40 |
-| AI mission builder for HR (Gemini drafts EN/CS, HR publishes) | Planned | #41 |
+| AI mission builder: in the admin view pick a source sentence (or type a fact), Gemini drafts a quiz, article or action in EN and CS, HR reviews, publishes and saves. Without a key a plain draft is built from the sentence | Done | #41 |
+| Missing topics: unanswered assistant questions shown to HR | Done | #79 |
 | Quiz help: 'Not sure? Ask the assistant' | Done | #42 |
-| Sources under missions and AI answers (labels only via `GET /api/sources`, one `SourceList` component). AI drafts follow with #41 | Partial | #43 |
+| Sources under missions, AI answers and AI drafts (labels only via `GET /api/sources`, one `SourceList` component) | Done | #43 |
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
-| HR dashboard | Planned | #35 |
+| HR dashboard (`GET /api/hr/overview`): stuck leaders with a mock reminder, level tests, most asked quiz questions, content quality, unit filter, leader detail for role hr | Done | #35 |
 | Management dashboard (aggregated per unit, units under 5 leaders merged or hidden, KPIs, topic gaps, 8-week trend) | Done | #36 |
 | Daily sprint home | Done | #31 |
 | Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |
+| Flat illustrations for welcome, empty states and rubber duck mascot (level-intro/level-passed and HR empty state wait for #30 and #35) | In progress | #87 |
+| Reproducible demo route and Chrome, Safari, phone and offline smoke matrix | Runbook ready; device pass pending | #27 |
 
 ## Team & members
 
@@ -92,16 +97,21 @@ Only features that work today are marked Done. Each PR updates its row.
 
 ## Setup
 
-1. Clone the repository and open its folder:
+1. Clone the repository, then open the cloned folder:
    ```sh
-   git clone <url> && cd <folder>
+   git clone https://github.com/tobicore8/Skoda-42-Hackathon-.git
+   cd Skoda-42-Hackathon-
    ```
-2. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged.
-3. Run setup. npm may warn about `install-scripts` not covered by `allowScripts` (`esbuild`, `fsevents`); this is harmless. Setup installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over 8 weeks (`cohort-*` users, progress and events), so the dashboards are never empty. These users cannot log in. Running setup again replaces only the cohort data.
+2. Optional for the local journey: download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged. The app and tests work without these files, but the assistant has no organizer material to retrieve.
+3. Run setup. npm may warn about `install-scripts` not covered by `allowScripts` (`esbuild`, `fsevents`); this is harmless. Setup installs pinned dependencies with `npm ci`, copies `.env.example` to `.env` if `.env` does not exist, and seeds the test logins into `data/runtime/users.json`. It also seeds a synthetic cohort of 40 invented leaders in 3 units over the 8 weeks before setup runs (`cohort-*` users, progress and events on every journey), so the dashboards are never empty. Run setup again if the cohort looks stale. These users cannot log in. Running setup again replaces only the cohort data.
    ```sh
    make setup
    ```
-4. Process the files with `make ingest` (see [Run pipeline](#run-pipeline)). The AI assistant needs the files in `data/raw/` and this step; without them it has no material and the server warns at start.
+4. Run the ingest pipeline:
+   ```sh
+   make ingest
+   ```
+   With no files in `data/raw/`, it creates an empty knowledge base and exits successfully. The journey still works, while the assistant can only show its no-answer response and the server warns at start.
 5. Optional: edit `.env`, for example to set `LLM_API_KEY` (a Google Gemini API key) or other passwords, then run `make setup` again. Without a key the AI features run in mock mode. Check a key with `npm run llm:check` (prints model and time, never the key).
 
 Use synthetic or mock data only. Do not use real Skoda or personal data. Keep secrets in `.env`, never in Git. Document every required variable with a dummy value in `.env.example`.
@@ -122,7 +132,8 @@ make run
 
 - URL: http://localhost:5173 (the API runs on http://localhost:3001; the web app forwards `/api` to it). To move the API, set `PORT` in `.env`. The web port 5173 is fixed: if a port is busy, you get an error, so stop the other program and run `make run` again
 - Test login: `leader` / `changeme`. All roles are listed under [Roles and test logins](#roles-and-test-logins).
-- Leaders land on a general journey when one is available. Its daily sprint shows up to three upcoming tasks, the daily goal and the streak. Start or continue the sprint to open the next task. The journey list is available via Back on the path.
+- Leaders land on a general journey when one is available. Its daily sprint shows up to three upcoming tasks, the daily goal and the streak. Start or continue the sprint to open the next task. Below it, the topic dashboard shows the ten leadership topics of the brief with progress; a topic lists its missions (locked ones still open in path order). **Show the whole path** switches to the level path. The journey list is available via Back.
+- Demo route and release smoke checklist: [docs/DEMO.md](docs/DEMO.md).
 
 Other commands:
 
@@ -130,6 +141,26 @@ Other commands:
 make test    # unit and API tests (vitest)
 make build   # type check and production build of the web app
 ```
+
+## Clean-clone check
+
+Run these commands in an empty folder before a submission:
+
+```sh
+git clone https://github.com/tobicore8/Skoda-42-Hackathon-.git
+cd Skoda-42-Hackathon-
+make setup
+make ingest
+make build
+make test
+make run
+```
+
+Expected result: setup creates `.env` and synthetic runtime users, ingest works
+with or without `data/raw/`, build and tests exit 0, and `make run` serves the
+web app at `http://localhost:5173`. Sign in with `leader` / `changeme`, open
+the sample journey, complete its first mission and confirm that XP increases
+and the next mission unlocks.
 
 ## Architecture
 
@@ -140,7 +171,7 @@ src/shared/     Data contract: types.ts and zod schemas.ts. Changes need lead ap
 src/engine/     Game rules as pure functions, used by server and web: unlock state, XP, ranks, streak, badges.
 src/server/     Express API: login, journeys (admin create/replace), progress, events, notes, AI assistant. Auth with node:crypto (scrypt, signed tokens).
 src/web/        React + Vite app: login, start page, the journey path and the mission runner.
-src/modules/    Self-contained modules, e.g. the Boot & Wasser scenario engine (planned).
+src/modules/    Self-contained modules, e.g. the Boot & Wasser scenario game (`src/modules/boot-wasser`).
 config/         Journeys as JSON (committed, edited by the admin UI later), prompts.
 pipelines/      make ingest: data/raw/ -> data/processed/.
 scripts/        Seed script for test logins; GitHub issue creation script.
@@ -149,11 +180,13 @@ data/           raw/ (Slack files), processed/ (generated), runtime/ (users, pro
 
 Data flow: journeys are loaded from `config/journeys/*.json` and validated with the zod schema on every read. A journey that fails validation is skipped and logged, so one bad file cannot break the app. Users and progress are stored in `data/runtime/` (`users.json`, `progress.json`). The server checks the unlock rules before it saves a completion, so a locked mission cannot be completed.
 
-AI assistant (`POST /api/assistant`, signed in): search runs on our server over `data/processed/knowledge.json` (keyword ranking, no key needed). It picks the one best sentence of the material. With `LLM_API_KEY` set, Gemini gets only the question and that one sentence (organizer rule, enforced in `src/server/llm.ts`), and answers in English or Czech, labelled "AI answer" with its source. For a Czech question, or an English one whose words are not in the material, Gemini first turns the question alone into English search words. Without a key, or when Gemini is busy or slow, the app shows the best passage with its source. Questions are not stored or logged. 10 questions per minute per user. In a quiz, "Not sure? Ask the assistant" opens the same chat with the quiz question as context (never the answer options); it costs no XP and logs an `assistant_asked` event with the mission and question number only. The prompt is in `config/prompts/assistant.md`. After `make ingest` the server picks up the new knowledge base without a restart.
+AI assistant (`POST /api/assistant`, signed in): search runs on our server over `data/processed/knowledge.json` (keyword ranking, no key needed). It picks the one best sentence of the material. With `LLM_API_KEY` set, Gemini gets only the question and that one sentence (organizer rule, enforced in `src/server/llm.ts`), and answers in English or Czech, labelled "AI answer" with its source. For a Czech question, or an English one whose words are not in the material, Gemini first turns the question alone into English search words. Without a key, or when Gemini is busy or slow, the app shows the best passage with its source. Questions are not stored or logged. Only when there is no answer, the server logs the normalized topic (lowercase, no stop words, at most 60 characters) as an `assistant_no_answer` event. 10 questions per minute per user. In a quiz, "Not sure? Ask the assistant" opens the same chat with the quiz question as context (never the answer options); it costs no XP and logs an `assistant_asked` event with the mission and question number only. The prompt is in `config/prompts/assistant.md`. After `make ingest` the server picks up the new knowledge base without a restart.
 
 Admin API (role `admin`): `POST /api/journeys` creates a journey, `PUT /api/journeys/:id` replaces one. Both validate with the zod schema and answer 400 with a readable `message` on errors. Writes are atomic (temp file + rename) and keep the previous version as `config/journeys/<id>.json.bak` (gitignored). Journeys saved this way change committed files: commit them if you want to keep them. A save is also refused when a level's final test has no published, visible mission, because leaders could never pass that level. Journey ids are lowercase letters, digits and dashes, at most 64 characters.
 
 Reading journeys (`GET /api/journeys`, `GET /api/journeys/:id`) needs a login. Only `admin` and `hr` receive drafts and hidden missions; for everyone else they are removed from the journey, so draft quiz answers never reach a leader.
+
+Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics grouped with count and last asked date, shown only when at least 2 different people asked (no user ids). A topic is a short free-text phrase, so HR may still see a name if 2 people typed the same one. HR and admin see them in a "Missing topics" panel on the home page; `make setup` seeds a few for the demo. Plug-in points: the HR dashboard (#35) can render `MissingTopicsPanel` (`src/web/src/hr/`), and the AI mission builder (#41) passes `onCreate(topic)` to it, which shows a "Create mission" button per topic with the topic to prefill. Until #41 is merged the button is hidden.
 
 ## Team workflow
 
@@ -164,21 +197,31 @@ Reading journeys (`GET /api/journeys`, `GET /api/journeys/:id`) needs a login. O
 
 ## Boot & Wasser
 
-Boot & Wasser is a scenario game that existed before the hackathon. It will be integrated as a self-contained module in `src/modules/boot-wasser` (issue #6) and is one mission type inside the platform, not the whole product. Everything else was built during the event.
+Boot & Wasser is a scenario game that existed before the hackathon: it was built from 30 Nov 2026 by Tobias (tobicore8) with Claude Code, in the repository `tobicore8/Leadership_INIT`. It is one mission type inside the platform, not the whole product. Everything else was built during the event. The organizers confirmed on 3 Dec 2026 that pre-built material is allowed.
+
+The module `src/modules/boot-wasser` holds its engine, types, the 25 scenarios with English and Czech texts, the research references and its original tests, unchanged apart from import paths (German was left out). New for the platform:
+
+- `parts.ts` and `pack.ts` (#15): a scenario mission `{ packId: 'boot-wasser', role, chapterId }` plays one part of a chapter. `role` is `team-lead` (office) or `meister` (shop floor), the target group; the project-manager, Teamsprecher and senior chapters are not used. A part has at most 3 scenarios, so a mission stays under 5 minutes: `chapter-1` is the first part, `chapter-2` the next.
+- Score: a boat that stays afloat scores 0.5 to 1 by the average of Team, Standing and Result; a capsized boat scores 0.25. XP scales with the score, and a replay only adds the gain of a better score.
+- `ScenarioPlayer.tsx` and `Boat.tsx`: a new player in our design tokens, no router or global state. It loads only when a scenario mission opens.
+
+All people and the company Nordwerk Automotive in the scenarios are fictional.
 
 ## Known limitations
 
 - Most features are still planned. See [Status](#status).
-- HR and manager home pages are role-specific placeholders; their dashboards come with #35 and #36.
+- HR dashboard: for real leaders, "Most often left unfinished" needs the `mission_started` event, which the web client does not send yet (the synthetic cohort writes it). Reminders are a mock: they are only logged, not sent or deduplicated.
+- The AI mission builder drafts quiz, article and real-life action missions (no mini-games). Without a key the draft repeats the source sentence word for word: rewrite it before saving, because `config/journeys/` is committed and must not hold organizer text. Drafts appear in the admin view after `make ingest`. Only the admin login opens the admin view and saves; the draft API also accepts HR for a later HR view. Gemini's Czech summary carries a review mark until a native speaker has checked it and HR removes the mark. A typed fact must be one sentence (organizer rule).
 - The AI assistant sees one sentence of the material per question (organizer rule). Answers can be short or partial; the source label shows where to read more. The material is English, so without a key Czech questions work only for common words and the passage is shown in English.
 - Gemini models are sometimes busy (503); the next model in `LLM_MODEL` is tried, so an answer can take several seconds.
 - Sources under missions and AI answers (#43) show the labels from `data/processed/knowledge.json`. Without `make ingest` they show the bare source id (for example `vacation/slide-2`). Labels are English only.
 - The vacation video is not transcribed, so it is not in the knowledge base.
-- Boot & Wasser scenario missions have no player yet (#15). Until then the runner offers 'Mark as done', so the unlock flow can be tried. The 'Leadership Dilemma' scenario pack is playable.
-- In 'First 90 days' level 3, office leaders get 'The Leadership Dilemma' and production leaders get the Boot & Wasser scenario, so each profile has 5 tasks.
+- Scenario missions play one part of a chapter, so decisions do not carry over from one scenario mission to the next. The Czech texts new for the journey are marked `TODO: native check` in `src/modules/boot-wasser/strings.ts`.
+- In 'First 90 days' level 3, 'The Leadership Dilemma' is part of the level test for office leaders (boss level): their test score is the average of the quiz and the Dilemma. Production leaders take the quiz only.
 - Confirming a meeting is limited to 10 tries a minute per leader, so nobody can guess a 6-digit code.
 - Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
-- Media: `src/web/public/media/sample-podcast.m4a` exists (system text-to-speech, self-made). `sample-video.mp4` does not exist yet: run `sh scripts/make-mock-media.sh` on a Mac with ffmpeg installed to create it (#25).
+- Media: `src/web/public/media/sample-podcast.m4a` (system text-to-speech) and `sample-video.mp4` (plain title cards) are self-made placeholders, no third-party material. Recreate them with `sh scripts/make-mock-media.sh` (macOS, needs ffmpeg and Pillow) (#25).
+- Illustrations (`src/web/public/illustrations/`): `login-hero.svg`, `empty-journeys.svg`, `empty-answer.svg`, and `duck.svg` are self-made flat vector SVGs created for this project (CC0 / repository licence) using only the `DESIGN.md` palette.
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language switch covers UI text and mission content; the organizer material the assistant quotes stays English.
 

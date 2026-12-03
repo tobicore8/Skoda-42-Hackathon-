@@ -1,0 +1,59 @@
+{
+  "title": "Rozhodnutí u kávovaru",
+  "competency": "Komunikace formálními kanály, rovný přístup k informacím.",
+  "you": "Vedoucí týmu.",
+  "situation": "Ve čtvrtek program posune gate o tři týdny dopředu. Úkoly je potřeba přerozdělit a někdo bude muset pracovat v sobotu. U kávovaru za pět minut načrtneš se Samem, Mayou a Leem nové rozdělení. Všichni tam souhlasí. Karin a Tomasz u toho nebyli.",
+  "debrief": "Neformální kanály potichu vytvářejí vnitřní skupinu s lepšími informacemi a lepšími úkoly (Graen & Uhl-Bien, 1995). Informační a procedurální spravedlnost (Colquitt, 2001) závisí na tom, aby všichni dostali stejnou informaci stejným kanálem. Formální komunikace je pomalejší. To je její cena.",
+  "cast": {
+    "coffee": {
+      "name": "Sam, Maya, Leo",
+      "position": "Sedí blízko tebe",
+      "details": "Vždycky u kávovaru.",
+      "aliases": [
+        "Sam",
+        "Maya",
+        "Leo",
+        "Samem",
+        "Mayou",
+        "Leem"
+      ]
+    },
+    "karin": {
+      "name": "Karin",
+      "position": "Pracuje na částečný úvazek",
+      "details": "Ve čtvrtek má volno.",
+      "aliases": [
+        "Karin"
+      ]
+    },
+    "tomasz": {
+      "name": "Tomasz",
+      "position": "Sedí v závodě",
+      "details": "Připojuje se na dálku.",
+      "aliases": [
+        "Tomasz",
+        "Tomasze",
+        "Tomaszovi"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Uzavřít to a ostatní informovat přes starý chat",
+      "outcome": "Karin a Tomasz dostanou nejméně atraktivní úkoly i sobotu – a dozvědí se to z druhé ruky."
+    },
+    "B": {
+      "label": "Krátká formální schůzka se všemi, pak písemné shrnutí",
+      "outcome": "Rozdělení je férovější a přijaté. Ztratíš den a manažer programu si toho všimne."
+    },
+    "C": {
+      "label": "Rozhodnout sám/sama a poslat formální e-mail",
+      "outcome": "Jasné a rychlé a všichni mají stejnou informaci. Nikdo neměl slovo."
+    }
+  },
+  "callbacks": {
+    "DISTANT": {
+      "note": "Protože jsi natrvalo přešel/přešla ke stolu vedoucích, tvůj tým ti přestal cokoli říkat."
+    }
+  }
+}

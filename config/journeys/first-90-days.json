@@ -61,13 +61,14 @@
         "article-new-hire",
         "action-team-manual",
         "reflect-conflict",
-        "scenario-leadership-dilemma",
         "scenario-conflict-shift",
+        "scenario-conflict-office",
         "meeting-hrbp"
       ],
       "finalTest": {
         "missionIds": [
-          "quiz-level-3-test"
+          "quiz-level-3-test",
+          "scenario-leadership-dilemma"
         ],
         "passScore": 0.7,
         "onFail": "review"
@@ -703,7 +704,7 @@
         ]
       },
       "config": {
-        "src": "/media/sample-podcast.mp3",
+        "src": "/media/sample-podcast.m4a",
         "transcript": {
           "en": "The summer company-wide holiday gives most people their two-week break, so plan early. In spring, check that everyone has enough leave left and decide who stays on call for technical or logistics emergencies. In the last week before the shutdown, leave the workplace tidy and safe: switch off what is not needed, lock away sensitive papers and hand over open tasks with their status and contacts. Set an out-of-office reply that names your deputy. When the team comes back, the first few days are a ramp-up, so keep big meetings out of them. On day one, hold a short morning check-in: is everyone back, did anything happen during the shutdown, and what comes first now.",
           "cs": "Letní celozávodní dovolená znamená pro většinu lidí jejich dvoutýdenní volno v kuse, proto plánujte včas. Na jaře zkontrolujte, jestli má každý dostatek zbývající dovolené, a domluvte se, kdo zůstane na pohotovosti pro případ technických nebo logistických potíží. V posledním týdnu před odstávkou zanechte pracoviště uklizené a bezpečné: vypněte vše, co není potřeba, zamkněte citlivé dokumenty a předejte rozpracované úkoly včetně jejich aktuálního stavu a kontaktů. Nastavte si automatickou odpověď v nepřítomnosti se jménem vašeho zástupce. Když se tým vrátí, prvních pár dní slouží k rozjezdu, takže do nich neplánujte velké porady. První den udělejte krátké ranní setkání: jsou všichni zpátky, stalo se něco během dovolené a co je teď potřeba vyřešit jako první."
@@ -1165,6 +1166,38 @@
       "config": {
         "packId": "boot-wasser",
         "role": "meister",
+        "chapterId": "chapter-1"
+      },
+      "sources": [
+        "problem-and-conflict-resolution-in-the-team/narration-2"
+      ]
+    },
+    {
+      "id": "scenario-conflict-office",
+      "type": "scenario",
+      "topic": "leadership",
+      "title": {
+        "en": "Boot & Wasser: trouble in the team",
+        "cs": "Boot & Wasser: potíže v týmu"
+      },
+      "summary": {
+        "en": "Keep the boat afloat when a problem turns into a conflict.",
+        "cs": "Udržte loď nad vodou, když problém přeroste v konflikt."
+      },
+      "xp": 30,
+      "estMinutes": 4,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office"
+        ]
+      },
+      "config": {
+        "packId": "boot-wasser",
+        "role": "team-lead",
         "chapterId": "chapter-1"
       },
       "sources": [

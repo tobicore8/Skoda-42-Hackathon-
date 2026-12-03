@@ -1,0 +1,92 @@
+[
+  {
+    "id": "office_project",
+    "environment": "office",
+    "level": "no_authority",
+    "scenarios": [
+      "s01",
+      "s02",
+      "s03"
+    ],
+    "floating": [
+      "s15"
+    ]
+  },
+  {
+    "id": "office_first",
+    "environment": "office",
+    "level": "first_line",
+    "scenarios": [
+      "s04",
+      "s05",
+      "s06",
+      "s07",
+      "s08",
+      "s09",
+      "s10"
+    ],
+    "floating": [
+      "s15",
+      "s16"
+    ]
+  },
+  {
+    "id": "office_senior",
+    "environment": "office",
+    "level": "senior",
+    "scenarios": [
+      "s11",
+      "s12",
+      "s13",
+      "s14"
+    ],
+    "floating": [
+      "s15",
+      "s16"
+    ]
+  },
+  {
+    "id": "shop_coordinator",
+    "environment": "shopfloor",
+    "level": "no_authority",
+    "scenarios": [
+      "s17",
+      "s18",
+      "s19"
+    ],
+    "floating": [
+      "s15"
+    ]
+  },
+  {
+    "id": "shop_meister",
+    "environment": "shopfloor",
+    "level": "first_line",
+    "scenarios": [
+      "s20",
+      "s21",
+      "s22",
+      "s23",
+      "s24"
+    ],
+    "floating": [
+      "s15",
+      "s16"
+    ]
+  },
+  {
+    "id": "shop_senior",
+    "environment": "shopfloor",
+    "level": "senior",
+    "scenarios": [
+      "s25",
+      "s12",
+      "s13",
+      "s14"
+    ],
+    "floating": [
+      "s15",
+      "s16"
+    ]
+  }
+]

@@ -1,0 +1,92 @@
+{
+  "id": "s11",
+  "number": 11,
+  "title": "Your Own Sketch",
+  "competency": "Developing leaders, stepping out of the spotlight.",
+  "anchors": [
+    "charan_2011"
+  ],
+  "you": "Head of Exterior Design, three team leads report to you.",
+  "situation": "On the side, you have developed your own sketches for the facelift. Honestly, you think they're stronger than the team's proposal. The Chief Designer would probably like them.",
+  "debrief": "At the third passage, the job is to make your managers successful, not to be the best designer in the room (Charan, Drotter & Noel, 2011). A senior manager who competes with their own team shows that the work values of the earlier role were never let go. The temptation is real, because your own idea may truly be better.",
+  "floating": false,
+  "cast": [
+    {
+      "id": "leo",
+      "name": "Leo",
+      "position": "One of your team leads",
+      "details": "His team has developed the facelift theme for eight weeks.",
+      "aliases": [
+        "Leo"
+      ]
+    },
+    {
+      "id": "chief_designer",
+      "name": "The Chief Designer",
+      "position": "Chooses the theme",
+      "details": "Visits on Friday to choose the theme.",
+      "aliases": [
+        "Chief Designer"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Show your sketches \"as an alternative\"",
+      "effects": {
+        "team": -3,
+        "standing": 1,
+        "result": 1
+      },
+      "energy": 2,
+      "outcome": "The Chief Designer is interested. Leo's team realises they were competing against their own boss."
+    },
+    {
+      "id": "B",
+      "label": "Present only the team's proposal",
+      "description": "Keep your sketches in the drawer.",
+      "effects": {
+        "team": 2,
+        "standing": -1,
+        "result": -1
+      },
+      "energy": 1,
+      "outcome": "The team's theme is chosen. The Chief Designer asks what your own contribution was, and you believe the theme could have been better."
+    },
+    {
+      "id": "C",
+      "label": "Feed your idea in through Leo",
+      "description": "Share your sketches with Leo before Friday and let his team decide what to use.",
+      "effects": {
+        "team": -1,
+        "standing": 1,
+        "result": 2
+      },
+      "energy": 3,
+      "outcome": "The team adopts parts of your idea and works three late nights. Some feel they had no real choice."
+    }
+  ],
+  "callbacks": [
+    {
+      "flag": "LEO_DEPENDENT",
+      "options": [
+        "C"
+      ],
+      "set": {
+        "team": -2
+      },
+      "note": "Because you once rewrote Leo's work overnight, he simply copies your sketch."
+    },
+    {
+      "flag": "LEO_GROWING",
+      "options": [
+        "B"
+      ],
+      "set": {
+        "result": 0
+      },
+      "note": "Because you let Leo grow, his team's proposal is stronger."
+    }
+  ]
+}

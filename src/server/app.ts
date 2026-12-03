@@ -2,21 +2,24 @@
 // journeys (admin can create and replace), progress, events, notes and the assistant.
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { applyLevelTest } from '../engine/levelTest';
 import { applyCompletion } from '../engine/rules';
 import { emptyProgress, journeyState, leaderView, levelsWithoutTest, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
-import type { AppEvent, Role } from '../shared/types';
+import type { AppEvent, Progress, Role } from '../shared/types';
 import { buildManagement } from './management';
 import { canConfirm, currentCode, findByCode, qrPayload, verifyQr } from './meeting';
 import { answerQuestion, RateLimiter } from './assistant';
+import { hrOverview, leaderDetail } from './hrDashboard';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
-import type { LlmConfig } from './llm';
+import { buildDraft, DRAFT_TYPES, PROMPT_FILE as BUILDER_PROMPT_FILE } from './drafts';
+import { oneSentence, type LlmConfig } from './llm';
+import { missingTopics, normalizeTopic } from './missingTopics';
 import { buildIndex, loadKnowledge, type KnowledgeIndex } from './retrieval';
 import {
-  appendEvent, readAllProgress, readEvents, isMeetingVerified, journeyPath, listJourneys, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeNote, writeProgress,
+  appendEvent, isMeetingVerified, journeyPath, listJourneys, readAllProgress, readEvents, readJourney, readNote, readProgress, readUsers, toPublicUser, writeJourney, writeMeeting, writeUserProfile, writeNote, writeProgress,
 } from './storage';
 
 export interface AssistantOptions {
@@ -79,6 +82,14 @@ export const requireAuth = (secret: string, ...roles: Role[]) =>
     next();
   };
 
+const DraftBody = z.object({
+  sourceId: z.string().min(1),
+  type: z.enum(DRAFT_TYPES),
+  sentenceIndex: z.number().int().min(0).optional(),
+  // A typed fact may be pasted organizer text, so it gets the same one-sentence limit as an excerpt.
+  fact: z.string().trim().min(10).max(300).refine((f) => oneSentence(f) === f, 'The fact must be one sentence.').optional(),
+}).refine((b) => (b.sentenceIndex === undefined) !== (b.fact === undefined), 'Give sentenceIndex or fact, not both.');
+
 const MAX_NOTE_CHARS = 5000;
 const ACTION_NOTE_MIN_CHARS = 10;
 
@@ -136,7 +147,7 @@ export function createApp({
     if (stuck.length) {
       res.status(400).json({
         error: 'level_without_test',
-        message: `The final test of level ${stuck.join(', ')} has no published, visible mission, so leaders could never pass it.`,
+        message: `The final test of level ${stuck.join(', ')} has no published mission for some profile (experience x environment), so those leaders could never pass it.`,
       });
       return null;
     }
@@ -167,26 +178,20 @@ export function createApp({
     res.json(journey);
   });
 
-  const progressOf = (userId: string, journeyId: string) =>
-    readProgress(progressFile, userId, journeyId) ?? emptyProgress(userId, journeyId);
+  // The profile always comes from the user record (set by HR), so a change applies to every journey at once.
+  // Users without one (e.g. the synthetic cohort) keep the profile stored with their progress.
+  const progressOf = (userId: string, journeyId: string): Progress => {
+    const stored = readProgress(progressFile, userId, journeyId) ?? emptyProgress(userId, journeyId);
+    const profile = readUsers(usersFile).find((u) => u.id === userId)?.profile;
+    return profile ? { ...stored, profile } : stored;
+  };
 
   // Progress of the signed-in user, plus the computed unlock state so the client does not repeat the rules.
   app.get('/api/progress/:journeyId', auth('leader'), (req: AuthedRequest, res) => {
     const journey = readJourney(journeysDir, String(req.params.journeyId));
     if (!journey) return void res.status(404).json({ error: 'not_found' });
     const progress = progressOf(req.auth!.sub, journey.id);
-    res.json({ progress, state: journeyState(journey, progress), profileSet: readProgress(progressFile, req.auth!.sub, journey.id) !== null });
-  });
-
-  // Answers of the onboarding questions. The path is filtered by them, see engine/audience.ts.
-  app.put('/api/profile/:journeyId', auth('leader'), (req: AuthedRequest, res) => {
-    const body = ProfileBody.safeParse(req.body);
-    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
-    const journey = readJourney(journeysDir, String(req.params.journeyId));
-    if (!journey) return void res.status(404).json({ error: 'not_found' });
-    const progress = { ...progressOf(req.auth!.sub, journey.id), profile: body.data };
-    writeProgress(progressFile, progress);
-    res.json({ progress, state: journeyState(journey, progress), profileSet: true });
+    res.json({ progress, state: journeyState(journey, progress) });
   });
 
   app.post('/api/progress/complete', auth('leader'), (req: AuthedRequest, res) => {
@@ -265,6 +270,47 @@ export function createApp({
     res.status(201).json({ ok: true });
   });
 
+  // HR dashboard (#35). Users go through toPublicUser, so password hashes never reach the aggregation.
+  const leaderById = (id: string) => readUsers(usersFile).find((u) => u.id === id && u.role === 'leader');
+
+  // Without journeyId: the journey with the most levels, the one `make setup` seeds the cohort on.
+  app.get('/api/hr/overview', auth('hr', 'admin'), (req, res) => {
+    const journey = req.query.journeyId
+      ? readJourney(journeysDir, String(req.query.journeyId))
+      : listJourneys(journeysDir).sort((a, b) => b.levels.length - a.levels.length)[0];
+    if (!journey) return void res.status(404).json({ error: 'not_found' });
+    const unit = typeof req.query.unit === 'string' && req.query.unit ? req.query.unit : undefined;
+    res.json(hrOverview({
+      journey, unit, now: new Date(),
+      users: readUsers(usersFile).map(toPublicUser), progress: readAllProgress(progressFile), events: readEvents(eventsFile),
+    }));
+  });
+
+  // Individual view only for HR (GDPR answer from the mentors is still open): level results and times, no notes.
+  app.get('/api/hr/leaders/:id', auth('hr'), (req, res) => {
+    const journey = readJourney(journeysDir, String(req.query.journeyId ?? ''));
+    const user = leaderById(String(req.params.id));
+    if (!journey || !user) return void res.status(404).json({ error: 'not_found' });
+    res.json(leaderDetail(journey, toPublicUser(user), readProgress(progressFile, user.id, journey.id), user.profile));
+  });
+
+  // HR sets a leader's experience and work environment (#19): the path is filtered by it. Leaders cannot change it.
+  app.put('/api/hr/leaders/:id/profile', auth('hr', 'admin'), (req, res) => {
+    const body = ProfileBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
+    if (!writeUserProfile(usersFile, String(req.params.id), body.data)) return void res.status(404).json({ error: 'not_found' });
+    res.json({ profile: body.data });
+  });
+
+  // Mock reminder: nothing is sent, the event shows up in the log.
+  app.post('/api/hr/reminders', auth('hr', 'admin'), (req: AuthedRequest, res) => {
+    if (typeof req.body?.userId !== 'string') return void res.status(400).json({ error: 'invalid_body' });
+    const user = leaderById(req.body.userId);
+    if (!user) return void res.status(404).json({ error: 'not_found' });
+    log({ type: 'reminder_sent', userId: user.id, payload: { by: req.auth!.sub } });
+    res.status(201).json({ ok: true });
+  });
+
   // Private notes for reflect missions and action proofs. Each user can only read and write their own.
   const noteMission = (journeyId: string, missionId: string) => {
     const mission = readJourney(journeysDir, journeyId)?.missions.find((m) => m.id === missionId);
@@ -308,12 +354,38 @@ export function createApp({
     }
   });
 
-  // The question is never logged or stored here: it can contain personal details.
+  // The question itself is never logged: it can contain personal details. Only when there is no answer,
+  // its normalized topic (no stop words, max 60 characters) is logged, so HR can see what the material misses (#79).
   app.post('/api/assistant', auth(), async (req: AuthedRequest, res) => {
     const body = AskBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     if (!limiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
-    res.json(await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system }));
+    const answer = await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system });
+    const topic = answer.mode === 'none' ? normalizeTopic(body.data.question) : '';
+    if (topic) log({ type: 'assistant_no_answer', userId: req.auth!.sub, payload: { topic } });
+    res.json(answer);
+  });
+
+  // Topics the assistant could not answer, asked by at least 2 different people. No user ids.
+  app.get('/api/hr/missing-topics', auth('hr', 'admin'), (_req, res) => {
+    res.json(missingTopics(readEvents(eventsFile)));
+  });
+
+  // AI mission builder (#41). Source sentences stay on this server; Gemini gets one sentence per request.
+  const builderPrompt = readFileSync(BUILDER_PROMPT_FILE, 'utf8');
+  const draftLimiter = new RateLimiter(limit.max, limit.windowMs);
+
+  app.get('/api/admin/sources', auth('admin', 'hr'), (_req, res) => {
+    res.json(knowledgeIndex().chunks.map(({ id, label, sentences }) => ({ id, label, sentences })));
+  });
+
+  app.post('/api/admin/drafts', auth('admin', 'hr'), async (req: AuthedRequest, res) => {
+    const body = DraftBody.safeParse(req.body);
+    if (!body.success) return void res.status(400).json({ error: 'invalid_body', message: z.prettifyError(body.error) });
+    const chunk = knowledgeIndex().chunks.find((c) => c.id === body.data.sourceId);
+    if (!chunk || (body.data.sentenceIndex ?? -1) >= chunk.sentences.length) return void res.status(404).json({ error: 'not_found' });
+    if (!draftLimiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
+    res.json(await buildDraft({ chunk, ...body.data }, assistant.llm, builderPrompt));
   });
 
   // Body parser errors (bad JSON, body too large) as JSON instead of Express's HTML page with a stack trace.

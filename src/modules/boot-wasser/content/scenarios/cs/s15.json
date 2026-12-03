@@ -1,0 +1,89 @@
+{
+  "title": "Plakát a místnost",
+  "competency": "Morální odvaha, psychologické bezpečí.",
+  "you": "Jsi v místnosti ve své současné roli.",
+  "situation": "Na stěnách budovy visí plakáty „Vedeme tím, že sloužíme“ a „Chyby nás posouvají“. Na gate review s 15 lidmi Mia hlásí, že neprošel vodní test těsnění dveří. Program se zpozdí. Brandt ji přeruší: „Nechci problémy, chci řešení. Kdo schválil tenhle testovací plán?“ V místnosti zavládne ticho. Mia se dívá do země.",
+  "debrief": "Lidé se skutečná pravidla organizace učí z toho, co vedoucí dělají a tolerují, ne z toho, co visí na zdi (Argyris & Schön, 1974; Schein, 2010). Promluvit v místnosti má na psychologické bezpečí nejsilnější účinek (Edmondson, 2018) a stojí skutečné postavení. Právě tahle cena z toho dělá odvahu.",
+  "cast": {
+    "brandt": {
+      "name": "VP Brandt",
+      "position": "Vrcholový manažer",
+      "details": "Hrdý na své „vysoké nároky“.",
+      "aliases": [
+        "Brandt",
+        "Brandta",
+        "Brandtovi",
+        "Brandtem"
+      ]
+    },
+    "mia": {
+      "name": "Mia",
+      "position": "Juniorní testovací inženýrka",
+      "aliases": [
+        "Mia",
+        "Mie",
+        "Miu",
+        "Mii",
+        "Miin",
+        "Miina"
+      ]
+    }
+  },
+  "options": {
+    "A": {
+      "label": "Mlčet",
+      "outcome": "Brandt tě považuje za spolehlivého. Všichni v místnosti se naučili skutečné pravidlo: nenos špatné zprávy. Špatné zprávy teď budou přicházet později."
+    },
+    "B": {
+      "label": "Klidně to přerámovat, přímo v místnosti",
+      "description": "„Miin test našel problém dřív než výroba. To má cenu. Pojďme se podívat na možnosti.“",
+      "outcome": "Místnost si oddechne. Brandt se cítil veřejně opravený a bude si to pamatovat."
+    },
+    "C": {
+      "label": "Podpořit ji potom v soukromí",
+      "description": "Nech chvíli přejít. Potom Mii podpoř a s Brandtem to otevři mezi čtyřma očima.",
+      "outcome": "Mia se cítí podpořená. Ostatních 13 lidí ale z místnosti odešlo zastrašených."
+    }
+  },
+  "callbacks": {},
+  "variants": {
+    "shopfloor": {
+      "situation": "Na stěnách haly visí plakáty „Vedeme tím, že sloužíme“ a „Chyby nás posouvají“. Na ranní poradě s ředitelem závodu Lenka hlásí, že auditní vůz neprošel vodním testem a že je potřeba zkontrolovat tři dny výroby. Brandt ji přeruší: „Nechci problémy, chci řešení. Kdo to podepsal?“ V místnosti zavládne ticho. Lenka se dívá do země.",
+      "cast": {
+        "brandt": {
+          "name": "Ředitel závodu Brandt",
+          "position": "Ředitel závodu",
+          "details": "Hrdý na své „vysoké nároky“.",
+          "aliases": [
+            "Brandt",
+            "Brandta",
+            "Brandtovi",
+            "Brandtem"
+          ]
+        },
+        "lenka": {
+          "name": "Lenka",
+          "position": "Mladá kontrolorka kvality",
+          "aliases": [
+            "Lenka",
+            "Lenky",
+            "Lence",
+            "Lenku",
+            "Lenkou",
+            "Lenčina",
+            "Lenčin"
+          ]
+        }
+      },
+      "options": {
+        "B": {
+          "description": "„Lenčina kontrola to zachytila dřív než zákazník. To má cenu. Pojďme se podívat na možnosti.“"
+        },
+        "C": {
+          "description": "Nech chvíli přejít. Potom Lenku podpoř a s Brandtem to otevři mezi čtyřma očima.",
+          "outcome": "Lenka se cítí podpořená. Ostatních 13 lidí ale z místnosti odešlo zastrašených."
+        }
+      }
+    }
+  }
+}

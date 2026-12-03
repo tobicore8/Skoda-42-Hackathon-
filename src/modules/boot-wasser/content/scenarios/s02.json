@@ -1,0 +1,84 @@
+{
+  "id": "s02",
+  "number": 2,
+  "title": "The Resource Tug-of-War",
+  "competency": "Matrix negotiation, protecting team members from role conflict.",
+  "anchors": [
+    "kahn_1964"
+  ],
+  "you": "Project Manager, Kestrel.",
+  "situation": "Two weeks before the Kestrel package freeze, Priya messages you: \"David needs me 50% this week for a warranty issue on the current model. Customers' cars are affected. I can't do both.\" David has a point. So do you.",
+  "debrief": "Priya is in classic role conflict: two senders, incompatible expectations (Kahn et al., 1964). Whatever you choose, the conflict should be resolved between the managers, not inside her. Each way of doing that has a price: time (B), a relationship (C) or the result (D).",
+  "floating": false,
+  "cast": [
+    {
+      "id": "priya",
+      "name": "Priya",
+      "position": "Lead package engineer",
+      "details": "Allocated 80% to Kestrel.",
+      "aliases": [
+        "Priya"
+      ]
+    },
+    {
+      "id": "david",
+      "name": "David",
+      "position": "Head of Validation",
+      "details": "Priya's line manager.",
+      "aliases": [
+        "David"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "A",
+      "label": "Ask Priya to cover both",
+      "description": "Appeal to the milestone and ask her to work evenings.",
+      "effects": {
+        "team": -2,
+        "standing": 0,
+        "result": 1
+      },
+      "energy": 0,
+      "outcome": "The freeze is met. A week later Priya makes a costly mistake in the package data and asks to leave the project."
+    },
+    {
+      "id": "B",
+      "label": "Negotiate with David yourself",
+      "description": "Tell Priya to stop juggling and call David to agree on a split.",
+      "effects": {
+        "team": 1,
+        "standing": 1,
+        "result": -1
+      },
+      "energy": 2,
+      "outcome": "You agree on 60/40. The freeze slips by three days, and the programme manager asks you why."
+    },
+    {
+      "id": "C",
+      "label": "Escalate the priority decision",
+      "description": "Ask the steering committee to decide formally between warranty and milestone.",
+      "effects": {
+        "team": 1,
+        "standing": -2,
+        "result": 1
+      },
+      "energy": 1,
+      "outcome": "The milestone wins. David sees it as you going over his head and will remember it."
+    },
+    {
+      "id": "D",
+      "label": "Accept and cut scope",
+      "description": "Let David have her and drop secondary content from the freeze.",
+      "effects": {
+        "team": 1,
+        "standing": -1,
+        "result": -2
+      },
+      "energy": 1,
+      "outcome": "Priya is relieved. Your sponsor asks why you didn't fight for the resources you were allocated."
+    }
+  ],
+  "callbacks": []
+}

@@ -23,16 +23,17 @@ Times are a budget. Total 3:00. The demo is the biggest block.
 | 0:40–2:30 | Live demo | see route | see route |
 | 2:30–3:00 | Impact | "HR sees who is stuck and which content works. Management sees only aggregates. Another journey is one file." | One slide: the 5 proof points below |
 
-## Demo route (110 seconds)
+## Demo route (150 seconds)
 
-Full steps and expected screens go to `docs/DEMO.md` (#27). Short version:
+Full steps, expected screens and the smoke matrix are in [`docs/DEMO.md`](DEMO.md)
+(#27). Short version:
 
 | # | Seconds | Step | Ready? |
 |---|---|---|---|
-| 1 | 15 | Sign in as the leader. Answer the two onboarding questions. The path appears, filtered for the answers | Onboarding is in PR #56 (closed, needs re-opening) |
+| 1 | 15 | Sign in as `meister`. HR set the profile (first-time, production), so the path is already filtered: no form to fill in | Yes (#19, profile set by HR) |
 | 2 | 20 | Finish a short article. XP bar moves, next node unlocks | Yes |
-| 3 | 15 | Mini-game "Who do I call?" | PR #60 open |
-| 4 | 15 | Quiz, then the level test | Quiz PR #61 open; level test (#30) not started |
+| 3 | 15 | Mini-game "Who do I call?" | Yes |
+| 4 | 15 | Quiz, then the level test | Quiz yes; level test PR #70 open |
 | 5 | 15 | Scenario Boot & Wasser | Blocked: needs the original source (#6, #15) |
 | 6 | 10 | Meeting mission, QR scan on a second phone | Not started (#33) |
 | 7 | 10 | Ask the assistant, answer with a source | Yes (#21, works without a key too) |
