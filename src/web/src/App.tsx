@@ -3,6 +3,7 @@ import type { Journey, User } from '../../shared/types';
 import { clearToken, fetchJourneys, fetchMe, getToken, login } from './api';
 import { I18nProvider, LanguageSwitch, useT, type MessageKey } from './i18n';
 import { AdminPage } from './admin/AdminPage';
+import { ManagementDashboard } from './dashboard/ManagementDashboard';
 import { JourneyList } from './journey/JourneyList';
 
 export function App() {
