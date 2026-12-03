@@ -169,7 +169,7 @@ Boot & Wasser is a scenario game that existed before the hackathon. It will be i
 - Scenario missions have no player yet (#15). Until then the runner offers 'Mark as done', so the unlock flow can be tried.
 - Confirming a meeting is limited to 10 tries a minute per leader, so nobody can guess a 6-digit code.
 - Review after a failed test is by topic: the lessons on the same topic as the test missions (the quiz does not report which question was missed).
-- Media: `src/web/public/media/sample-podcast.m4a` exists (system text-to-speech, self-made). `sample-video.mp4` does not exist yet: run `sh scripts/make-mock-media.sh` on a Mac with ffmpeg installed to create it (#25).
+- Media: `src/web/public/media/sample-podcast.m4a` (system text-to-speech) and `sample-video.mp4` (plain title cards) are self-made placeholders, no third-party material. Recreate them with `sh scripts/make-mock-media.sh` (macOS, needs ffmpeg and Pillow) (#25).
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language follows the browser setting until the language switch (#4) exists.
 
