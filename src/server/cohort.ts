@@ -15,6 +15,9 @@ const UNITS = [
   { name: 'Unit C', size: 10 },
 ];
 
+// Questions the material does not answer (#79), as normalized topics with how many leaders asked them.
+const MISSING_TOPICS: [string, number][] = [['overtime approval', 6], ['shift handover', 4], ['company car rules', 3], ['parking pass', 2]];
+
 const FIRST = ['Alena', 'Bohdan', 'Cyril', 'Dana', 'Emil', 'Frida', 'Gustav', 'Hana', 'Ivo', 'Jana', 'Karel', 'Lenka', 'Milan', 'Nora', 'Oto', 'Petra'];
 const LAST = ['Brdlik', 'Cervenak', 'Dolezal', 'Hrabal', 'Jelinek', 'Kratochvil', 'Lukes', 'Marek', 'Novotna', 'Opletal', 'Pospisil', 'Rybar', 'Sedlak', 'Tichy', 'Urban', 'Vlcek', 'Zeman'];
 
@@ -109,6 +112,14 @@ export function buildCohort(journey: Journey): Cohort {
       }
       out.progress.push(progress);
       out.events.push(...events);
+    }
+  }
+  // Fixed, no random numbers used, so the rest of the cohort stays the same. One day apart, at 10:00 UTC.
+  let k = 0;
+  for (const [topic, askers] of MISSING_TOPICS) {
+    for (let i = 0; i < askers; i++, k++) {
+      const at = new Date(end.getTime() - (k + 1) * 86400000 - 2 * 3600000).toISOString();
+      out.events.push({ type: 'assistant_no_answer', userId: out.users[(k * 7) % out.users.length].id, at, payload: { topic } });
     }
   }
   out.events.sort((a, b) => a.at.localeCompare(b.at));
