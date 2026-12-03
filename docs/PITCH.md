@@ -35,7 +35,7 @@ Full steps and expected screens go to `docs/DEMO.md` (#27). Short version:
 | 4 | 15 | Quiz, then the level test | Quiz PR #61 open; level test (#30) not started |
 | 5 | 15 | Scenario Boot & Wasser | Blocked: needs the original source (#6, #15) |
 | 6 | 10 | Meeting mission, QR scan on a second phone | Not started (#33) |
-| 7 | 10 | Ask the assistant, answer with a source | Not started (#21) |
+| 7 | 10 | Ask the assistant, answer with a source | Yes (#21, works without a key too) |
 | 8 | 10 | HR dashboard, then management dashboard (small units hidden) | Not started (#35, #36) |
 | 9 | 15 | Admin: move a mission, switch the language, add a mission in EN and CS | Yes (#18, language switch) |
 
