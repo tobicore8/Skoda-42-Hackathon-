@@ -301,8 +301,8 @@ The HR dashboard (`.hr-cockpit`, plus its drawer and burst overlays) is a dense 
 Two additions, only inside the HR dashboard:
 
 - **Numbers in monospace:** `JetBrains Mono` with `tabular-nums` for KPIs, counts, ratios and dates, so columns line up. Self-hosted from a pinned `@fontsource` package (no CDN).
-- **Status labels:** square chips with a dot plus text, never colour alone, in the signal colours of 2.2: finished = `--mint` with emerald text; "needs a nudge" = `--yellow` fill with emerald text and a `--warning` border; "attention" = `--red` text and border on white.
+- **Status labels:** square chips with a dot plus text, never colour alone, in the signal colours of 2.2: finished = `--mint` with emerald text; "needs a nudge" = `--green` fill with white text (6.5:1; a team decision for the HR dashboard, so stuck leaders read as "act now", not as an error); "attention" = `--red` text and border on white.
 
-Everything else uses sections 1–9 unchanged: no extra colours, buttons are pills, fields 4 px, all other corners square, every control 44 px high on touch screens.
+The HR content area sits on `--mint-grey`. Everything else uses sections 1–9 unchanged: no extra colours, buttons are pills, fields 4 px, all other corners square, every control 44 px high on touch screens.
 
 Motion uses transform and opacity only and respects `prefers-reduced-motion`.
