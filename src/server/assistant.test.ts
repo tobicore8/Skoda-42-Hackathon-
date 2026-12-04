@@ -1,8 +1,10 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { JourneySchema } from '../shared/schemas';
 import { answerQuestion, RateLimiter } from './assistant';
 import type { LlmConfig } from './llm';
 import { buildIndex } from './retrieval';
-import { knowledge } from './test-knowledge';
+import { knowledge, seededQuestionKnowledge } from './test-knowledge';
 
 const index = buildIndex(knowledge);
 const SYSTEM = 'Answer in {{language}}. Reply NO_ANSWER if the sentence does not answer.';
@@ -20,7 +22,23 @@ function fakeLlm(replies: string[]): LlmConfig & { bodies: Body[] } {
 }
 const noLlm: LlmConfig = { models: ['m'] };
 
+const seededQuestions = readdirSync('config/journeys').filter((file) => file.endsWith('.json')).flatMap((file) => {
+  const journey = JourneySchema.parse(JSON.parse(readFileSync(`config/journeys/${file}`, 'utf8')));
+  return journey.missions.flatMap((mission) => {
+    if (mission.type === 'assistant') return mission.config.starterPrompts.map(({ en }) => en);
+    if (mission.type === 'quiz') return mission.config.questions.map(({ q }) => q.en);
+    return [];
+  });
+});
+const seededIndex = buildIndex(seededQuestionKnowledge);
+
 describe('answerQuestion without a key', () => {
+  it.each(seededQuestions)('answers the seeded question: %s', async (question) => {
+    const answer = await answerQuestion({ question, locale: 'en' }, { index: seededIndex, llm: noLlm, system: SYSTEM });
+    expect(answer.mode).toBe('retrieval');
+    expect(answer.sources).toHaveLength(1);
+  });
+
   it('answers with the best passage and its source', async () => {
     const a = await answerQuestion({ question: 'When do we plan vacation?', locale: 'en' }, { index, llm: noLlm, system: SYSTEM });
     expect(a.mode).toBe('retrieval');
@@ -36,6 +54,14 @@ describe('answerQuestion without a key', () => {
   it('says it has no answer for an off-topic question that only shares a generic word', async () => {
     const a = await answerQuestion({ question: 'My team member has a broken laptop', locale: 'en' }, { index, llm: noLlm, system: SYSTEM });
     expect(a).toEqual({ mode: 'none', answer: null, sources: [], related: [] });
+  });
+
+  it('still rejects a broken-laptop question against the larger synthetic handbook', async () => {
+    const answer = await answerQuestion(
+      { question: 'My team member has a broken laptop', locale: 'en' },
+      { index: seededIndex, llm: noLlm, system: SYSTEM },
+    );
+    expect(answer).toEqual({ mode: 'none', answer: null, sources: [], related: [] });
   });
 
   it('returns only a short cleaned excerpt in retrieval mode rather than the whole slide', async () => {
@@ -92,6 +118,12 @@ describe('answerQuestion with Gemini', () => {
     const a = await answerQuestion({ question: 'When do we plan vacation?', locale: 'en' }, { index, llm: fakeLlm([]), system: SYSTEM });
     expect(a.mode).toBe('retrieval');
     expect(a.answer).toContain('Plan the team vacation in January.');
+  });
+
+  it('uses the same fallback for a long seeded prompt when Gemini returns 503', async () => {
+    const question = 'How much vacation does someone get who joins in the middle of the year?';
+    const answer = await answerQuestion({ question, locale: 'en' }, { index: seededIndex, llm: fakeLlm([]), system: SYSTEM });
+    expect(answer).toMatchObject({ mode: 'retrieval', sources: [{ id: 'vacation/slide-1' }] });
   });
 
   it('adds quiz context to the search but not the answer options', async () => {
