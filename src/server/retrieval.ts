@@ -120,11 +120,11 @@ export interface SentenceHit { chunk: KnowledgeChunk; sentence: string; score: n
 export const MIN_RETRIEVAL_SCORE = 1.8;
 
 /**
- * Retrieval-only answers must beat the score floor and match strictly more than half of the query's
- * non-stopword terms, so an off-topic question that shares only one generic word returns "no answer".
+ * Retrieval-only answers need two distinct query matches, or one for a single-term query.
+ * The score floor still rejects weak matches. Additional wording does not penalize a relevant sentence.
  */
 export function meetsRetrievalThreshold(hit: SentenceHit): boolean {
-  return hit.queryTerms > 0 && hit.score >= MIN_RETRIEVAL_SCORE && hit.matched * 2 > hit.queryTerms;
+  return hit.queryTerms > 0 && hit.score >= MIN_RETRIEVAL_SCORE && hit.matched >= Math.min(2, hit.queryTerms);
 }
 
 /** Cleans missing spaces from extracted slide text and caps the excerpt length for retrieval answers. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIndex, formatExcerpt, meetsRetrievalThreshold, rankSentences, search, tokenize } from './retrieval';
+import { buildIndex, formatExcerpt, meetsRetrievalThreshold, MIN_RETRIEVAL_SCORE, rankSentences, search, tokenize } from './retrieval';
 import { knowledge } from './test-knowledge';
 
 describe('tokenize', () => {
@@ -86,6 +86,15 @@ describe('meetsRetrievalThreshold and formatExcerpt (#133)', () => {
     const offTopic = rankSentences(index, 'My team member has a broken laptop')[0];
     expect(offTopic).toBeDefined();
     expect(meetsRetrievalThreshold(offTopic)).toBe(false);
+  });
+
+  it('accepts two distinct matches in a long question only when the score meets the floor', () => {
+    const hit = { chunk: knowledge.chunks[0], sentence: '', score: MIN_RETRIEVAL_SCORE, matched: 2, queryTerms: 11 };
+    expect(meetsRetrievalThreshold(hit)).toBe(true);
+    expect(meetsRetrievalThreshold({ ...hit, score: MIN_RETRIEVAL_SCORE - 0.01 })).toBe(false);
+    expect(meetsRetrievalThreshold({ ...hit, matched: 1 })).toBe(false);
+    expect(meetsRetrievalThreshold({ ...hit, matched: 1, queryTerms: 1 })).toBe(true);
+    expect(meetsRetrievalThreshold({ ...hit, matched: 0, queryTerms: 0 })).toBe(false);
   });
 
   it('adds missing spaces and caps long excerpts cleanly', () => {
