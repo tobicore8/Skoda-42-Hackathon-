@@ -19,7 +19,7 @@ export function DailySprint({ tasks, progress, session, onContinue }: Props) {
   const goal = progress.dailyGoalMinutes;
   const fraction = Math.min(1, minutes / goal);
   const estimated = sprintMinutes(tasks);
-  const number = new Intl.NumberFormat(locale);
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }); // whole minutes, XP and days
   const goalProgress = t('sprint.goalProgress')
     .replace('{minutes}', number.format(minutes))
     .replace('{goal}', number.format(goal));
@@ -50,7 +50,7 @@ export function DailySprint({ tasks, progress, session, onContinue }: Props) {
         )}
         {tasks.length > 0 ? (
           <>
-            <p>{t('sprint.estimate').replace('{minutes}', number.format(estimated))}</p>
+            {estimated > 0 && <p>{t('sprint.estimate').replace('{minutes}', number.format(estimated))}</p>}
             <ol>
               {tasks.map((task) => <li key={task.id}>{l10n(task.title)}</li>)}
             </ol>
