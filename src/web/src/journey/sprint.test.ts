@@ -2,13 +2,19 @@ import { describe, expect, it } from 'vitest';
 import sample from '../../../../config/journeys/sample.json';
 import { JourneySchema } from '../../../shared/schemas';
 import { emptyProgress, journeyState } from '../../../engine/unlock';
-import { planSprint, recordSprintTask } from './sprint';
+import { planSprint, recordSprintTask, sprintMinutes } from './sprint';
 
 const journey = JourneySchema.parse(sample);
 const progress = emptyProgress('test-leader', journey.id);
 const done = { at: '2026-12-03T10:00:00.000Z', seconds: 60 };
 
 describe('daily sprint', () => {
+  it('counts only in-app minutes, not meetings or real-life actions', () => {
+    const pick = (type: string) => journey.missions.find((m) => m.type === type)!;
+    const quiz = pick('quiz');
+    expect(sprintMinutes([quiz, pick('meeting'), pick('action')])).toBe(quiz.estMinutes);
+  });
+
   it('previews at most three tasks, beginning at the next available task', () => {
     const state = journeyState(journey, progress);
     const tasks = planSprint(journey, state);

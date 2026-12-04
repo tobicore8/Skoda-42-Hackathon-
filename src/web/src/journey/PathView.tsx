@@ -4,6 +4,7 @@ import type { JourneyState, MissionStatus } from '../../../engine/unlock';
 import type { Journey, Mission, Progress } from '../../../shared/types';
 import { Illustration } from '../components/Illustration';
 import { badgeLabel } from './badges';
+import { BoltGlyph, LockGlyph, PlayGlyph } from './glyphs';
 import { useT } from '../i18n';
 
 interface Props {
@@ -35,9 +36,9 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
           aria-current={current ? 'step' : undefined}
           onClick={() => onOpen(mission)}
         >
-          <span aria-hidden="true">{status === 'done' ? '✓' : disabled ? '🔒' : kind === 'test' ? '★' : mission.xp}</span>
+          <span aria-hidden="true">{status === 'done' ? '✓' : disabled ? <LockGlyph /> : kind === 'test' ? '★' : current ? <PlayGlyph size={26} /> : mission.xp}</span>
         </button>
-        <span className="node-title">{l10n(mission.title)}{review && <span className="review-tag"> · {t('path.review')}</span>}</span>
+        <span className="node-title">{l10n(mission.title)}{current && <span className="node-xp"> · +{mission.xp} XP</span>}{review && <span className="review-tag"> · {t('path.review')}</span>}</span>
       </li>
     );
   };
@@ -53,7 +54,7 @@ export function PathView({ journey, state, progress, onOpen, onBack }: Props) {
             <span className="score-label">{t('stats.rank').replace('{rank}', String(rank))}</span>
           </div>
           <div className="score-block">
-            <span className="score-value" aria-hidden="true">⚡ {progress.streakDays}</span>
+            <span className="score-value streak-value" aria-hidden="true"><span className="streak-badge"><BoltGlyph size={18} /></span>{progress.streakDays}</span>
             <span className="score-label">{t('stats.streak').replace('{streak}', String(progress.streakDays))}</span>
           </div>
         </div>

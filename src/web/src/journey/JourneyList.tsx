@@ -9,6 +9,7 @@ import { useT } from '../i18n';
 import { MissionRunner } from '../runner/MissionRunner';
 import { isJourneyComplete } from './completion';
 import { DailySprint } from './DailySprint';
+import { GameBar } from './GameBar';
 import { JourneyComplete } from './JourneyComplete';
 import { LevelResult } from './LevelResult';
 import { PathView } from './PathView';
@@ -88,6 +89,7 @@ export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyI
   const homeId = showPath ? 'path' : topic ? `topic-${topic}` : 'topics';
   return show(homeId, showPath || topic ? 1 : 0, (
     <>
+      <GameBar progress={progress} />
       {isJourneyComplete(state) ? <JourneyComplete journey={journey} progress={progress} /> : (
         <DailySprint
           tasks={tasks}
