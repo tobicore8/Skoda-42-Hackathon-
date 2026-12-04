@@ -2396,7 +2396,7 @@
 .hr-sidebar { background: var(--emerald); border-right-color: var(--emerald); color: var(--white); }
 .hr-sidebar-head,
 .hr-sidebar-footer { border-color: var(--on-dark-track); }
-.hr-sidebar .hr-wordmark { filter: brightness(0) invert(1); }
+/* The sidebar uses the supplied electric wordmark for dark backgrounds (DESIGN.md 7: never recolour it). */
 .hr-sidebar .hr-brand-sub { color: var(--on-dark-muted); }
 .hr-sidebar .hr-icon-btn { color: var(--on-dark-muted); }
 .hr-sidebar .hr-icon-btn:hover { background: var(--on-dark-hover); color: var(--white); border-color: var(--on-dark-track); }
