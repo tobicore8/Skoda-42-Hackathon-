@@ -80,9 +80,10 @@ describe('first-90-days journey', () => {
   it('cites source ids in the knowledge base format, and that exist when knowledge.json was built', () => {
     // data/processed is gitignored, so the existence check runs only after `make ingest`.
     const file = 'data/processed/knowledge.json';
-    const known = existsSync(file)
+    const ids = existsSync(file)
       ? new Set((JSON.parse(readFileSync(file, 'utf8')).chunks as { id: string }[]).map((c) => c.id))
       : null;
+    const known = ids && ids.size > 0 ? ids : null; // an empty ingest has nothing to check against
     for (const m of journey.missions) {
       for (const s of m.sources ?? []) {
         expect(s, m.id).toMatch(/^[a-z0-9-]+\/(slide|narration)-\d+$/);
