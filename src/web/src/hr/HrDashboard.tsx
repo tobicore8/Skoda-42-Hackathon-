@@ -14,6 +14,7 @@ import {
   type LeaderDetail,
 } from '../api';
 import { Illustration } from '../components/Illustration';
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { useT } from '../i18n';
 import { MyCode } from '../meeting/MyCode';
 import { HrAnalyticsSection } from './HrAnalyticsSection';
@@ -75,32 +76,53 @@ export function HrDashboard({
   const [detail, setDetail] = useState<LeaderDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const detailReqRef = useRef(0);
+  const overviewReqRef = useRef(0);
 
   useEffect(() => {
     fetchJourneys().then(setJourneys).catch(() => setFailed(true));
   }, []);
 
   useEffect(() => {
-    let ignore = false; // a slower earlier response must not overwrite a newer filter
+    const reqId = ++overviewReqRef.current; // a slower earlier response must not overwrite a newer filter
     setFailed(false);
     setLoading(true);
     fetchHrOverview(journeyId, unit)
       .then((d) => {
-        if (!ignore) {
+        if (overviewReqRef.current === reqId) {
           setData(d);
           setLoading(false);
         }
       })
       .catch(() => {
-        if (!ignore) {
+        if (overviewReqRef.current === reqId) {
           setFailed(true);
           setLoading(false);
         }
       });
-    return () => {
-      ignore = true;
-    };
   }, [journeyId, unit]);
+
+  // Silent background refresh for the live pitch (#156): keeps filters and open leader drawer untouched.
+  const refreshLive = useCallback(() => {
+    const reqId = ++overviewReqRef.current;
+    fetchHrOverview(journeyId, unit)
+      .then((d) => {
+        if (overviewReqRef.current === reqId) {
+          setData(d);
+          setFailed(false);
+        }
+        if (role === 'hr' && selectedLeaderId) {
+          const detailReq = ++detailReqRef.current;
+          fetchLeaderDetail(d.journeyId, selectedLeaderId)
+            .then((result) => {
+              if (detailReqRef.current === detailReq) setDetail(result);
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {});
+  }, [journeyId, unit, role, selectedLeaderId]);
+
+  useLiveRefresh(refreshLive, { intervalMs: 10_000 });
 
   const handleSelectSection = useCallback(
     (section: HrSectionId) => {

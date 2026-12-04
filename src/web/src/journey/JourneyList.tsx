@@ -5,6 +5,7 @@ import type { JourneyState } from '../../../engine/unlock';
 import type { Journey, Mission, Progress, Topic } from '../../../shared/types';
 import { completeMission, fetchJourney, fetchProgress, postEvent } from '../api';
 import { Skeleton, Toast, View } from '../components/Motion';
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { useT } from '../i18n';
 import { MissionRunner } from '../runner/MissionRunner';
 import { isJourneyComplete } from './completion';
@@ -30,11 +31,18 @@ export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyI
   const [toastXp, setToastXp] = useState<number | null>(null);
   const hideToast = useCallback(() => setToastXp(null), []);
 
-  useEffect(() => {
+  const loadJourney = useCallback((silent = false) => {
     Promise.all([fetchJourney(journeyId), fetchProgress(journeyId)])
-      .then(([j, p]) => { setJourney(j); setState(p.state); setProgress(p.progress); })
-      .catch(() => setError(true));
-  }, [journeyId, unlockAll]);
+      .then(([j, p]) => { setJourney(j); setState(p.state); setProgress(p.progress); setError(false); })
+      .catch(() => { if (!silent) setError(true); });
+  }, [journeyId]);
+
+  useEffect(() => {
+    loadJourney(false);
+  }, [loadJourney, unlockAll]);
+
+  // Refetch journey and progress on tab focus so HR profile switches or newly published missions appear without reload (#156).
+  useLiveRefresh(useCallback(() => loadJourney(true), [loadJourney]), { enabled: !open });
 
   // HR's "most often left unfinished" needs to know a mission was opened (#121). Once per opened mission,
   // not for missions already done; the ref also stops React's dev double effect from sending it twice.
