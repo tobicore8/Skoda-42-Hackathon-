@@ -1,4 +1,4 @@
-// Leader home: the ten leadership topics of the brief as cards. A topic opens its missions; the full path is one tap away.
+// Leader home: topics with missions for the current leader and a link to the full path.
 import type { JourneyState } from '../../../engine/unlock';
 import type { Journey, Mission, Topic } from '../../../shared/types';
 import { useT, type MessageKey } from '../i18n';
@@ -33,24 +33,21 @@ export function TopicDashboard({ journey, state, onOpen, onShowPath, onBack, sel
           <button type="button" className="button secondary small" onClick={onShowPath}>{t('topics.showPath')}</button>
         </span>
       </header>
+      {topics.length === 0 && <p>{t('topics.none')}</p>}
       <ul className="topic-grid">
         {topics.map((x) => {
           const total = x.missions.length;
           return (
             <li key={x.topic}>
-              <button type="button" className={`topic-card${total ? '' : ' empty'}`} onClick={() => onSelect(x.topic)}>
+              <button type="button" className="topic-card" onClick={() => onSelect(x.topic)}>
                 <span className="icon-badge" aria-hidden="true">{TOPIC_GLYPHS[x.topic]}</span>
                 <span className="topic-text">
                   <span className="topic-title">{title(x.topic)}</span>
                   <span className="topic-desc">{desc(x.topic)}</span>
                   <span className="topic-meta">
-                    {total
-                      ? t(x.done === total ? 'topics.allDone' : 'topics.progress').replace('{done}', String(x.done)).replace('{total}', String(total))
-                      : t('topics.none')}
+                    {t(x.done === total ? 'topics.allDone' : 'topics.progress').replace('{done}', String(x.done)).replace('{total}', String(total))}
                   </span>
-                  {total > 0 && (
-                    <span className="topic-bar" aria-hidden="true"><span style={{ width: `${(x.done / total) * 100}%` }} /></span>
-                  )}
+                  <span className="topic-bar" aria-hidden="true"><span style={{ width: `${(x.done / total) * 100}%` }} /></span>
                 </span>
               </button>
             </li>
@@ -83,30 +80,28 @@ function TopicDetail({ entry, journey, state, title, desc, onOpen, onBack }: Det
         <span className="icon-badge" aria-hidden="true">{TOPIC_GLYPHS[entry.topic]}</span>
         <h2 id="topic-title"><strong>{title}</strong><span>{desc}</span></h2>
       </header>
-      {entry.missions.length === 0 ? <p>{t('topics.noneLong')}</p> : (
-        <ul className="topic-missions">
-          {entry.missions.map(({ id, status }) => {
-            const m = byId.get(id)!;
-            const locked = status === 'locked';
-            return (
-              <li key={id} className={`topic-mission ${status}`}>
-                <span className="mission-state" aria-hidden="true">{status === 'done' ? '✓' : locked ? '🔒' : '▶'}</span>
-                <span className="topic-text">
-                  <span className="topic-title">{l10n(m.title)}</span>
-                  <span className="topic-desc">{l10n(m.summary)}</span>
-                  <span className="topic-meta">
-                    {tests.has(id) ? `${t('path.test')} · ` : ''}
-                    {t('topics.minutes').replace('{minutes}', String(m.estMinutes))} · {m.xp} XP · {t(locked ? 'status.locked' : status === 'done' ? 'status.done' : 'topics.ready')}
-                  </span>
+      <ul className="topic-missions">
+        {entry.missions.map(({ id, status }) => {
+          const m = byId.get(id)!;
+          const locked = status === 'locked';
+          return (
+            <li key={id} className={`topic-mission ${status}`}>
+              <span className="mission-state" aria-hidden="true">{status === 'done' ? '✓' : locked ? '🔒' : '▶'}</span>
+              <span className="topic-text">
+                <span className="topic-title">{l10n(m.title)}</span>
+                <span className="topic-desc">{l10n(m.summary)}</span>
+                <span className="topic-meta">
+                  {tests.has(id) ? `${t('path.test')} · ` : ''}
+                  {t('topics.minutes').replace('{minutes}', String(m.estMinutes))} · {m.xp} XP · {t(locked ? 'status.locked' : status === 'done' ? 'status.done' : 'topics.ready')}
                 </span>
-                <button type="button" className={`button small${status === 'done' ? ' secondary' : ''}`} disabled={locked} onClick={() => onOpen(m)}>
-                  {t(status === 'done' ? 'topics.again' : 'path.start')}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+              </span>
+              <button type="button" className={`button small${status === 'done' ? ' secondary' : ''}`} disabled={locked} onClick={() => onOpen(m)}>
+                {t(status === 'done' ? 'topics.again' : 'path.start')}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
       {entry.missions.some((m) => m.status === 'locked') && <p className="muted">{t('topics.lockedHint')}</p>}
     </section>
   );

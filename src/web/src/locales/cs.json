@@ -378,7 +378,6 @@
   "topics.progress": "Hotovo {done} z {total}",
   "topics.allDone": "Hotovo všech {total}",
   "topics.none": "Zatím žádné mise",
-  "topics.noneLong": "K tomuto tématu zatím ve vaší cestě nejsou žádné mise. HR je může přidat v administraci.",
   "topics.back": "Všechna témata",
   "topics.minutes": "{minutes} min",
   "topics.ready": "Připraveno",

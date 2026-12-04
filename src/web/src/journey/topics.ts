@@ -1,4 +1,4 @@
-// Topic dashboard: the ten leadership topics of the brief, with the leader's missions per topic.
+// Topic dashboard: the leader's missions grouped by topic.
 import type { JourneyState, MissionStatus } from '../../../engine/unlock';
 import type { Journey, Topic } from '../../../shared/types';
 
@@ -25,13 +25,14 @@ export interface TopicEntry {
 export function topicSummary(journey: Journey, state: JourneyState): TopicEntry[] {
   const topicOf = new Map(journey.missions.map((m) => [m.id, m.topic]));
   const onPath = state.levels.flatMap((l) => [...l.missions, ...l.test]);
-  return TOPICS.map((topic) => {
+  return TOPICS.flatMap((topic) => {
     const missions = onPath.filter((m) => topicOf.get(m.id) === topic);
-    return {
+    if (missions.length === 0) return [];
+    return [{
       topic,
       missions,
       done: missions.filter((m) => m.status === 'done').length,
       next: missions.find((m) => m.status === 'available')?.id ?? null,
-    };
+    }];
   });
 }
