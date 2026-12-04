@@ -1,5 +1,5 @@
 // Ask a question, see the answer and its source. Used by the panel, the assistant mission and quiz help (#42).
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import type { AssistantAnswer } from '../../../server/assistant';
 import type { L10n } from '../../../shared/types';
 import { askAssistant } from '../api';
@@ -88,11 +88,22 @@ export function AssistantChat({ starterPrompts = [], context, onAnswered }: Prop
 }
 
 /** Collapsible panel with the assistant, shown on the start and journey pages. */
+const OPEN_EVENT = 'assistant:open';
+
+/** Opens the assistant panel from anywhere, e.g. the game bar. */
+export const openAssistant = () => window.dispatchEvent(new Event(OPEN_EVENT));
+
 export function AssistantPanel() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_EVENT, onOpen);
+  }, []);
+  // Open, it floats above the page as a drawer, so it works from any scroll position.
   return (
-    <aside className="card assistant-panel">
+    <aside className={`card assistant-panel${open ? ' is-open' : ''}`}>
       <button type="button" className="button secondary small" aria-expanded={open} onClick={() => setOpen(!open)}>
         {t(open ? 'assistant.close' : 'assistant.open')}
       </button>
