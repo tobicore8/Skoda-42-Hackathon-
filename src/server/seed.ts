@@ -16,10 +16,10 @@ export const SEED_ACCOUNTS: {
 }[] = [
   { role: 'leader', prefix: 'APP_LEADER', displayName: 'Tereza Malinová', unit: 'Unit A', profile: OFFICE_FIRST },
   { role: 'hr', prefix: 'APP_HR', displayName: 'Veronika Šindelářová', meetingRoles: ['hrbp'] },
-  { role: 'manager', prefix: 'APP_MANAGER', displayName: 'Martin Kopecký', unit: 'Unit A', meetingRoles: ['manager'] },
-  { role: 'admin', prefix: 'APP_ADMIN', displayName: 'Ondřej Vávra' },
+  { role: 'manager', prefix: 'APP_MANAGER', displayName: 'Tomáš Kopecký', unit: 'Unit A', meetingRoles: ['manager'] },
+  { role: 'admin', prefix: 'APP_ADMIN', displayName: 'Pavel Vávra' },
   // A second leader who confirms 'mentor' and 'peer' meetings. APP_MENTOR_* falls back to defaults so older .env files keep working.
-  { role: 'leader', id: 'user-mentor', prefix: 'APP_MENTOR', displayName: 'Klára Dvořáková', unit: 'Unit A', meetingRoles: ['mentor'], profile: { experience: 'experienced', environment: 'office' } },
+  { role: 'leader', id: 'user-mentor', prefix: 'APP_MENTOR', displayName: 'Simona Dvořáková', unit: 'Unit A', meetingRoles: ['mentor'], profile: { experience: 'experienced', environment: 'office' } },
   // A new team lead on the shop floor (Meister), fresh: shows the production path.
   { role: 'leader', id: 'user-meister', prefix: 'APP_MEISTER', displayName: 'Radek Holub', unit: 'Unit B', profile: PRODUCTION_FIRST },
   // A leader whose next mission in 'First 90 days' is the Boot & Wasser scenario (scripts/seed-demo.ts), for the live demo (docs/DEMO.md).
