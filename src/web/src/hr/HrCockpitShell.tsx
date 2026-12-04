@@ -175,6 +175,7 @@ export function HrCockpitShell({
   const isNarrowMobile = useMediaMatches('(max-width: 640px)');
 
   const heroRef = useRef<HTMLDivElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
   const navInnerRef = useRef<HTMLDivElement | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
   const navBtnRefs = useRef<Partial<Record<HrSectionId, HTMLButtonElement | null>>>({});
@@ -698,7 +699,8 @@ export function HrCockpitShell({
           </div>
         </header>
 
-        <main id="main" className="hr-content-wrap" aria-labelledby="hr-title">
+        <main id="main" ref={mainRef} className="hr-content-wrap" aria-labelledby="hr-title">
+          <AmbientDotField containerRef={mainRef} page />
           <div
             ref={heroRef}
             className="hr-hero"
@@ -708,7 +710,6 @@ export function HrCockpitShell({
               paddingBlock: 'var(--hr-sp-2)',
             }}
           >
-            <AmbientDotField containerRef={heroRef} />
 
             <div className="hr-hero-copy" style={{ position: 'relative', zIndex: 1 }}>
               <p className="hr-hero-eyebrow">{t('hr.heroEyebrow')}</p>
