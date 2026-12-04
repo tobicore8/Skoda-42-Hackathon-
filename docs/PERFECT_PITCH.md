@@ -2,7 +2,7 @@
 
 Friday 4 December. Submit by 10:30, presentations 11:00–12:30. **5 minutes, with a pre-recorded demo video.** Jury: Škoda HR, Škoda IT and security, 42 Prague.
 
-This file is the plan: the timed script, the shot list for the video, how we record it, the fallback and the Q&A prep. The talk track is in [PITCH.md](PITCH.md) (#28). The full Q&A sheet is #150.
+This file is the plan: the timed script, the shot list for the video, how we record it, the fallback and the Q&A prep. The talk track is in [PITCH.md](PITCH.md) (#28). Q&A and slides are #149.
 
 ## 1. Organizer rules we follow
 
@@ -73,7 +73,7 @@ Record **after #174 and the UI refresh on `web/174-path-visual` are on `main`**,
 7. Before export, check every frame: no `.env`, no key, no terminal, no raw organizer text, only invented names. In shot 6 type our own fact, not a sentence from the organizer files.
 8. Keep the video outside the repo: on the laptop, on a USB stick and in the team drive. Embed it in the slides and keep a second copy open in a player.
 
-#158 checks the route before recording, so takes do not fail half way.
+#152 starts with a route check, so takes do not fail half way.
 
 ## 6. Fallback
 
@@ -88,7 +88,7 @@ Never apologize. Say the line and move on.
 
 ## 7. Q&A prep
 
-The whole team stands up. Speaker 2 takes technical questions, speaker 1 the rest. Short, honest, not defensive. Full sheet: #150.
+The whole team stands up. Speaker 2 takes technical questions, speaker 1 the rest. Short, honest, not defensive. Tracked in #149.
 
 - **Privacy and GDPR:** synthetic data only, no real people. Reflections stay private to the leader. Managers see only aggregates. Gemini never gets names, ids, progress or events.
 - **One-sentence Gemini rule:** at most one sentence of organizer material per request, enforced and tested in code (`src/server/llm.ts`). The knowledge base stays on our server.
@@ -108,21 +108,19 @@ The whole team stands up. Speaker 2 takes technical questions, speaker 1 the res
 6. Future: three steps.
 7. Hidden: one screenshot per shot (fallback), and the architecture (for Q&A).
 
-NotebookLM (#151): upload only our own text, never organizer files.
+NotebookLM: upload only our own text, never organizer files.
 
-## 9. Issue chain
+## 9. Issues
 
-| # | Step | Blocked by |
+Three pitch issues:
+
+| # | What | Blocked by |
 |---|---|---|
-| #144 | This plan | – |
-| #158 | Route works for recording | the fixes below |
-| #148 | QR meeting shot (shot 2), with a phone as `hr` | #158 |
-| #152 | Record and cut the video, rehearse, venue playback test | #174, #148, #158 |
-| #149 | Final 5:00 script | #152 |
-| #150 | Q&A sheet | #144 |
-| #151 | Slides, with screenshot fallback | #149, #150 |
+| #144 | This plan (PR #153) | – |
+| #152 | Demo video: route check, QR meeting shot, recording, cut | #177, #172 on `main` |
+| #149 | Script, slides, Q&A and rehearsal | #152 (video and screenshots) |
 
-Fixes that show in the video: #174 (path background), #136 (Draft with AI), #135 (HR list), #164 (persona name), #157 (reset between takes). #156 (HR auto-refresh) is no longer needed for the pitch, because the video cuts the reload.
+Fixes that show in the video: #177 (assistant answers), #172 (HR list), #157 (reset between takes, optional). Done: #174 path background, #136 Draft with AI, #156 HR refresh, #164 persona (Eva).
 
 ## 10. Do not claim
 
