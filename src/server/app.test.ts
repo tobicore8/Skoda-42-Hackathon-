@@ -698,7 +698,7 @@ describe('HR dashboard API', () => {
     const res = await get('/api/hr/overview?journeyId=sample', 'hr');
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.leaders.map((l: { id: string }) => l.id).sort()).toEqual(['user-demo', 'user-dev', 'user-leader', 'user-leader-2', 'user-leader-3', 'user-leader-4', 'user-leader-5', 'user-leader-6', 'user-meister', 'user-mentor']);
+    expect(body.leaders.map((l: { id: string }) => l.id).sort()).toEqual(['user-demo', 'user-leader', 'user-leader-2', 'user-leader-3', 'user-leader-4', 'user-leader-5', 'user-leader-6', 'user-meister', 'user-mentor']);
     expect((await (await get('/api/hr/overview', 'admin')).json()).journeyId).toEqual(expect.any(String)); // default journey
     expect((await get('/api/hr/overview?journeyId=sample', 'leader')).status).toBe(403);
     expect((await get('/api/hr/overview?journeyId=sample', 'manager')).status).toBe(403);
