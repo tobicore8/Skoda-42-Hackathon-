@@ -399,7 +399,7 @@ export function HrCockpitShell({
         <div className="hr-sidebar-head">
           <div className="hr-sidebar-brand">
             <img
-              src="/skoda-wordmark-dark.svg"
+              src="/skoda-wordmark-electric.svg"
               alt="Škoda"
               className="hr-wordmark"
               style={{ height: 18 }}
