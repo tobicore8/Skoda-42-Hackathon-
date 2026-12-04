@@ -2,7 +2,7 @@
 
 For the Q&A after the pitch (#149). The whole team stands up. Speaker 2 takes technical questions, speaker 1 the rest. Answer in two or three sentences, then stop. Never claim what is in "Not done yet" at the end.
 
-Checked against `main` on 4 December. `make test`: 53 test files, 567 tests, all passing.
+Checked against `main` on 4 December. `make test`: 53 test files, 575 tests, all passing.
 
 ## Škoda HR
 
@@ -44,7 +44,7 @@ The key lives only in `.env` on the server, never in the browser or git. The LLM
 ## 42 Prague
 
 **12. How do you know it works?**
-567 unit and API tests in 53 files, run with `make test`: unlock rules, XP, scoring, the one-sentence rule, k-anonymity, auth and meetings. Game rules are pure functions in `src/engine/`, so they are tested without a browser. There are no browser tests yet, and the phone check is still open (question 22). The app starts with `make setup`, `make ingest` and `make run`, no database to install.
+575 unit and API tests in 53 files, run with `make test`: unlock rules, XP, scoring, the one-sentence rule, k-anonymity, auth and meetings. Game rules are pure functions in `src/engine/`, so they are tested without a browser. There are no browser tests yet, and the phone check is still open (question 22). The app starts with `make setup`, `make ingest` and `make run`, no database to install.
 
 **13. What did you build here, and what existed before?**
 The Boot & Wasser scenario engine existed before the event; the organizers confirmed on 3 December that this is allowed, and the README credits it. Everything around it was built during the hackathon: the platform, the path, Spot the Hazard, the QR meetings, the dashboards and the AI builder. Proof: README section "Boot & Wasser".
@@ -55,7 +55,7 @@ TypeScript everywhere: React with Vite, a small Express API, JSON files as stora
 ## Not done yet (say it plainly if asked)
 
 **15. Can leaders rate missions? Can HR turn a missing topic into a mission?**
-Ratings: not yet. The server accepts them, but leaders have no rating button yet (#162); the ratings on the dashboards come from the synthetic cohort. Missing topics: yes. "Create mission" opens Draft with AI with the topic prefilled; HR rewrites it as a verified fact and reviews the draft, and only an admin saves or publishes it (#161).
+Ratings: yes. After finishing a mission a leader can give thumbs up or down; the server checks the mission is done and counts one rating per leader and mission (#198). The ratings history on the dashboards is mostly the synthetic cohort. Missing topics: yes. "Create mission" opens Draft with AI with the topic prefilled; HR rewrites it as a verified fact and reviews the draft, and only an admin saves or publishes it (#161).
 
 ## Hard questions (be honest, do not dodge)
 
@@ -74,11 +74,11 @@ Today HR sees individual progress, test attempts and stuck status on the overvie
 **20. [Škoda HR] You said HR configures journeys without code, yet the `hr` login cannot open the journey editor or save changes—only `admin` can. Why?**
 `POST /api/admin/drafts` and `GET /api/admin/sources` already accept the `hr` role, and HR can open Draft with AI in draft-only review mode from missing topics (`canPublish={false}` in `src/web/src/admin/AdminPage.tsx`). Opening the full journey editor and saving journeys (`POST /api/journeys`, `PUT /api/journeys/:id`) are locked to `admin` as a prototype safeguard (`src/server/app.ts`, `src/web/src/App.tsx`). In a pilot, HR content owners either get the `admin` role or use a two-step workflow where HR drafts and a content admin publishes.
 
-**21. [Škoda HR] How many missions actually change for experienced vs first-time leaders, and why are Strategy and Finance empty on the topic screen?**
-The rules in `src/engine/audience.ts` support all four profile combinations, but in our seeded *First 90 days* journey (`config/journeys/first-90-days.json`, 24 missions) only 1 intro article differs by experience (0 experienced-only missions), while 5 missions differ between office and production (2 production-only, 3 office-only). Strategy and Finance show empty cards because the topic screen lists all 10 brief topics (`src/web/src/journey/topics.ts`) while our onboarding decks cover 8 of them—ready for HR to add missions without code.
+**21. [Škoda HR] How many missions actually change for experienced vs first-time leaders?**
+The rules in `src/engine/audience.ts` support all four profile combinations, but in the seeded *First 90 days* journey only 1 intro article differs by experience, while office and production differ in several missions (safety basics, scenarios). Strategy and finance now have their own Level 4 "Goals and budget" (#202), and topics without missions are hidden on the leader home (#197). HR can add more tailored missions without code.
 
-**22. [42 Prague] You cite 567 passing tests, yet there are zero browser or DOM tests and mobile was never tested on a real phone—how do you know the UI and QR scanner work?**
-Our 567 Vitest tests run in Node and cover the pure game engine, Zod schemas, privacy rules, retrieval and the Express API (`vitest.config.ts`). Mobile layout and contrast were checked in code and desktop browsers, not yet on physical phones (`README.md`). Before a pilot we would run the real-device smoke matrix in `docs/DEMO.md` on iOS and Android and add Playwright end-to-end tests for the core leader and QR flows.
+**22. [42 Prague] You cite 575 passing tests, yet there are zero browser or DOM tests and mobile was never tested on a real phone—how do you know the UI and QR scanner work?**
+Our 575 Vitest tests run in Node and cover the pure game engine, Zod schemas, privacy rules, retrieval and the Express API (`vitest.config.ts`). Mobile layout and contrast were checked in code and desktop browsers, not yet on physical phones (`README.md`). Before a pilot we would run the real-device smoke matrix in `docs/DEMO.md` on iOS and Android and add Playwright end-to-end tests for the core leader and QR flows.
 
 **23. [42 Prague] With keyword BM25 search and a 300-character one-sentence cap on English slides, doesn't the assistant give partial or broken answers—especially in Czech?**
 Sending one sentence (`MAX_EXCERPT_CHARS = 300`) trades depth for strict hackathon data compliance, so multi-step rules can give a partial answer, while always citing the exact slide to read more (`src/server/assistant.ts`, `src/server/llm.ts`). For Czech questions, Gemini translates the query into 2–6 English search terms first and replies in Czech. Without a key, mock mode falls back to a 26-stem Czech-to-English word list (`CS_HINTS` in `src/server/retrieval.ts`) and returns English excerpts.
