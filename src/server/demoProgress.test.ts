@@ -15,7 +15,7 @@ describe('buildDemoProgress', () => {
     expect(ProgressSchema.parse(progress)).toEqual(progress);
     expect(progress.levelResults).toMatchObject({ 'level-1': { passed: true }, 'level-2': { passed: true } });
     const state = journeyState(journey, progress);
-    expect(state.levels.map((l) => l.status)).toEqual(['passed', 'passed', 'open']);
+    expect(state.levels.map((l) => l.status)).toEqual(['passed', 'passed', 'open', 'locked']);
     expect(state.next).toBe('scenario-conflict-shift');
     expect(progress.completed).toHaveProperty('reflect-conflict');
     expect(progress.xp).toBeGreaterThan(0);
@@ -47,6 +47,16 @@ describe('buildDemoProgress', () => {
     expect(progress.completed).toHaveProperty('scenario-feedback-coach');
     expect(progress.completed).not.toHaveProperty(scenario.id);
     expect(progress.completed).not.toHaveProperty(meeting.id);
+  });
+
+  it('can stop at the HR meeting with Boot & Wasser done (make demo-reset)', () => {
+    const progress = buildDemoProgress(journey, 'user-demo', profile, 'meeting-hrbp', { now, alsoComplete: 'scenario-feedback-coach' });
+    expect(ProgressSchema.parse(progress)).toEqual(progress);
+    expect(journeyState(journey, progress).next).toBe('meeting-hrbp');
+    expect(progress.completed).toHaveProperty('scenario-conflict-shift');
+    expect(progress.completed).toHaveProperty('scenario-feedback-coach');
+    expect(progress.completed).not.toHaveProperty('meeting-hrbp');
+    expect(missionStatus(journey, progress, 'quiz-level-3-test')).toBe('locked');
   });
 
   it('rejects a mission that is not in the journey', () => {

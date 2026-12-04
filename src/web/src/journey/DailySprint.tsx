@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { todayMinutesAt } from '../../../engine/rules';
 import type { Mission, Progress } from '../../../shared/types';
 import { useT } from '../i18n';
-import type { SprintSession } from './sprint';
+import { sprintMinutes, type SprintSession } from './sprint';
 import './dailySprint.css';
 
 interface Props {
@@ -18,8 +18,8 @@ export function DailySprint({ tasks, progress, session, onContinue }: Props) {
   const minutes = todayMinutesAt(progress);
   const goal = progress.dailyGoalMinutes;
   const fraction = Math.min(1, minutes / goal);
-  const estimated = tasks.reduce((sum, task) => sum + task.estMinutes, 0);
-  const number = new Intl.NumberFormat(locale);
+  const estimated = sprintMinutes(tasks);
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }); // whole minutes, XP and days
   const goalProgress = t('sprint.goalProgress')
     .replace('{minutes}', number.format(minutes))
     .replace('{goal}', number.format(goal));
@@ -40,7 +40,6 @@ export function DailySprint({ tasks, progress, session, onContinue }: Props) {
         >
           <span aria-hidden="true">{goalProgress}</span>
         </div>
-        <p>{t('stats.streak').replace('{streak}', number.format(progress.streakDays))}</p>
       </div>
       <div className="sprint-plan">
         {session && session.pending.length === 0 && (
@@ -51,7 +50,7 @@ export function DailySprint({ tasks, progress, session, onContinue }: Props) {
         )}
         {tasks.length > 0 ? (
           <>
-            <p>{t('sprint.estimate').replace('{minutes}', number.format(estimated))}</p>
+            {estimated > 0 && <p>{t('sprint.estimate').replace('{minutes}', number.format(estimated))}</p>}
             <ol>
               {tasks.map((task) => <li key={task.id}>{l10n(task.title)}</li>)}
             </ol>

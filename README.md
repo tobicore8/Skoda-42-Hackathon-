@@ -10,9 +10,9 @@ New leaders get one guided journey instead of searching across systems and depar
 
 ## Tracks
 
-Example journeys we plan to ship. Another journey is one JSON file in `config/journeys/`.
+Two journeys ship today. Another journey is one JSON file in `config/journeys/`.
 
-- **First 90 days** (office and shop floor, `config/journeys/first-90-days.json`): 3 levels on role clarity and key contacts, vacation, overtime and appraisal, hiring, conflict and safety. Every mission type is used once or more. The Czech texts still need a check by a native speaker.
+- **First 90 days** (office and shop floor, `config/journeys/first-90-days.json`): 4 levels on role clarity and key contacts, vacation, overtime and appraisal, hiring, conflict and safety, and (level 4) goals, change and budget basics. Every mission type is used once or more. The Czech texts still need a check by a native speaker.
 - **Production leader** (shop floor, team lead: Meister or foreman): shift teams, working with the team coordinators, safety, and the Boot & Wasser scenario game.
 
 `config/journeys/sample.json` holds one mission of every type for development, including both mini-game variants. `config/journeys/production-leader.json` is the shop-floor journey (2 levels, synthetic content, EN and CS).
@@ -37,7 +37,7 @@ Every user has a personal QR code and a 6-digit code (button 'My QR code' in the
 | mentor (a leader) | Confirms mentor and peer meetings. Profile: experienced, office | `mentor` | `changeme` |
 | meister (a leader) | A new shop-floor team lead. Profile: first-time, production | `meister` | `changeme` |
 | demo (a leader) | First-time production leader. The seed completes the lessons before Boot & Wasser and First tough feedback, so Boot & Wasser and the HRBP meeting can be played live before the Level 3 test. ([docs/DEMO.md](docs/DEMO.md)) | `demo` | `changeme` |
-| dev (a leader) | Profile: first-time, office. Includes an in-app **All games: ON / OFF** switch in the header to unlock all published missions and games at runtime without restarting the server | `dev` | `changeme` |
+| dev (a leader) | Profile: first-time, office. Includes an in-app **All games: ON / OFF** switch in the header to unlock all published missions and games at runtime without restarting the server. Hidden from the HR and management dashboards, so it never shows up as a leader there | `dev` | `changeme` |
 
 These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Each role lands on its own home view after login. Leaders are not asked about themselves: HR sets each leader's profile (experience, work environment) in the HR dashboard's leader view, and the path shows only the missions for that profile. The test leaders get theirs from `make setup`.
 
@@ -63,6 +63,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Scenario 'The Leadership Dilemma' (pack `leadership-dilemma`): three days, three issues at once, pick what comes first, meters and lessons show the consequences. Level 3 test of 'First 90 days' (boss level), office leaders | Done | - |
 | Scenario 'Build Your Dream Team' (pack `dream-team`, topic Team development): pick 4 of 7 colleagues, balance skills, experience and personalities, delegate one task each (a stretch task with a mentor counts as development), debrief with feedback. Level 2 test of 'First 90 days' (boss level), every leader | Done | - |
 | Motion and feedback: press feedback on buttons, shake and red border on wrong input, success checks and a 'Mission complete' toast, views slide in the direction of navigation, skeletons and progress bars while loading. Ease-out, 90–450 ms, transform and opacity only, off under reduced motion | Done | - |
+| Optional mission ratings feed HR's lowest-rated missions and management's positive rating share | Done | #162 |
 | Scenario 'Spot the Hazard' (pack `safety-walk`): interactive flat-vector floorplan walk with 5 safety and compliance hazards (shop floor and office), visual fix states and takeaways. Level 1 test of 'First 90 days' and Level 1 of 'Production leader' | Done | #107 |
 | Scenario 'First tough feedback' (pack `feedback-coach`): practise a constructive handover conversation and see clarity and trust change with each choice | Done | #108 |
 | Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
@@ -74,7 +75,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Journey 'Production leader' (`config/journeys/production-leader.json`, pure JSON) | Done | #23 |
 | Personalization: HR sets each leader's profile (experience, environment; `PUT /api/hr/leaders/:id/profile`), which filters the path by `audience`. Leaders get no questions | Done | #19 |
 | Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
-| Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
+| Gemini client with timeout, model fallback and one-sentence limit, used by the assistant and Draft with AI | Done | #39 |
 | AI assistant with sources (Gemini, retrieval fallback) | Done | #21 |
 | Contract fields for sources, drafts and AI origin | Done | #40 |
 | AI mission builder: in the admin view pick a source sentence (or type a fact), Gemini drafts a quiz, article or action in EN and CS, HR reviews, publishes and saves. Without a key a plain draft is built from the sentence | Done | #41 |
@@ -141,8 +142,9 @@ make run
 - Showroom mode: set `APP_UNLOCK_ALL=true` in `.env` (or the shell) to unlock every published mission, including audience-specific content, later levels and final tests, for testing or a free-roam showroom. Alternatively, sign in as `dev` / `changeme` and use the **All games** switch in the header to toggle it at runtime. Draft and hidden missions stay unavailable, and meeting missions still require verification. Leave `APP_UNLOCK_ALL=false` for normal progression, personalization and the live demo route.
 - To try the feedback game directly in showroom mode, sign in as `leader`, open **First 90 days → Culture and values → First tough feedback**, and choose one phrase per step. In normal progression it follows the Level 3 meeting mission.
 - Test login: `leader` / `changeme`. All roles are listed under [Roles and test logins](#roles-and-test-logins).
-- Leaders land on a general journey when one is available. Its daily sprint shows up to three upcoming tasks, the daily goal and the streak. Start or continue the sprint to open the next task. Below it, the topic dashboard shows the ten leadership topics of the brief with progress; a topic lists its missions (locked ones still open in path order). **Show the whole path** switches to the level path. The journey list is available via Back.
+- Leaders land on a general journey when one is available. Its daily sprint shows up to three upcoming tasks, the daily goal and the streak. Start or continue the sprint to open the next task. Below it, the topic dashboard shows topics with missions for the leader's profile and their progress. Locked missions still open in path order. **Show the whole path** switches to the level path. The journey list is available via Back.
 - Demo route and release smoke checklist: [docs/DEMO.md](docs/DEMO.md).
+- Demo reset: `make demo-reset` (with the app stopped or running) deletes progress, meetings and events in `data/runtime/`, restores `config/journeys/` from git (admin edits are lost) and reseeds. The `demo` login then has the HRBP meeting as its next mission.
 
 Other commands:
 
@@ -178,10 +180,10 @@ TypeScript everywhere, one npm package.
 ```
 src/shared/     Data contract: types.ts and zod schemas.ts. Changes need lead approval.
 src/engine/     Game rules as pure functions, used by server and web: unlock state, XP, ranks, streak, badges.
-src/server/     Express API: login, journeys (admin create/replace), progress, events, notes, AI assistant. Auth with node:crypto (scrypt, signed tokens).
-src/web/        React + Vite app: login, start page, the journey path and the mission runner.
+src/server/     Express API: login, journeys (admin create/replace), progress, events, notes, meetings, HR and management dashboards, AI assistant and AI drafts. Auth with node:crypto (scrypt, signed tokens).
+src/web/        React + Vite app: login, journey path, mission runner, admin view, HR and management dashboards, assistant.
 src/modules/    Self-contained modules, e.g. the Boot & Wasser scenario game (`src/modules/boot-wasser`).
-config/         Journeys as JSON (committed, edited by the admin UI later), prompts.
+config/         Journeys as JSON (committed, edited by the admin UI), prompts.
 pipelines/      make ingest: data/raw/ -> data/processed/.
 scripts/        Seed script for test logins; GitHub issue creation script.
 data/           raw/ (Slack files), processed/ (generated), runtime/ (users, progress). All gitignored.
@@ -189,13 +191,13 @@ data/           raw/ (Slack files), processed/ (generated), runtime/ (users, pro
 
 Data flow: journeys are loaded from `config/journeys/*.json` and validated with the zod schema on every read. A journey that fails validation is skipped and logged, so one bad file cannot break the app. Users and progress are stored in `data/runtime/` (`users.json`, `progress.json`). The server checks the unlock rules before it saves a completion, so a locked mission cannot be completed.
 
-AI assistant (`POST /api/assistant`, signed in): search runs on our server over `data/processed/knowledge.json` (keyword ranking, no key needed). It picks the one best sentence of the material. With `LLM_API_KEY` set, Gemini gets only the question and that one sentence (organizer rule, enforced in `src/server/llm.ts`), and answers in English or Czech, labelled "AI answer" with its source. For a Czech question, or an English one whose words are not in the material, Gemini first turns the question alone into English search words. Without a key, or when Gemini is busy or slow, the app shows the best passage with its source. Questions are not stored or logged. Only when there is no answer, the server logs the normalized topic (lowercase, no stop words, at most 60 characters) as an `assistant_no_answer` event. 10 questions per minute per user. In a quiz, "Not sure? Ask the assistant" opens the same chat with the quiz question as context (never the answer options); it costs no XP and logs an `assistant_asked` event with the mission and question number only. The prompt is in `config/prompts/assistant.md`. After `make ingest` the server picks up the new knowledge base without a restart.
+AI assistant (`POST /api/assistant`, signed in): search runs on our server over `data/processed/knowledge.json` (keyword ranking, no key needed). It picks the one best sentence of the material. With `LLM_API_KEY` set, Gemini gets only the question and that one sentence (organizer rule, enforced in `src/server/llm.ts`), and answers in English or Czech, labelled "AI answer" with its source. For a Czech question, or an English one whose words are not in the material, Gemini first turns the question alone into English search words. Without a key, or when Gemini is busy or slow, the app shows a short passage with its source when the match is strong enough. Longer questions can match on two distinct terms. Questions are not stored or logged. Only when there is no answer, the server logs the normalized topic (lowercase, no stop words, at most 60 characters) as an `assistant_no_answer` event. 10 questions per minute per user. In a quiz, "Not sure? Ask the assistant" opens the same chat with the quiz question as context (never the answer options); it costs no XP and logs an `assistant_asked` event with the mission and question number only. The prompt is in `config/prompts/assistant.md`. After `make ingest` the server picks up the new knowledge base without a restart.
 
 Admin API (role `admin`): `POST /api/journeys` creates a journey, `PUT /api/journeys/:id` replaces one. Both validate with the zod schema and answer 400 with a readable `message` on errors. Writes are atomic (temp file + rename) and keep the previous version as `config/journeys/<id>.json.bak` (gitignored). Journeys saved this way change committed files: commit them if you want to keep them. A save is also refused when a level's final test has no published, visible mission, because leaders could never pass that level. Journey ids are lowercase letters, digits and dashes, at most 64 characters.
 
 Reading journeys (`GET /api/journeys`, `GET /api/journeys/:id`) needs a login. Only `admin` and `hr` receive drafts and hidden missions; for everyone else they are removed from the journey, so draft quiz answers never reach a leader.
 
-Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics grouped with count and last asked date, shown only when at least 2 different people asked (no user ids). A topic is a short free-text phrase, so HR may still see a name if 2 people typed the same one. HR and admin see them in a "Missing topics" panel on the home page; `make setup` seeds a few for the demo. Plug-in points: the HR dashboard (#35) can render `MissingTopicsPanel` (`src/web/src/hr/`), and the AI mission builder (#41) passes `onCreate(topic)` to it, which shows a "Create mission" button per topic with the topic to prefill. Until #41 is merged the button is hidden.
+Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics grouped with count and last asked date, shown only when at least 2 different people asked (no user ids). A topic is a short free-text phrase, so HR may still see a name if 2 people typed the same one. HR and admin see them in a "Missing topics" panel on the home page; `make setup` seeds a few for the demo. **Create mission** opens **Draft with AI** with the topic prefilled. Rewrite it as a verified fact without personal information, then generate a draft. HR can review the draft in the current session. Admins can save it to a journey as a draft and publish it separately.
 
 ## Team workflow
 

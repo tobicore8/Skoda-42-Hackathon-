@@ -1,5 +1,5 @@
 // AI mission builder (#41): pick one source sentence (or type a fact), get a draft mission in EN and CS.
-// The draft is added to the journey being edited; nothing is saved until HR reviews it and clicks Save.
+// The caller receives a draft for review. Generating it never saves or publishes a mission.
 import { useEffect, useState } from 'react';
 import type { Mission } from '../../../shared/types';
 import { draftMission, fetchSources, type DraftSource } from '../api';
@@ -22,30 +22,35 @@ export function defaultSentenceIndex(sentences: string[]): number {
   return long >= 0 ? long : 0;
 }
 
-export function AiDraftPanel({ onDraft }: { onDraft: (mission: Mission) => void }) {
+export function AiDraftPanel({ onDraft, initialFact }: { onDraft: (mission: Mission) => void; initialFact?: string }) {
   const { t } = useT();
+  const fromTopic = initialFact !== undefined;
   const [sources, setSources] = useState<DraftSource[] | null>(null);
   const [sourceId, setSourceId] = useState('');
   const [sentence, setSentence] = useState(0);
-  const [fact, setFact] = useState('');
+  const [fact, setFact] = useState(initialFact ?? '');
   const [type, setType] = useState<DraftType>('quiz');
   const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'invalid' | 'limited'>('idle');
 
   useEffect(() => {
+    if (fromTopic) return;
     fetchSources().then((list) => {
       setSources(list);
       setSourceId(list[0]?.id ?? '');
       setSentence(defaultSentenceIndex(list[0]?.sentences ?? []));
     }).catch(() => setState('failed'));
-  }, []);
+  }, [fromTopic]);
 
   const source = sources?.find((s) => s.id === sourceId);
-  const useFact = fact.trim().length > 0;
+  const trimmedFact = fact.trim();
+  const useFact = trimmedFact.length > 0;
+  const canDraftFact = trimmedFact.length >= 10 && (!fromTopic || trimmedFact !== initialFact.trim());
 
   async function draft() {
     setState('busy');
     try {
-      onDraft(await draftMission({ sourceId, type, ...(useFact ? { fact: fact.trim() } : { sentenceIndex: sentence }) }));
+      const input = useFact ? { fact: trimmedFact } : { sentenceIndex: sentence };
+      onDraft(await draftMission({ ...(source ? { sourceId } : {}), type, ...input }));
       setFact('');
       setState('idle');
     } catch (error) {
@@ -75,15 +80,19 @@ export function AiDraftPanel({ onDraft }: { onDraft: (mission: Mission) => void 
               {source.sentences.map((s, i) => <option key={i} value={i}>{s.length > 90 ? `${s.slice(0, 90)}…` : s}</option>)}
             </select>
           </label>
-          <label className="line">{t('admin.aiFact')}
-            <textarea rows={2} maxLength={300} aria-describedby="ai-fact-hint" value={fact} onChange={(e) => setFact(e.target.value)} />
+        </>
+      )}
+      {(fromTopic || source) && (
+        <>
+          <label className="line">{t(fromTopic ? 'admin.aiTopicFact' : 'admin.aiFact')}
+            <textarea autoFocus={fromTopic} rows={2} maxLength={300} aria-describedby="ai-fact-hint" value={fact} onChange={(e) => setFact(e.target.value)} />
           </label>
-          <p id="ai-fact-hint" className="muted">{t('admin.aiFactHint')}</p>
+          <p id="ai-fact-hint" className="muted">{t(fromTopic ? 'admin.aiTopicHint' : 'admin.aiFactHint')}</p>
           <div className="row">
             <select aria-label={t('admin.type')} value={type} onChange={(e) => setType(e.target.value as DraftType)}>
               {DRAFT_TYPES.map((d) => <option key={d} value={d}>{t(`admin.aiType.${d}`)}</option>)}
             </select>
-            <button type="button" className="button small" disabled={state === 'busy' || (useFact && fact.trim().length < 10)} onClick={draft}>
+            <button type="button" className="button small" disabled={state === 'busy' || ((fromTopic || useFact) && !canDraftFact)} onClick={draft}>
               {t(state === 'busy' ? 'admin.aiDrafting' : 'admin.aiDraft')}
             </button>
           </div>

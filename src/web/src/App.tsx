@@ -108,11 +108,12 @@ function Home({ user, onUserChange, onLogout }: { user: SessionUser; onUserChang
   const { t } = useT();
   const home = roleHome(user.role);
   const [adminOpen, setAdminOpen] = useState(home === 'admin');
+  const [draftTopic, setDraftTopic] = useState<string | null>(null);
   const [openJourney, setOpenJourney] = useState<string | null>(null);
   const [hrOpen, setHrOpen] = useState(false);
   const [choosingJourney, setChoosingJourney] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
-  const isHrCockpit = home === 'hr-dashboard' || (home === 'admin' && !adminOpen && hrOpen);
+  const isHrCockpit = draftTopic === null && (home === 'hr-dashboard' || home === 'admin' && !adminOpen && hrOpen);
   const [togglingUnlock, setTogglingUnlock] = useState(false);
 
   async function toggleUnlockAll() {
@@ -135,7 +136,7 @@ function Home({ user, onUserChange, onLogout }: { user: SessionUser; onUserChang
             <strong>{t('app.name')}</strong>
           </span>
           <div className="header-user">
-            <span>{user.displayName} <span className="role-badge">{t(`role.${user.role}`)}</span></span>
+            <span><span className="header-name">{user.displayName}</span> <span className="role-badge">{t(`role.${user.role}`)}</span></span>
             {user.canUnlockAll && (
               <button
                 type="button"
@@ -162,7 +163,14 @@ function Home({ user, onUserChange, onLogout }: { user: SessionUser; onUserChang
           ? <JourneyScreen journeyId={openJourney} unlockAll={Boolean(user.unlockAll)} onBack={() => { setOpenJourney(null); setChoosingJourney(true); }} />
           : <LeaderHome onOpen={setOpenJourney} autoOpen={!choosingJourney} />
       )}
-      {home === 'hr-dashboard' && (
+      {draftTopic !== null && !codeOpen && (
+        <div className="page">
+          <main id="main" className="card wide path-card">
+            <AdminPage initialFact={draftTopic} draftOnly={home === 'hr-dashboard'} onBack={() => setDraftTopic(null)} />
+          </main>
+        </div>
+      )}
+      {home === 'hr-dashboard' && draftTopic === null && (
         <HrScreen
           user={user}
           codeOpen={codeOpen}
@@ -170,11 +178,11 @@ function Home({ user, onUserChange, onLogout }: { user: SessionUser; onUserChang
           onCloseCode={() => setCodeOpen(false)}
           onLogout={onLogout}
         >
-          <MissingTopicsPanel />
+          <MissingTopicsPanel onCreate={setDraftTopic} />
         </HrScreen>
       )}
       {!codeOpen && home === 'management-dashboard' && <main id="main" className="mgmt-page"><ManagementDashboard /></main>}
-      {home === 'admin' && (
+      {home === 'admin' && draftTopic === null && (
         !codeOpen && adminOpen
           ? <div className="page"><main id="main" className="card wide path-card"><AdminPage onBack={() => setAdminOpen(false)} /></main></div>
           : hrOpen
@@ -187,10 +195,10 @@ function Home({ user, onUserChange, onLogout }: { user: SessionUser; onUserChang
                 onLogout={onLogout}
                 onBack={() => { setCodeOpen(false); setHrOpen(false); }}
               >
-                <MissingTopicsPanel />
+                <MissingTopicsPanel onCreate={setDraftTopic} />
               </HrScreen>
             )
-            : !codeOpen && <AdminHome onOpen={() => setAdminOpen(true)} onOpenHr={() => setHrOpen(true)} />
+            : !codeOpen && <AdminHome onOpen={() => setAdminOpen(true)} onOpenHr={() => setHrOpen(true)} onCreate={setDraftTopic} />
       )}
     </div>
   );
@@ -277,7 +285,7 @@ function HrScreen({
   );
 }
 
-function AdminHome({ onOpen, onOpenHr }: { onOpen: () => void; onOpenHr: () => void }) {
+function AdminHome({ onOpen, onOpenHr, onCreate }: { onOpen: () => void; onOpenHr: () => void; onCreate: (topic: string) => void }) {
   const { t } = useT();
   return (
     <div className="page">
@@ -285,7 +293,7 @@ function AdminHome({ onOpen, onOpenHr }: { onOpen: () => void; onOpenHr: () => v
         <h1 className="page-title"><span>{t('admin.title')}</span> <span className="h1-sub">{t('app.name')}</span></h1>
         <button type="button" className="button" onClick={onOpen}>{t('home.admin')}</button>{' '}
         <button type="button" className="button" onClick={onOpenHr}>{t('home.hr')}</button>
-        <MissingTopicsPanel />
+        <MissingTopicsPanel onCreate={onCreate} />
       </main>
     </div>
   );

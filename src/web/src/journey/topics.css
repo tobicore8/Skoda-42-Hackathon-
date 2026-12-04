@@ -13,7 +13,6 @@
 }
 .topic-card:hover { box-shadow: var(--shadow-hover); }
 .topic-card:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
-.topic-card.empty .topic-meta { font-style: italic; }
 .icon-badge {
   flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
   background: var(--color-electric); color: var(--color-emerald); font-size: 1.4rem; font-weight: 700;

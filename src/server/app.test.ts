@@ -412,6 +412,20 @@ describe('admin journey API', () => {
       expect((await post(token, { ...event, payload: { ...payload, question: 'typed text' } })).status).toBe(400);
     });
 
+    it('records one rating for a completed mission even when feedback is submitted twice', async () => {
+      const { token, user } = await (await login('leader5', 'pw')).json();
+      const missionId = 'article-welcome';
+      const journeyId = 'sample';
+      const event = { type: 'rating', missionId, payload: { journeyId, rating: -1 } };
+      expect((await post(token, event)).status).toBe(409);
+      expect((await send('POST', '/api/progress/complete', { journeyId, missionId, seconds: 15 }, token)).status).toBe(200);
+      expect((await post(token, event)).status).toBe(201);
+      expect((await post(token, { ...event, payload: { journeyId, rating: 1 } })).status).toBe(200);
+
+      const ratings = readEvents(eventsFile).filter((entry) => entry.type === 'rating' && entry.userId === user.id);
+      expect(ratings).toEqual([expect.objectContaining({ missionId, payload: { journeyId, rating: -1 } })]);
+    });
+
     it('rejects events the client may not send, bad ratings, wrong roles and missing tokens', async () => {
       const { token } = await (await login('leader', 'pw')).json();
       expect((await post(token, { type: 'level_passed', levelId: 'x' })).status).toBe(400);
@@ -665,6 +679,7 @@ describe('AI mission builder API', () => {
     expect(readFileSync(join(journeysDir, 'sample.json'), 'utf8')).toBe(before);
     expect((await draft('leader', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'quiz' })).status).toBe(403);
     expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 9, type: 'quiz' })).status).toBe(404);
+    expect((await draft('admin', { sentenceIndex: 0, type: 'quiz' })).status).toBe(400);
     expect((await draft('admin', { sourceId: 'nope', sentenceIndex: 0, type: 'quiz' })).status).toBe(404);
     expect((await draft('admin', { sourceId: 'vacation/slide-2', type: 'quiz' })).status).toBe(400);
     expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 0, fact: 'Leaders meet their HRBP.', type: 'quiz' })).status).toBe(400);
@@ -675,6 +690,18 @@ describe('AI mission builder API', () => {
     const fact = (f: string) => draft('hr', { sourceId: 'vacation/slide-2', fact: f, type: 'article' });
     expect((await fact('Leaders meet their HRBP in week one.')).status).toBe(200);
     expect((await fact('Leaders meet their HRBP in week one. They also meet a mentor.')).status).toBe(400);
+  });
+
+  it.each(['admin', 'hr'])('lets %s draft a verified fact without citing an unrelated source', async (role) => {
+    const file = join(journeysDir, 'sample.json');
+    const before = readFileSync(file, 'utf8');
+    const fact = 'Synthetic team leaders meet their mentor in the first week.';
+    const res = await draft(role, { fact, type: 'article' });
+    expect(res.status).toBe(200);
+    const mission = await res.json();
+    expect(mission).toMatchObject({ type: 'article', status: 'draft', origin: 'ai', config: { body: { en: fact } } });
+    expect(mission.sources).toBeUndefined();
+    expect(readFileSync(file, 'utf8')).toBe(before);
   });
 
   it('limits drafts per user', async () => {
@@ -698,7 +725,7 @@ describe('HR dashboard API', () => {
     const res = await get('/api/hr/overview?journeyId=sample', 'hr');
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.leaders.map((l: { id: string }) => l.id).sort()).toEqual(['user-demo', 'user-dev', 'user-leader', 'user-leader-2', 'user-leader-3', 'user-leader-4', 'user-leader-5', 'user-leader-6', 'user-meister', 'user-mentor']);
+    expect(body.leaders.map((l: { id: string }) => l.id).sort()).toEqual(['user-demo', 'user-leader', 'user-leader-2', 'user-leader-3', 'user-leader-4', 'user-leader-5', 'user-leader-6', 'user-meister', 'user-mentor']);
     expect((await (await get('/api/hr/overview', 'admin')).json()).journeyId).toEqual(expect.any(String)); // default journey
     expect((await get('/api/hr/overview?journeyId=sample', 'leader')).status).toBe(403);
     expect((await get('/api/hr/overview?journeyId=sample', 'manager')).status).toBe(403);

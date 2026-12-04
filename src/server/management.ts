@@ -80,7 +80,8 @@ function kpis(journey: Journey, group: Group, now: number): Kpis {
 
   const passedTests = group.events.filter((e) => e.type === 'level_passed').length;
   const failedTests = group.events.filter((e) => e.type === 'level_failed').length;
-  const ratings = group.events.filter((e) => e.type === 'rating').map((e) => e.payload?.rating);
+  const ratings = group.events.filter((e) => e.type === 'rating'
+    && (e.payload?.journeyId === undefined || e.payload.journeyId === journey.id)).map((e) => e.payload?.rating);
   const up = ratings.filter((r) => r === 1).length;
 
   return {
@@ -97,7 +98,7 @@ function kpis(journey: Journey, group: Group, now: number): Kpis {
 export function buildManagement(
   journey: Journey, users: StoredUser[], progress: Progress[], events: AppEvent[], now = Date.now(),
 ): Management {
-  const leaders = users.filter((u) => u.role === 'leader' && u.unit);
+  const leaders = users.filter((u) => u.role === 'leader' && u.unit && !u.canUnlockAll);
   const progressByUser = new Map(progress.filter((p) => p.journeyId === journey.id).map((p) => [p.userId, p]));
 
   // Units with at least K leaders stand alone; the rest are merged.

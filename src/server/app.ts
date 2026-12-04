@@ -55,7 +55,11 @@ const CompleteBody = z.object({
 
 /** Events a signed-in user may report themselves. The server writes login and mission_completed on its own. */
 const CLIENT_EVENTS = ['mission_started', 'rating', 'assistant_asked'] as const;
-const RatingPayload = z.object({ rating: z.union([z.literal(1), z.literal(-1)]), comment: z.string().max(500).optional() });
+const RatingPayload = z.object({
+  rating: z.union([z.literal(1), z.literal(-1)]),
+  journeyId: z.string().min(1).optional(),
+  comment: z.string().max(500).optional(),
+});
 const EventBody = z.object({
   type: z.enum(CLIENT_EVENTS),
   missionId: z.string().min(1).optional(),
@@ -94,12 +98,13 @@ export const requireAuth = (secret: string, ...roles: Role[]) =>
   };
 
 const DraftBody = z.object({
-  sourceId: z.string().min(1),
+  sourceId: z.string().min(1).optional(),
   type: z.enum(DRAFT_TYPES),
   sentenceIndex: z.number().int().min(0).optional(),
   // A typed fact may be pasted organizer text, so it gets the same one-sentence limit as an excerpt.
   fact: z.string().trim().min(10).max(300).refine((f) => oneSentence(f) === f, 'The fact must be one sentence.').optional(),
-}).refine((b) => (b.sentenceIndex === undefined) !== (b.fact === undefined), 'Give sentenceIndex or fact, not both.');
+}).refine((b) => (b.sentenceIndex === undefined) !== (b.fact === undefined), 'Give sentenceIndex or fact, not both.')
+  .refine((b) => b.sentenceIndex === undefined || b.sourceId !== undefined, 'A source is required for a sentence.');
 
 const MAX_NOTE_CHARS = 5000;
 const ACTION_NOTE_MIN_CHARS = 10;
@@ -296,8 +301,25 @@ export function createApp({
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     const event = { ...body.data, userId: req.auth!.sub, at: new Date().toISOString() };
     const checked = AppEventSchema.safeParse(event);
-    const payloadOk = event.type !== 'rating' || RatingPayload.safeParse(event.payload).success;
-    if (!checked.success || !payloadOk) return void res.status(400).json({ error: 'invalid_event' });
+    if (!checked.success) return void res.status(400).json({ error: 'invalid_event' });
+    if (event.type === 'rating') {
+      const payload = RatingPayload.safeParse(event.payload);
+      if (!payload.success) return void res.status(400).json({ error: 'invalid_event' });
+      const { journeyId } = payload.data;
+      if (journeyId !== undefined) {
+        const { missionId, userId } = event;
+        const journey = readJourney(journeysDir, journeyId);
+        if (!missionId || !journey?.missions.some((mission) => mission.id === missionId)) {
+          return void res.status(404).json({ error: 'not_found' });
+        }
+        const alreadyRated = readEvents(eventsFile).some((entry) => entry.type === 'rating'
+          && entry.userId === userId && entry.missionId === missionId && entry.payload?.journeyId === journeyId);
+        if (alreadyRated) return void res.json({ ok: true });
+        if (!Object.hasOwn(progressOf(userId, journeyId).completed, missionId)) {
+          return void res.status(409).json({ error: 'mission_not_completed' });
+        }
+      }
+    }
     appendEvent(eventsFile, checked.data);
     res.status(201).json({ ok: true });
   });
@@ -314,7 +336,11 @@ export function createApp({
     const unit = typeof req.query.unit === 'string' && req.query.unit ? req.query.unit : undefined;
     res.json(hrOverview({
       journey, unit, now: new Date(),
-      users: readUsers(usersFile).map((u) => (u.profile ? { ...toPublicUser(u), profile: u.profile } : toPublicUser(u))),
+      users: readUsers(usersFile).map((u) => ({
+        ...toPublicUser(u),
+        ...(u.profile ? { profile: u.profile } : {}),
+        ...(u.canUnlockAll ? { canUnlockAll: true } : {}),
+      })),
       progress: readAllProgress(progressFile), events: readEvents(eventsFile),
     }));
   });
@@ -415,8 +441,11 @@ export function createApp({
   app.post('/api/admin/drafts', auth('admin', 'hr'), async (req: AuthedRequest, res) => {
     const body = DraftBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', message: z.prettifyError(body.error) });
-    const chunk = knowledgeIndex().chunks.find((c) => c.id === body.data.sourceId);
-    if (!chunk || (body.data.sentenceIndex ?? -1) >= chunk.sentences.length) return void res.status(404).json({ error: 'not_found' });
+    const { sourceId, sentenceIndex } = body.data;
+    const chunk = sourceId === undefined ? undefined : knowledgeIndex().chunks.find((c) => c.id === sourceId);
+    if (sourceId !== undefined && (!chunk || (sentenceIndex ?? -1) >= chunk.sentences.length)) {
+      return void res.status(404).json({ error: 'not_found' });
+    }
     if (!draftLimiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
     res.json(await buildDraft({ chunk, ...body.data }, assistant.llm, builderPrompt));
   });

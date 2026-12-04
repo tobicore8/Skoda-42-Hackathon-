@@ -6,6 +6,11 @@ export interface AmbientDotFieldProps {
   /** Container element whose pointer events drive subtle dot proximity illumination. */
   containerRef?: RefObject<HTMLElement | null>;
   className?: string;
+  /**
+   * Page mode: a viewport-high sticky canvas behind the whole content area. It draws only the lit dots,
+   * aligned to the static CSS dot grid of `.hr-cockpit`, so the resting dots are not drawn twice.
+   */
+  page?: boolean;
 }
 
 const GRID_SPACING = 20;
@@ -21,7 +26,7 @@ const MAX_NUDGE_PX = 1.8;
  * Renders a crisp high-DPI emerald dot grid that gently responds to pointer proximity.
  * Draws once statically under prefers-reduced-motion and pauses its rAF loop when idle.
  */
-export function AmbientDotField({ containerRef, className }: AmbientDotFieldProps) {
+export function AmbientDotField({ containerRef, className, page = false }: AmbientDotFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -52,10 +57,21 @@ export function AmbientDotField({ containerRef, className }: AmbientDotFieldProp
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
-      const offsetX = GRID_SPACING / 2;
-      const offsetY = GRID_SPACING / 2;
+      let offsetX = GRID_SPACING / 2;
+      let offsetY = GRID_SPACING / 2;
+      if (page) {
+        // Follow the CSS grid (background of .hr-cockpit, dots at 10 + 20n px from its corner).
+        const grid = canvas.closest('.hr-cockpit')?.getBoundingClientRect();
+        const own = canvas.getBoundingClientRect();
+        const mod = (v: number) => ((v % GRID_SPACING) + GRID_SPACING) % GRID_SPACING;
+        if (grid) {
+          offsetX = mod(grid.left - own.left + GRID_SPACING / 2);
+          offsetY = mod(grid.top - own.top + GRID_SPACING / 2);
+        }
+      }
       const hasInteractiveGlow = !reducedMotion && strength > 0.002;
 
+      if (page && !hasInteractiveGlow) return;
       if (!hasInteractiveGlow) {
         ctx.fillStyle = `rgba(14, 58, 47, ${BASE_ALPHA})`;
         ctx.beginPath();
@@ -99,6 +115,7 @@ export function AmbientDotField({ containerRef, className }: AmbientDotFieldProp
               continue;
             }
           }
+          if (page) continue;
           ctx.moveTo(x + BASE_RADIUS, y);
           ctx.arc(x, y, BASE_RADIUS, 0, Math.PI * 2);
         }
@@ -117,7 +134,7 @@ export function AmbientDotField({ containerRef, className }: AmbientDotFieldProp
     const resize = () => {
       const rect = host.getBoundingClientRect();
       width = Math.max(0, Math.floor(rect.width));
-      height = Math.max(0, Math.floor(rect.height));
+      height = Math.max(0, Math.floor(page ? Math.min(rect.height, window.innerHeight) : rect.height));
       dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       const pixelW = Math.max(1, Math.round(width * dpr));
@@ -177,7 +194,7 @@ export function AmbientDotField({ containerRef, className }: AmbientDotFieldProp
 
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
-      const rect = host.getBoundingClientRect();
+      const rect = (page ? canvas : host).getBoundingClientRect();
       const nextX = event.clientX - rect.left;
       const nextY = event.clientY - rect.top;
       if (!pointerActive && strength < 0.01) {
@@ -195,9 +212,12 @@ export function AmbientDotField({ containerRef, className }: AmbientDotFieldProp
       scheduleFrame();
     };
 
+    // Page mode: the grid moves under the sticky canvas while scrolling, so redraw the glow.
+    const onScroll = () => { if (strength > 0.002) draw(); };
     if (!reducedMotion) {
       host.addEventListener('pointermove', onPointerMove, { passive: true });
       host.addEventListener('pointerleave', onPointerLeave, { passive: true });
+      if (page) window.addEventListener('scroll', onScroll, { passive: true, capture: true });
     }
 
     return () => {
@@ -212,16 +232,27 @@ export function AmbientDotField({ containerRef, className }: AmbientDotFieldProp
       if (!reducedMotion) {
         host.removeEventListener('pointermove', onPointerMove);
         host.removeEventListener('pointerleave', onPointerLeave);
+        if (page) window.removeEventListener('scroll', onScroll, { capture: true });
       }
     };
-  }, [containerRef, reducedMotion]);
+  }, [containerRef, reducedMotion, page]);
 
   return (
     <canvas
       ref={canvasRef}
       className={className}
       aria-hidden="true"
-      style={{
+      style={page ? {
+        // Sticky and viewport-high: it stays in view while the content scrolls, behind the cards (z -1 in an isolated main).
+        position: 'sticky',
+        top: 0,
+        width: '100%',
+        height: '100vh',
+        marginBottom: '-100vh',
+        pointerEvents: 'none',
+        zIndex: -1,
+        display: 'block',
+      } : {
         position: 'absolute',
         inset: 0,
         width: '100%',

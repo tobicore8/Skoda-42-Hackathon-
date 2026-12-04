@@ -1,4 +1,5 @@
 import type { JourneyState } from '../../../engine/unlock';
+import { UNTIMED_MISSION_TYPES } from '../../../shared/schemas';
 import type { Journey, Mission } from '../../../shared/types';
 
 const MAX_TASKS = 3;
@@ -7,6 +8,11 @@ export interface SprintSession {
   pending: readonly Mission[];
   xp: number;
 }
+
+/** In-app minutes of a sprint. Meetings and real-life actions happen outside the app, so they do not count. */
+export const sprintMinutes = (tasks: readonly Mission[]) =>
+  tasks.filter((task) => !(UNTIMED_MISSION_TYPES as readonly string[]).includes(task.type))
+    .reduce((sum, task) => sum + task.estMinutes, 0);
 
 export function planSprint(journey: Journey, state: JourneyState): Mission[] {
   const missions = new Map(journey.missions.map((mission) => [mission.id, mission]));
