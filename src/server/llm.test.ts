@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { generateJson, generateText, llmConfigFromEnv, llmEnabled, MAX_EXCERPT_CHARS, oneSentence, type LlmConfig, type LlmLog } from './llm';
+import { generateJson, generateText, llmConfigFromEnv, llmEnabled, MAX_EXCERPT_CHARS, MAX_MATERIAL_CHARS, oneSentence, type LlmConfig, type LlmLog } from './llm';
 
 type Call = { url: string; headers: Record<string, string>; body: Record<string, unknown> };
 
@@ -85,10 +85,17 @@ describe('generateText', () => {
     expect(f.calls[0].body.input).toBe('Q?\n\nSource sentence: "Plan vacation in January."');
   });
 
-  it('refuses an excerpt longer than one sentence before any network call', async () => {
+  it('adds passages of material numbered, so the model can cite them', async () => {
     const f = fakeFetch([answer('ok')]);
-    await expect(generateText({ system: 's', prompt: 'p', excerpt: 'One. Two.' }, config(f.fn))).rejects.toThrow(/one sentence/);
-    await expect(generateText({ system: 's', prompt: 'p', excerpt: 'x'.repeat(MAX_EXCERPT_CHARS + 1) }, config(f.fn))).rejects.toThrow(/one sentence/);
+    await generateText({ system: 's', prompt: 'Q?', material: ['Plan vacation in January. Approve it by March.', 'Talk to HR.'] }, config(f.fn));
+    expect(f.calls[0].body.input).toBe('Q?\n\nSource passages:\n[1] Plan vacation in January. Approve it by March.\n[2] Talk to HR.');
+  });
+
+  it('refuses more material than the cap before any network call', async () => {
+    const f = fakeFetch([answer('ok')]);
+    const half = 'x'.repeat(MAX_MATERIAL_CHARS / 2 + 1);
+    await expect(generateText({ system: 's', prompt: 'p', material: [half, half] }, config(f.fn))).rejects.toThrow(/at most/);
+    await expect(generateText({ system: 's', prompt: 'p', excerpt: 'x'.repeat(MAX_MATERIAL_CHARS + 1) }, config(f.fn))).rejects.toThrow(/at most/);
     expect(f.calls).toHaveLength(0);
   });
 

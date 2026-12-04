@@ -1,5 +1,5 @@
 // AI mission builder (#41): turns one source sentence (or a fact HR typed) into a draft mission in EN and CS.
-// Gemini gets one sentence of organizer material at most (KICKOFF section 7). Without a key, or when Gemini
+// By design a draft is built around one picked sentence (one fact per mission). Without a key, or when Gemini
 // fails, a deterministic draft is built from the sentence itself. Drafts never go live without HR.
 import { z } from 'zod';
 import type { KnowledgeChunk } from '../../pipelines/knowledge';

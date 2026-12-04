@@ -7,6 +7,7 @@ import { Illustration } from '../components/Illustration';
 import { Typing } from '../components/Motion';
 import { useT, type MessageKey } from '../i18n';
 import { askBody } from './askBody';
+import { assistantScreen } from './screen';
 import { SourceList } from '../runner/SourceList';
 
 interface Props {
@@ -36,7 +37,7 @@ export function AssistantChat({ starterPrompts = [], context, onAnswered }: Prop
     setLoading(true);
     setError(null);
     try {
-      const result = await askAssistant(askBody(text, locale, context));
+      const result = await askAssistant(askBody(text, locale, context, assistantScreen()));
       setAnswer(result);
       onAnswered?.(result);
     } catch (err) {
@@ -76,6 +77,7 @@ export function AssistantChat({ starterPrompts = [], context, onAnswered }: Prop
           </div>
           {answer.mode === 'none' && <Illustration name="empty-answer" className="illustration illustration-empty" />}
           {answer.answer && <p className="answer-text">{answer.answer}</p>}
+          {answer.fromScreen && <p className="small muted">{t('assistant.fromScreen')}</p>}
           {answer.mode === 'retrieval' && locale === 'cs' && <p className="muted small">{t('assistant.englishSource')}</p>}
           <SourceList ids={answer.sources.map((s) => s.id)} />
           {answer.related.length > 0 && (

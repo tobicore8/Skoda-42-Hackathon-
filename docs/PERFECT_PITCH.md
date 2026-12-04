@@ -103,7 +103,7 @@ Never apologize. Say the line and move on.
 The whole team stands up. Speaker 2 takes technical questions, speaker 1 the rest. Short, honest, not defensive. Tracked in #149.
 
 - **Privacy and GDPR:** synthetic data only, no real people. Reflections stay private to the leader. Managers see only aggregates. The app never sends names, ids, progress or events to Gemini (user-typed text is not scrubbed yet; see [QA.md](QA.md) question 17).
-- **One-sentence Gemini rule:** at most one sentence of organizer material per request, enforced and tested in code (`src/server/llm.ts`). The knowledge base stays on our server.
+- **Gemini data rule:** only the question, our own mission text and up to 3 matching passages (capped, tested in `src/server/llm.ts`); no names, ids or progress. The organizers lifted their earlier one-sentence limit on 4 Dec. The knowledge base stays on our server.
 - **Mock mode without a key:** the app still runs without a key, with simpler results. The assistant returns sourced English excerpts from local search, and Draft with AI builds plain draft templates (Czech fields marked `[K překladu]`). That is how the README runs it.
 - **Boot & Wasser:** the scenario engine existed before the event; the organizers confirmed this is allowed. The platform around it, Spot the Hazard, the QR meeting and the AI builder were built here.
 - **Production readiness:** JSON storage becomes a database, demo logins become Škoda SSO, Gemini becomes your own model behind the same interface. Journeys are JSON, so a new journey needs no code.

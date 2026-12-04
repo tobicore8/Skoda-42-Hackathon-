@@ -247,9 +247,9 @@ We use Google Gemini through its API for every AI feature, on a paid Pro plan, w
 
 **Reliability.** `src/server/llm.ts` (#39) uses the Interactions API (`POST /v1beta/interactions`, `store: false`, so Google keeps no history). `generateContent` gave only empty 404s for this key. `LLM_MODEL` is a list tried in order: on 3 Dec `gemini-3.8-flash` was often busy (503) and `gemini-3.5-flash-lite` answered in about 1 s. 15 s timeout per model, then the caller's fallback. The demo must never depend on a live answer. `npm run llm:check` tests the key.
 
-**What may be sent to Gemini (organizer decision, 3 Dec).** At most **one sentence** of the organizer material per request. Never whole documents, slides or chunks. The user's question and our own team-written text are fine. #39 enforces this in code: organizer text goes in a separate `excerpt` field, cut to one sentence. Never send user names, ids, reflections, progress or events. Retrieval and the knowledge base stay on our server.
+**What may be sent to Gemini.** On 3 Dec the organizers allowed at most one sentence of the organizer material per request; on 4 Dec they lifted that limit. The assistant now sends the best matching passages (3 at most, capped at 6,000 characters per request in `src/server/llm.ts`), never whole documents. The user's question and our own team-written text (including the mission on screen) are fine. Draft with AI still works from one picked sentence, by design. Never send user names, ids, reflections, progress or events. Retrieval and the knowledge base stay on our server.
 
-**Rules for prompts** (`config/prompts/`): answer only from the given sentence, never invent a policy, say "I don't know, ask your HRBP" when no chunk fits, write in our own words. AI answers and drafts are labelled as AI. Nothing an AI drafts goes live without HR (#41).
+**Rules for prompts** (`config/prompts/`): answer only from the given passages and screen text, never invent a policy, say "I don't know, ask your HRBP" when no chunk fits, write in our own words. AI answers and drafts are labelled as AI. Nothing an AI drafts goes live without HR (#41).
 
 Raw organizer text must not end up in committed files, screenshots in the pitch, or the README.
 

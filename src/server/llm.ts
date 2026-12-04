@@ -3,13 +3,16 @@
 // only callGemini() knows about Gemini, the rest of the app sees generateText() and generateJson().
 //
 // Rules (docs/KICKOFF.md section 7):
-// - At most ONE SENTENCE of organizer material per request. It goes in `excerpt` and is checked here.
+// - Organizer material goes in `excerpt` or `material`, at most MAX_MATERIAL_CHARS per request. The organizers
+//   lifted the earlier one-sentence limit on 4 Dec; the cap keeps requests small and fast.
 // - Never send personal data (names, ids, reflections, progress, events).
 // - The key stays on the server. Logs hold model, time, tokens and outcome only.
 // - Callers must handle { ok: false } with their mock path, so the app works without a key.
 import { z } from 'zod';
 
 export const MAX_EXCERPT_CHARS = 300;
+/** Upper limit for organizer material (excerpt plus passages) in one request. */
+export const MAX_MATERIAL_CHARS = 6000;
 export const DEFAULT_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const API_REVISION = '2026-05-20';
@@ -30,8 +33,10 @@ export interface LlmLog { model: string; ms: number; tokens?: number; outcome: L
 export interface LlmRequest {
   system: string;
   prompt: string;
-  /** One sentence of organizer material. Longer text is refused. */
+  /** One sentence of organizer material (Draft with AI works from one picked sentence). */
   excerpt?: string;
+  /** Passages of organizer material, sent numbered [1], [2], ... so the model can say which it used. */
+  material?: string[];
   maxOutputTokens?: number;
 }
 
@@ -72,12 +77,16 @@ export async function generateJson<T>(schema: z.ZodType<T>, request: LlmRequest,
 }
 
 async function run(request: LlmRequest, config: LlmConfig, responseFormat: object | undefined): Promise<LlmText> {
-  if (request.excerpt !== undefined && oneSentence(request.excerpt) !== request.excerpt.trim()) {
-    throw new Error(`excerpt must be one sentence of at most ${MAX_EXCERPT_CHARS} characters (organizer rule); use oneSentence()`);
+  const materialChars = (request.excerpt ?? '').length + (request.material ?? []).reduce((n, m) => n + m.length, 0);
+  if (materialChars > MAX_MATERIAL_CHARS) {
+    throw new Error(`organizer material must be at most ${MAX_MATERIAL_CHARS} characters per request`);
   }
   if (!llmEnabled(config)) return { ok: false, reason: 'disabled' };
 
-  const input = request.excerpt ? `${request.prompt}\n\nSource sentence: "${request.excerpt.trim()}"` : request.prompt;
+  let input = request.excerpt ? `${request.prompt}\n\nSource sentence: "${request.excerpt.trim()}"` : request.prompt;
+  if (request.material?.length) {
+    input += `\n\nSource passages:\n${request.material.map((m, i) => `[${i + 1}] ${m.trim()}`).join('\n')}`;
+  }
   for (const model of config.models) {
     const attempt = await callGemini(model, request.system, input, request.maxOutputTokens ?? 800, responseFormat, config);
     (config.log ?? defaultLog)(attempt.log);

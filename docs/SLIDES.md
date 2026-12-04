@@ -83,7 +83,7 @@ Use only if the video does not play. Screenshot plus one caption; speaker 2 read
         │                     │
         ▼                     ▼
  JSON files                LLM client (llm.ts)
- config/journeys/            max one source sentence per request
+ config/journeys/            3 best passages + screen, capped
  data/runtime/               no key → search fallback with sources
                              Gemini today, your own model tomorrow
 ```

@@ -63,7 +63,7 @@ export interface KnowledgeIndex {
   lengths: number[];
   avgLength: number;
   df: Map<string, number>;
-  /** Per sentence of each chunk: its terms. Sentences are what the one-sentence rule sends to the LLM. */
+  /** Per sentence of each chunk: its terms. Used to rank sentences and passages for the assistant. */
   sentenceTerms: string[][][];
   sentenceDf: Map<string, number>;
   sentenceCount: number;

@@ -1,7 +1,8 @@
 // Opens a mission with the renderer for its type and reports time spent and score.
-import { Component, useRef, useState, type ReactNode } from 'react';
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CompletionResult } from '../../../engine/progress';
 import type { Mission } from '../../../shared/types';
+import { setAssistantScreen } from '../assistant/screen';
 import { useT, type MessageKey } from '../i18n';
 import { JourneyIdContext } from './context';
 import { LoadingBar } from '../components/Motion';
@@ -23,6 +24,12 @@ export function MissionRunner({ mission, journeyId, onComplete, onClose }: Props
   const [saving, setSaving] = useState(false);
   const busy = useRef(false); // blocks a double click before the saving state re-renders
   const [failed, setFailed] = useState(false);
+
+  // While this mission is open, the assistant can answer questions about it.
+  useEffect(() => {
+    setAssistantScreen({ journeyId, missionId: mission.id });
+    return () => setAssistantScreen(null);
+  }, [journeyId, mission.id]);
 
   async function finish({ score }: RendererResult) {
     if (busy.current) return;

@@ -6,12 +6,13 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { applyLevelTest } from '../engine/levelTest';
 import { applyCompletion } from '../engine/rules';
-import { emptyProgress, journeyState, leaderView, levelsWithoutTest, missionStatus } from '../engine/unlock';
+import { emptyProgress, isShown, journeyState, leaderView, levelsWithoutTest, missionStatus } from '../engine/unlock';
 import { AppEventSchema, JourneySchema } from '../shared/schemas';
 import type { AppEvent, Progress, Role } from '../shared/types';
 import { buildManagement } from './management';
 import { canConfirm, currentCode, findByCode, qrPayload, verifyQr } from './meeting';
 import { answerQuestion, RateLimiter } from './assistant';
+import { missionScreenText } from './screen';
 import { hrOverview, leaderDetail } from './hrDashboard';
 import { signToken, verifyPassword, verifyToken, type TokenPayload } from './auth';
 import { buildDraft, DRAFT_TYPES, PROMPT_FILE as BUILDER_PROMPT_FILE } from './drafts';
@@ -41,6 +42,7 @@ const AskBody = z.object({
   question: z.string().trim().min(1).max(500),
   locale: z.enum(['en', 'cs']),
   context: z.string().trim().max(500).optional(),
+  screen: z.object({ journeyId: z.string().max(64), missionId: z.string().max(100) }).optional(),
 });
 
 const CompleteBody = z.object({
@@ -101,7 +103,7 @@ const DraftBody = z.object({
   sourceId: z.string().min(1).optional(),
   type: z.enum(DRAFT_TYPES),
   sentenceIndex: z.number().int().min(0).optional(),
-  // A typed fact may be pasted organizer text, so it gets the same one-sentence limit as an excerpt.
+  // A draft is built around one fact, so a typed fact is one sentence, like a picked source sentence.
   fact: z.string().trim().min(10).max(300).refine((f) => oneSentence(f) === f, 'The fact must be one sentence.').optional(),
 }).refine((b) => (b.sentenceIndex === undefined) !== (b.fact === undefined), 'Give sentenceIndex or fact, not both.')
   .refine((b) => b.sentenceIndex === undefined || b.sourceId !== undefined, 'A source is required for a sentence.');
@@ -419,7 +421,11 @@ export function createApp({
     const body = AskBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     if (!limiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
-    const answer = await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system });
+    // The mission on screen, looked up here from its ids: published missions only, our own text only.
+    const { screen, locale } = body.data;
+    const onScreen = screen && readJourney(journeysDir, screen.journeyId)?.missions.find((m) => m.id === screen.missionId && isShown(m));
+    const screenText = onScreen ? missionScreenText(onScreen, locale) : undefined;
+    const answer = await answerQuestion(body.data, { index: knowledgeIndex(), llm: assistant.llm, system: assistant.system, screenText });
     const topic = answer.mode === 'none' ? normalizeTopic(body.data.question) : '';
     if (topic) log({ type: 'assistant_no_answer', userId: req.auth!.sub, payload: { topic } });
     res.json(answer);
