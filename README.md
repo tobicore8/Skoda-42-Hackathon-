@@ -141,7 +141,7 @@ make run
 - Showroom mode: set `APP_UNLOCK_ALL=true` in `.env` (or the shell) to unlock every published mission, including audience-specific content, later levels and final tests, for testing or a free-roam showroom. Alternatively, sign in as `dev` / `changeme` and use the **All games** switch in the header to toggle it at runtime. Draft and hidden missions stay unavailable, and meeting missions still require verification. Leave `APP_UNLOCK_ALL=false` for normal progression, personalization and the live demo route.
 - To try the feedback game directly in showroom mode, sign in as `leader`, open **First 90 days → Culture and values → First tough feedback**, and choose one phrase per step. In normal progression it follows the Level 3 meeting mission.
 - Test login: `leader` / `changeme`. All roles are listed under [Roles and test logins](#roles-and-test-logins).
-- Leaders land on a general journey when one is available. Its daily sprint shows up to three upcoming tasks, the daily goal and the streak. Start or continue the sprint to open the next task. Below it, the topic dashboard shows the ten leadership topics of the brief with progress; a topic lists its missions (locked ones still open in path order). **Show the whole path** switches to the level path. The journey list is available via Back.
+- Leaders land on a general journey when one is available. Its daily sprint shows up to three upcoming tasks, the daily goal and the streak. Start or continue the sprint to open the next task. Below it, the topic dashboard shows topics with missions for the leader's profile and their progress. Locked missions still open in path order. **Show the whole path** switches to the level path. The journey list is available via Back.
 - Demo route and release smoke checklist: [docs/DEMO.md](docs/DEMO.md).
 - Demo reset: `make demo-reset` (with the app stopped or running) deletes progress, meetings and events in `data/runtime/`, restores `config/journeys/` from git (admin edits are lost) and reseeds. The `demo` login then has the HRBP meeting as its next mission.
 
@@ -238,7 +238,6 @@ All people and the company Nordwerk Automotive in the scenarios are fictional.
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language switch covers UI text and mission content; the organizer material the assistant quotes stays English.
 - Mission ratings (HR "lowest rated", management "Positive ratings") come only from the synthetic cohort: the app has no rating button yet (#162).
-- The topics Strategy and Finance have no missions yet, so their topic cards on the leader home are empty.
 
 ## Working with Git
 

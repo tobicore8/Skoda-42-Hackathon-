@@ -378,7 +378,6 @@
   "topics.progress": "{done} of {total} done",
   "topics.allDone": "All {total} done",
   "topics.none": "No missions yet",
-  "topics.noneLong": "There are no missions on this topic in your journey yet. HR can add them in the admin view.",
   "topics.back": "All topics",
   "topics.minutes": "{minutes} min",
   "topics.ready": "Ready",

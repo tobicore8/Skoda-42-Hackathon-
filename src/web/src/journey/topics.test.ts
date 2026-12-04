@@ -9,19 +9,16 @@ const progress = emptyProgress('test-leader', journey.id);
 const done = { at: '2026-12-03T10:00:00.000Z', seconds: 60 };
 
 describe('topic dashboard', () => {
-  it('lists all ten topics of the brief, each once', () => {
-    expect(TOPICS).toHaveLength(10);
-    expect(new Set(TOPICS).size).toBe(10);
-    const summary = topicSummary(journey, journeyState(journey, progress));
-    expect(summary.map((t) => t.topic)).toEqual(TOPICS);
-  });
-
-  it('counts the missions on the leader path per topic, tests included, and marks topics without missions', () => {
+  it('lists only populated topics in order and includes every mission and test on the path', () => {
     const state = journeyState(journey, progress);
     const summary = topicSummary(journey, state);
-    const onPath = state.levels.flatMap((l) => [...l.missions, ...l.test]).length;
-    expect(summary.reduce((sum, t) => sum + t.missions.length, 0)).toBe(onPath);
-    expect(summary.find((t) => t.topic === 'finance')).toMatchObject({ missions: [], done: 0, next: null });
+    const onPath = state.levels.flatMap((l) => [...l.missions, ...l.test]);
+    const summarized = summary.flatMap((t) => t.missions);
+    expect(summarized).toHaveLength(onPath.length);
+    expect(summarized).toEqual(expect.arrayContaining(onPath));
+    const topics = new Set(journey.missions.filter((m) => onPath.some(({ id }) => id === m.id)).map((m) => m.topic));
+    expect(summary.map((t) => t.topic)).toEqual(TOPICS.filter((topic) => topics.has(topic)));
+    expect(summary.some((t) => t.topic === 'finance')).toBe(false);
   });
 
   it('counts done missions and points to the first available mission of the topic', () => {
@@ -41,5 +38,19 @@ describe('topic dashboard', () => {
     edited.missions.find((m) => m.id === first)!.hidden = true;
     const ids = topicSummary(edited, journeyState(edited, progress)).flatMap((t) => t.missions.map((m) => m.id));
     expect(ids).not.toContain(first);
+  });
+
+  it('shows a topic only to leaders who have an assigned mission in it', () => {
+    const edited = structuredClone(journey);
+    const first = edited.levels[0].missionIds[0];
+    const mission = edited.missions.find((m) => m.id === first)!;
+    mission.topic = 'finance';
+    mission.audience = { environment: ['production'] };
+    const office = { ...progress, profile: { experience: 'first', environment: 'office' } } as const;
+    const production = { ...progress, profile: { experience: 'first', environment: 'production' } } as const;
+
+    expect(topicSummary(edited, journeyState(edited, office)).some((t) => t.topic === 'finance')).toBe(false);
+    expect(topicSummary(edited, journeyState(edited, production)).find((t) => t.topic === 'finance'))
+      .toMatchObject({ missions: [{ id: first, status: 'available' }] });
   });
 });
