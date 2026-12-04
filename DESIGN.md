@@ -197,6 +197,8 @@ Height 44 px, padding 14/24 px, `--radius-pill`, `button` text style, transition
 
 One primary button per view. On narrow screens (< 360 px) buttons take the full width [flow].
 
+After a mission, an inline notice offers two secondary rating buttons. Each pairs a thumb icon with a text label and uses the standard keyboard focus ring. The leader can continue without rating.
+
 ### 5.12 Form fields [flow]
 `--white` or `--surface-2` fill, `1px solid var(--grey)` border, `--radius-field`, 44 px high, label above in `body-sm` bold. Focus: border `--green` plus the focus ring. Error: border and helper text `--red`, with an icon and a message, never colour alone.
 

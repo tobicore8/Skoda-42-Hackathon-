@@ -507,5 +507,11 @@
   "dreamTeam.finish": "Finish",
   "motion.loading": "Loading…",
   "motion.saving": "Saving…",
-  "motion.missionDone": "Mission complete"
+  "motion.missionDone": "Mission complete",
+  "rating.label": "Mission feedback",
+  "rating.prompt": "Was “{mission}” helpful?",
+  "rating.up": "Helpful",
+  "rating.down": "Not helpful",
+  "rating.saved": "Thanks for your feedback.",
+  "rating.failed": "Your rating could not be saved. Try again."
 }

@@ -507,5 +507,11 @@
   "dreamTeam.finish": "Dokončit",
   "motion.loading": "Načítání…",
   "motion.saving": "Ukládání…",
-  "motion.missionDone": "Mise splněna"
+  "motion.missionDone": "Mise splněna",
+  "rating.label": "Hodnocení mise",
+  "rating.prompt": "Pomohla vám mise „{mission}“?",
+  "rating.up": "Pomohla",
+  "rating.down": "Nepomohla",
+  "rating.saved": "Děkujeme za zpětnou vazbu.",
+  "rating.failed": "Hodnocení se nepodařilo uložit. Zkuste to znovu."
 }

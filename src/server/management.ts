@@ -80,7 +80,8 @@ function kpis(journey: Journey, group: Group, now: number): Kpis {
 
   const passedTests = group.events.filter((e) => e.type === 'level_passed').length;
   const failedTests = group.events.filter((e) => e.type === 'level_failed').length;
-  const ratings = group.events.filter((e) => e.type === 'rating').map((e) => e.payload?.rating);
+  const ratings = group.events.filter((e) => e.type === 'rating'
+    && (e.payload?.journeyId === undefined || e.payload.journeyId === journey.id)).map((e) => e.payload?.rating);
   const up = ratings.filter((r) => r === 1).length;
 
   return {

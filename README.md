@@ -63,6 +63,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Scenario 'The Leadership Dilemma' (pack `leadership-dilemma`): three days, three issues at once, pick what comes first, meters and lessons show the consequences. Level 3 test of 'First 90 days' (boss level), office leaders | Done | - |
 | Scenario 'Build Your Dream Team' (pack `dream-team`, topic Team development): pick 4 of 7 colleagues, balance skills, experience and personalities, delegate one task each (a stretch task with a mentor counts as development), debrief with feedback. Level 2 test of 'First 90 days' (boss level), every leader | Done | - |
 | Motion and feedback: press feedback on buttons, shake and red border on wrong input, success checks and a 'Mission complete' toast, views slide in the direction of navigation, skeletons and progress bars while loading. Ease-out, 90–450 ms, transform and opacity only, off under reduced motion | Done | - |
+| Optional mission ratings feed HR's lowest-rated missions and management's positive rating share | Done | #162 |
 | Scenario 'Spot the Hazard' (pack `safety-walk`): interactive flat-vector floorplan walk with 5 safety and compliance hazards (shop floor and office), visual fix states and takeaways. Level 1 test of 'First 90 days' and Level 1 of 'Production leader' | Done | #107 |
 | Scenario 'First tough feedback' (pack `feedback-coach`): practise a constructive handover conversation and see clarity and trust change with each choice | Done | #108 |
 | Level final test: pass or fail by `passScore`, retry or review of weak topics, result in `levelResults`, next level opens | Done | #30 |
@@ -237,7 +238,6 @@ All people and the company Nordwerk Automotive in the scenarios are fictional.
 - App icon (`src/web/public/favicon.svg`, `favicon.ico`): self-made, an emerald square with an electric path node; not the Škoda logo.
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language switch covers UI text and mission content; the organizer material the assistant quotes stays English.
-- Mission ratings (HR "lowest rated", management "Positive ratings") come only from the synthetic cohort: the app has no rating button yet (#162).
 
 ## Working with Git
 
