@@ -188,12 +188,13 @@ h2 { font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; color: var(--e
 /* Journey path (#7). Mobile first: one column; side panel moves left from 800px. */
 .card.path-card { max-width: 960px; }
 /* The path sits on emerald (DESIGN.md 6). :has() keeps it CSS-only, so the runner and admin in the same card stay light. */
-.card:has(> .path-layout) { background: var(--emerald); color: var(--white); }
+.card:has(.path-layout) { background: var(--emerald); color: var(--white); }
 .path-layout h2, .path-layout .stats { color: var(--electric); }
 .path-layout h3 { color: var(--white); }
 .path-layout .muted { color: var(--on-dark-muted); }
-.path-layout .button.secondary { color: var(--white); border-color: var(--white); }
-.path-layout .button.secondary:hover:enabled { background: var(--on-dark-hover); }
+.path-layout .notice { color: var(--black); }
+.card:has(.path-layout) .button.secondary { color: var(--white); border-color: var(--white); }
+.card:has(.path-layout) .button.secondary:hover:enabled { background: var(--on-dark-hover); }
 .path-layout { display: grid; gap: var(--space); }
 @media (min-width: 800px) {
   .path-layout { grid-template-columns: 240px 1fr; }
