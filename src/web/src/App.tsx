@@ -135,7 +135,7 @@ function Home({ user, onUserChange, onLogout }: { user: SessionUser; onUserChang
             <strong>{t('app.name')}</strong>
           </span>
           <div className="header-user">
-            <span>{user.displayName} <span className="role-badge">{t(`role.${user.role}`)}</span></span>
+            <span><span className="header-name">{user.displayName}</span> <span className="role-badge">{t(`role.${user.role}`)}</span></span>
             {user.canUnlockAll && (
               <button
                 type="button"
