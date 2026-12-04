@@ -412,6 +412,20 @@ describe('admin journey API', () => {
       expect((await post(token, { ...event, payload: { ...payload, question: 'typed text' } })).status).toBe(400);
     });
 
+    it('records one rating for a completed mission even when feedback is submitted twice', async () => {
+      const { token, user } = await (await login('leader5', 'pw')).json();
+      const missionId = 'article-welcome';
+      const journeyId = 'sample';
+      const event = { type: 'rating', missionId, payload: { journeyId, rating: -1 } };
+      expect((await post(token, event)).status).toBe(409);
+      expect((await send('POST', '/api/progress/complete', { journeyId, missionId, seconds: 15 }, token)).status).toBe(200);
+      expect((await post(token, event)).status).toBe(201);
+      expect((await post(token, { ...event, payload: { journeyId, rating: 1 } })).status).toBe(200);
+
+      const ratings = readEvents(eventsFile).filter((entry) => entry.type === 'rating' && entry.userId === user.id);
+      expect(ratings).toEqual([expect.objectContaining({ missionId, payload: { journeyId, rating: -1 } })]);
+    });
+
     it('rejects events the client may not send, bad ratings, wrong roles and missing tokens', async () => {
       const { token } = await (await login('leader', 'pw')).json();
       expect((await post(token, { type: 'level_passed', levelId: 'x' })).status).toBe(400);

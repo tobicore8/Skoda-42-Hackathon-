@@ -205,6 +205,8 @@ h2 { font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; color: var(--e
 .card:has(.path-layout) .button.secondary:hover:enabled { background: var(--on-dark-hover); }
 /* Notices keep their light background, so their text stays dark on the emerald card. */
 .card:has(.path-layout) .notice { color: var(--black); }
+.card:has(.path-layout) .mission-rating .button.secondary { color: var(--emerald); border-color: var(--emerald); }
+.card:has(.path-layout) .mission-rating .button.secondary:hover:enabled { background: var(--mint-grey); }
 .path-layout { display: grid; gap: var(--space); }
 @media (min-width: 800px) {
   .path-layout { grid-template-columns: 240px 1fr; }

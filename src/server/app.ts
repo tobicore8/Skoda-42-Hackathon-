@@ -55,7 +55,11 @@ const CompleteBody = z.object({
 
 /** Events a signed-in user may report themselves. The server writes login and mission_completed on its own. */
 const CLIENT_EVENTS = ['mission_started', 'rating', 'assistant_asked'] as const;
-const RatingPayload = z.object({ rating: z.union([z.literal(1), z.literal(-1)]), comment: z.string().max(500).optional() });
+const RatingPayload = z.object({
+  rating: z.union([z.literal(1), z.literal(-1)]),
+  journeyId: z.string().min(1).optional(),
+  comment: z.string().max(500).optional(),
+});
 const EventBody = z.object({
   type: z.enum(CLIENT_EVENTS),
   missionId: z.string().min(1).optional(),
@@ -297,8 +301,25 @@ export function createApp({
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', issues: body.error.issues });
     const event = { ...body.data, userId: req.auth!.sub, at: new Date().toISOString() };
     const checked = AppEventSchema.safeParse(event);
-    const payloadOk = event.type !== 'rating' || RatingPayload.safeParse(event.payload).success;
-    if (!checked.success || !payloadOk) return void res.status(400).json({ error: 'invalid_event' });
+    if (!checked.success) return void res.status(400).json({ error: 'invalid_event' });
+    if (event.type === 'rating') {
+      const payload = RatingPayload.safeParse(event.payload);
+      if (!payload.success) return void res.status(400).json({ error: 'invalid_event' });
+      const { journeyId } = payload.data;
+      if (journeyId !== undefined) {
+        const { missionId, userId } = event;
+        const journey = readJourney(journeysDir, journeyId);
+        if (!missionId || !journey?.missions.some((mission) => mission.id === missionId)) {
+          return void res.status(404).json({ error: 'not_found' });
+        }
+        const alreadyRated = readEvents(eventsFile).some((entry) => entry.type === 'rating'
+          && entry.userId === userId && entry.missionId === missionId && entry.payload?.journeyId === journeyId);
+        if (alreadyRated) return void res.json({ ok: true });
+        if (!Object.hasOwn(progressOf(userId, journeyId).completed, missionId)) {
+          return void res.status(409).json({ error: 'mission_not_completed' });
+        }
+      }
+    }
     appendEvent(eventsFile, checked.data);
     res.status(201).json({ ok: true });
   });

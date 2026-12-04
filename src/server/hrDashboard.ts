@@ -88,7 +88,8 @@ export function hrOverview({ journey, users, progress, events, now, unit }: HrIn
 
   const stats = missions.map((m) => {
     const of = ownEvents.filter((e) => e.missionId === m.id);
-    const ratings = of.filter((e) => e.type === 'rating').map((e) => e.payload?.rating);
+    const ratings = of.filter((e) => e.type === 'rating'
+      && (e.payload?.journeyId === undefined || e.payload.journeyId === journey.id)).map((e) => e.payload?.rating);
     const done = of.filter((e) => e.type === 'mission_completed');
     const doneBy = new Set(done.map((e) => e.userId));
     const seconds = done.map((e) => Number(e.payload?.seconds)).filter(Number.isFinite);

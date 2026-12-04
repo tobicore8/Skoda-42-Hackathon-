@@ -13,12 +13,13 @@ import { DailySprint } from './DailySprint';
 import { GameBar } from './GameBar';
 import { JourneyComplete } from './JourneyComplete';
 import { LevelResult } from './LevelResult';
+import { MissionRating } from './MissionRating';
 import { PathView } from './PathView';
 import { planSprint, recordSprintTask, type SprintSession } from './sprint';
 import { TopicDashboard } from './TopicDashboard';
 
 export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyId: string; unlockAll?: boolean; onBack: () => void }) {
-  const { t } = useT();
+  const { t, l10n } = useT();
   const [journey, setJourney] = useState<Journey | null>(null);
   const [state, setState] = useState<JourneyState | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -30,7 +31,13 @@ export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyI
   const [showPath, setShowPath] = useState(false);
   const [topic, setTopic] = useState<Topic | null>(null);
   const [toastXp, setToastXp] = useState<number | null>(null);
+  const [completedMission, setCompletedMission] = useState<Mission | null>(null);
   const hideToast = useCallback(() => setToastXp(null), []);
+
+  function openMission(mission: Mission) {
+    setCompletedMission(null);
+    setOpen(mission);
+  }
 
   const loadJourney = useCallback((silent = false) => {
     Promise.all([fetchJourney(journeyId), fetchProgress(journeyId)])
@@ -60,6 +67,7 @@ export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyI
   // Each screen gets a depth so the View can slide forward into it and back out of it.
   const show = (id: string, depth: number, content: ReactNode) => (
     <>
+      {completedMission && <MissionRating journeyId={journeyId} missionId={completedMission.id} title={l10n(completedMission.title)} />}
       <View id={id} depth={depth}>{content}</View>
       {toastXp !== null && (
         <Toast onDone={hideToast} message={<>{t('motion.missionDone')}{toastXp > 0 && <> <strong>+{toastXp} XP</strong></>}</>} />
@@ -86,6 +94,7 @@ export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyI
           setProgress(saved.progress);
           setTestResult(saved.levelResult ?? null);
           setToastXp(saved.progress.xp - progress.xp);
+          setCompletedMission(saved.progress.completed[open.id] ? open : null);
           setOpen(null);
         }}
       />
@@ -106,17 +115,17 @@ export function JourneyList({ journeyId, unlockAll = false, onBack }: { journeyI
           onContinue={() => {
             if (!tasks.length) return;
             if (!session?.pending.length) setSession({ pending: tasks, xp: 0 });
-            setOpen(tasks[0]);
+            openMission(tasks[0]);
           }}
         />
       )}
       {showPath ? (
         <>
           <p><button type="button" className="button secondary small" onClick={() => setShowPath(false)}>{t('topics.showTopics')}</button></p>
-          <PathView journey={journey} state={state} progress={progress} onOpen={setOpen} onBack={onBack} />
+          <PathView journey={journey} state={state} progress={progress} onOpen={openMission} onBack={onBack} />
         </>
       ) : (
-        <TopicDashboard journey={journey} state={state} onOpen={setOpen} onShowPath={() => setShowPath(true)} onBack={onBack} selected={topic} onSelect={setTopic} />
+        <TopicDashboard journey={journey} state={state} onOpen={openMission} onShowPath={() => setShowPath(true)} onBack={onBack} selected={topic} onSelect={setTopic} />
       )}
     </>
   ));
