@@ -9,6 +9,7 @@
   "scripts": {
     "setup:env": "tsx scripts/setup-env.ts",
     "seed": "tsx scripts/seed-users.ts && tsx scripts/seed-cohort.ts && tsx scripts/seed-demo.ts",
+    "demo:reset": "rm -f data/runtime/progress.json data/runtime/meetings.json data/runtime/events.jsonl && git checkout -- config/journeys && npm run seed && tsx scripts/seed-demo.ts --meeting-next",
     "ingest": "tsx pipelines/ingest.ts",
     "llm:check": "tsx scripts/llm-check.ts",
     "dev": "concurrently -n api,web -c green,cyan \"npm:dev:api\" \"npm:dev:web\"",

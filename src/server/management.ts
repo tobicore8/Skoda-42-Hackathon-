@@ -97,7 +97,7 @@ function kpis(journey: Journey, group: Group, now: number): Kpis {
 export function buildManagement(
   journey: Journey, users: StoredUser[], progress: Progress[], events: AppEvent[], now = Date.now(),
 ): Management {
-  const leaders = users.filter((u) => u.role === 'leader' && u.unit);
+  const leaders = users.filter((u) => u.role === 'leader' && u.unit && !u.canUnlockAll);
   const progressByUser = new Map(progress.filter((p) => p.journeyId === journey.id).map((p) => [p.userId, p]));
 
   // Units with at least K leaders stand alone; the rest are merged.

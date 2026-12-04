@@ -315,7 +315,11 @@ export function createApp({
     const unit = typeof req.query.unit === 'string' && req.query.unit ? req.query.unit : undefined;
     res.json(hrOverview({
       journey, unit, now: new Date(),
-      users: readUsers(usersFile).map((u) => (u.profile ? { ...toPublicUser(u), profile: u.profile } : toPublicUser(u))),
+      users: readUsers(usersFile).map((u) => ({
+        ...toPublicUser(u),
+        ...(u.profile ? { profile: u.profile } : {}),
+        ...(u.canUnlockAll ? { canUnlockAll: true } : {}),
+      })),
       progress: readAllProgress(progressFile), events: readEvents(eventsFile),
     }));
   });

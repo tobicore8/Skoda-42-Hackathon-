@@ -50,6 +50,12 @@ describe('hrOverview', () => {
     expect(leaders.every((l) => l.stuck && l.lastActive === null)).toBe(true);
   });
 
+  it('hides developer showroom accounts (canUnlockAll) from the HR cohort (#135)', () => {
+    const dev = { id: 'user-dev', role: 'leader' as const, displayName: 'Max Mustermann (dev)', unit: 'Unit A', canUnlockAll: true };
+    const { leaders } = hrOverview({ ...input, users: [...users, dev] });
+    expect(leaders.map((l) => l.id)).not.toContain('user-dev');
+  });
+
   it('does not count an HR reminder as leader activity', () => {
     const reminder: AppEvent = { type: 'reminder_sent', userId: 'b', at: daysAgo(0), payload: { by: 'hr' } };
     const b = hrOverview({ ...input, events: [...events, reminder] }).leaders.find((l) => l.id === 'b')!;

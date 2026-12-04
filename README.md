@@ -10,7 +10,7 @@ New leaders get one guided journey instead of searching across systems and depar
 
 ## Tracks
 
-Example journeys we plan to ship. Another journey is one JSON file in `config/journeys/`.
+Two journeys ship today. Another journey is one JSON file in `config/journeys/`.
 
 - **First 90 days** (office and shop floor, `config/journeys/first-90-days.json`): 3 levels on role clarity and key contacts, vacation, overtime and appraisal, hiring, conflict and safety. Every mission type is used once or more. The Czech texts still need a check by a native speaker.
 - **Production leader** (shop floor, team lead: Meister or foreman): shift teams, working with the team coordinators, safety, and the Boot & Wasser scenario game.
@@ -37,7 +37,7 @@ Every user has a personal QR code and a 6-digit code (button 'My QR code' in the
 | mentor (a leader) | Confirms mentor and peer meetings. Profile: experienced, office | `mentor` | `changeme` |
 | meister (a leader) | A new shop-floor team lead. Profile: first-time, production | `meister` | `changeme` |
 | demo (a leader) | First-time production leader. The seed completes the lessons before Boot & Wasser and First tough feedback, so Boot & Wasser and the HRBP meeting can be played live before the Level 3 test. ([docs/DEMO.md](docs/DEMO.md)) | `demo` | `changeme` |
-| dev (a leader) | Profile: first-time, office. Includes an in-app **All games: ON / OFF** switch in the header to unlock all published missions and games at runtime without restarting the server | `dev` | `changeme` |
+| dev (a leader) | Profile: first-time, office. Includes an in-app **All games: ON / OFF** switch in the header to unlock all published missions and games at runtime without restarting the server. Hidden from the HR and management dashboards, so it never shows up as a leader there | `dev` | `changeme` |
 
 These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Each role lands on its own home view after login. Leaders are not asked about themselves: HR sets each leader's profile (experience, work environment) in the HR dashboard's leader view, and the path shows only the missions for that profile. The test leaders get theirs from `make setup`.
 
@@ -74,7 +74,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Journey 'Production leader' (`config/journeys/production-leader.json`, pure JSON) | Done | #23 |
 | Personalization: HR sets each leader's profile (experience, environment; `PUT /api/hr/leaders/:id/profile`), which filters the path by `audience`. Leaders get no questions | Done | #19 |
 | Ingest pipeline: decks and scripts to knowledge chunks with sources, personal data masked | Done | #20 |
-| Gemini client with timeout, model fallback and one-sentence limit (no feature uses it yet) | Done | #39 |
+| Gemini client with timeout, model fallback and one-sentence limit, used by the assistant and Draft with AI | Done | #39 |
 | AI assistant with sources (Gemini, retrieval fallback) | Done | #21 |
 | Contract fields for sources, drafts and AI origin | Done | #40 |
 | AI mission builder: in the admin view pick a source sentence (or type a fact), Gemini drafts a quiz, article or action in EN and CS, HR reviews, publishes and saves. Without a key a plain draft is built from the sentence | Done | #41 |
@@ -143,6 +143,7 @@ make run
 - Test login: `leader` / `changeme`. All roles are listed under [Roles and test logins](#roles-and-test-logins).
 - Leaders land on a general journey when one is available. Its daily sprint shows up to three upcoming tasks, the daily goal and the streak. Start or continue the sprint to open the next task. Below it, the topic dashboard shows the ten leadership topics of the brief with progress; a topic lists its missions (locked ones still open in path order). **Show the whole path** switches to the level path. The journey list is available via Back.
 - Demo route and release smoke checklist: [docs/DEMO.md](docs/DEMO.md).
+- Demo reset: `make demo-reset` (with the app stopped or running) deletes progress, meetings and events in `data/runtime/`, restores `config/journeys/` from git (admin edits are lost) and reseeds. The `demo` login then has the HRBP meeting as its next mission.
 
 Other commands:
 
@@ -178,10 +179,10 @@ TypeScript everywhere, one npm package.
 ```
 src/shared/     Data contract: types.ts and zod schemas.ts. Changes need lead approval.
 src/engine/     Game rules as pure functions, used by server and web: unlock state, XP, ranks, streak, badges.
-src/server/     Express API: login, journeys (admin create/replace), progress, events, notes, AI assistant. Auth with node:crypto (scrypt, signed tokens).
-src/web/        React + Vite app: login, start page, the journey path and the mission runner.
+src/server/     Express API: login, journeys (admin create/replace), progress, events, notes, meetings, HR and management dashboards, AI assistant and AI drafts. Auth with node:crypto (scrypt, signed tokens).
+src/web/        React + Vite app: login, journey path, mission runner, admin view, HR and management dashboards, assistant.
 src/modules/    Self-contained modules, e.g. the Boot & Wasser scenario game (`src/modules/boot-wasser`).
-config/         Journeys as JSON (committed, edited by the admin UI later), prompts.
+config/         Journeys as JSON (committed, edited by the admin UI), prompts.
 pipelines/      make ingest: data/raw/ -> data/processed/.
 scripts/        Seed script for test logins; GitHub issue creation script.
 data/           raw/ (Slack files), processed/ (generated), runtime/ (users, progress). All gitignored.
@@ -195,7 +196,7 @@ Admin API (role `admin`): `POST /api/journeys` creates a journey, `PUT /api/jour
 
 Reading journeys (`GET /api/journeys`, `GET /api/journeys/:id`) needs a login. Only `admin` and `hr` receive drafts and hidden missions; for everyone else they are removed from the journey, so draft quiz answers never reach a leader.
 
-Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics grouped with count and last asked date, shown only when at least 2 different people asked (no user ids). `make setup` seeds synthetic examples. **Create mission** opens **Draft with AI** with the topic prefilled. Rewrite it as a verified fact without personal information, then generate a draft. HR can review the draft in the current session. Admins can save it to a journey as a draft and publish it separately.
+Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics grouped with count and last asked date, shown only when at least 2 different people asked (no user ids). A topic is a short free-text phrase, so HR may still see a name if 2 people typed the same one. HR and admin see them in a "Missing topics" panel on the home page; `make setup` seeds a few for the demo. **Create mission** opens **Draft with AI** with the topic prefilled. Rewrite it as a verified fact without personal information, then generate a draft. HR can review the draft in the current session. Admins can save it to a journey as a draft and publish it separately.
 
 ## Team workflow
 
@@ -236,6 +237,8 @@ All people and the company Nordwerk Automotive in the scenarios are fictional.
 - App icon (`src/web/public/favicon.svg`, `favicon.ico`): self-made, an emerald square with an electric path node; not the Škoda logo.
 - Login tokens are signed with `JWT_SECRET` and last 12 hours. There is no logout on the server side. This is fine for a local demo but not for production.
 - The language switch covers UI text and mission content; the organizer material the assistant quotes stays English.
+- Mission ratings (HR "lowest rated", management "Positive ratings") come only from the synthetic cohort: the app has no rating button yet (#162).
+- The topics Strategy and Finance have no missions yet, so their topic cards on the leader home are empty.
 
 ## Working with Git
 

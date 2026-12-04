@@ -686,6 +686,7 @@
    ============================================================================ */
 
 .hr-content-wrap {
+  isolation: isolate; /* keeps the page dot glow (z-index -1) behind the cards */
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;

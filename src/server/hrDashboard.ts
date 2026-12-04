@@ -8,7 +8,7 @@ export const STUCK_DAYS = 7;
 const TOP = 5;
 
 /** profile: set by HR on the user record; when missing, the one stored with the progress counts (synthetic cohort). */
-export type HrUser = User & { profile?: Progress['profile'] };
+export type HrUser = User & { profile?: Progress['profile']; canUnlockAll?: boolean };
 
 export interface HrInput {
   journey: Journey; users: HrUser[]; progress: Progress[]; events: AppEvent[]; now: Date; unit?: string;
@@ -20,7 +20,8 @@ const placedMissions = (journey: Journey) => {
 };
 
 export function hrOverview({ journey, users, progress, events, now, unit }: HrInput) {
-  const allLeaders = users.filter((u) => u.role === 'leader');
+  // Exclude developer showroom accounts (canUnlockAll) so the HR cohort and nudge list stay clean (#135).
+  const allLeaders = users.filter((u) => u.role === 'leader' && !u.canUnlockAll);
   const leaders = allLeaders.filter((u) => !unit || u.unit === unit);
   const ids = new Set(leaders.map((u) => u.id));
   const ownEvents = events.filter((e) => ids.has(e.userId));
