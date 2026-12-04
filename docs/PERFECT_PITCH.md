@@ -52,10 +52,10 @@ Record each shot separately and cut them together. Record the voiceover over the
 | 1 | 15 | Path, Your first 90 days | `demo` | Open the path. Show the game bar (streak, XP, AI button) and scroll the path | "This is Tomáš's journey. HR set his profile, first-time and shop floor, so he never fills in a form. Short missions, XP and a daily streak." | 3 |
 | 2 | 25 | HR meeting mission | `demo`, phone as `hr` | Open the HR meeting: instruction and talking points. Scan the QR from the phone's **My QR code**. **Meeting confirmed**, then **Finish** | "Some missions happen in real life. Tomáš meets his HR partner and scans her code. The real meeting now counts in his journey." | 1 |
 | 3 | 25 | HR dashboard | `hr` | Overview: Tomáš active, open meetings −1. Scroll to the stuck list, click **Send reminder** | "HR sees the meeting right away. HR also sees who is stuck, and sends a nudge with one click." | 2, 4 |
-| 4 | 25 | HR leader detail, then path | `hr`, then `demo` | Open Tomáš, switch him to office, Save. Cut to his path: different missions | "One switch, and Tomáš gets the office path. First-time or experienced, office or production: every leader gets their own path." | 3, 4 |
+| 4 | 25 | HR leader detail, then path | `hr`, then `demo` | Open Tomáš, switch him to office, Save. Cut to his path and point at the change: Spot the Hazard is gone, Leadership Dilemma is there | "One switch, and Tomáš gets the office path. First-time or experienced, office or production: every leader gets their own path." | 3, 4 |
 | 5 | 10 | Management dashboard | `manager` | Show the unit table and the note that small units are merged | "Managers see only groups of five or more. No names." | 4 |
 | 6 | 30 | Admin editor, Draft with AI | `admin` | Type one fact, **Draft with AI**. Show EN and CS side by side, fix one Czech word, publish, Save | "New content takes a minute. HR types one fact, AI drafts the mission in English and Czech, HR checks it and publishes. Nothing goes live without HR." | 5 |
-| 7 | 10 | Path | `demo` | The new mission is on the path | "And Tomáš sees it on his path." | 5 |
+| 7 | 10 | Path | `demo` | The new mission is on the path (check where it lands before recording; if it is not visible to `demo`, show it published in the admin editor instead) | "And Tomáš sees it on his path." | 5 |
 | 8 | 10 | Scenario game | `demo` | Spot the Hazard: tap two hazards, the scene fixes itself (or one Boot & Wasser decision) | "He also practises real leadership moments in scenario games." | Innovation |
 
 Total 150 s. Gamification and UX shows in every shot: XP, streak, unlocks, the path.
@@ -65,12 +65,13 @@ Total 150 s. Gamification and UX shows in every shot: XP, streak, unlocks, the p
 Record **after #174 and the UI refresh on `web/174-path-visual` are on `main`**, so the video shows the final look.
 
 1. Pull `main`. Run `make setup` and `make ingest`. Optional: the Gemini key in `.env`, then `npm run llm:check` (better Czech drafts; mock mode also works).
-2. Reset the demo data before every take: `make demo-reset` once #157 lands, until then `rm -f data/runtime/progress.json data/runtime/meetings.json && make setup` (see [DEMO.md](DEMO.md)). After shot 6, restore the journey with `git checkout config/journeys/`.
-3. `make run`, open `http://localhost:5173`. Logins from the README, all with password `changeme`: `demo`, `hr`, `manager`, `admin`. The phone for shot 2 is signed in as `hr`.
-4. Browser window **1440 px wide**, zoom 100 % (125 % if text looks small), no bookmarks bar, no other tabs, notifications off.
-5. Record each shot separately (QuickTime or OBS), redo bad takes, cut in any editor. Export MP4, 1080p, with the voiceover as the only sound.
-6. Before export, check every frame: no `.env`, no key, no terminal, no raw organizer text, only invented names. In shot 6 type our own fact, not a sentence from the organizer files.
-7. Keep the video outside the repo: on the laptop, on a USB stick and in the team drive. Embed it in the slides and keep a second copy open in a player.
+2. The seeded `demo` has **Boot & Wasser** as the next mission and the HR meeting after it. Before shot 2, play Boot & Wasser off camera (or record it as shot 8), so the meeting is unlocked. #157 can make the reset stop at the meeting instead.
+3. Reset the demo data before every take: `make demo-reset` once #157 lands, until then `rm -f data/runtime/progress.json data/runtime/meetings.json && make setup` (see [DEMO.md](DEMO.md)). After shot 6, restore the journey with `git checkout config/journeys/`.
+4. `make run`, open `http://localhost:5173`. Logins from the README, all with password `changeme`: `demo`, `hr`, `manager`, `admin`. The phone for shot 2 is signed in as `hr`.
+5. Browser window **1440 px wide**, zoom 100 % (125 % if text looks small), no bookmarks bar, no other tabs, notifications off.
+6. Record each shot separately (QuickTime or OBS), redo bad takes, cut in any editor. Export MP4, 1080p, with the voiceover as the only sound.
+7. Before export, check every frame: no `.env`, no key, no terminal, no raw organizer text, only invented names. In shot 6 type our own fact, not a sentence from the organizer files.
+8. Keep the video outside the repo: on the laptop, on a USB stick and in the team drive. Embed it in the slides and keep a second copy open in a player.
 
 #158 checks the route before recording, so takes do not fail half way.
 
