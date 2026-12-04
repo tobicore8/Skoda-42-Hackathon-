@@ -22,7 +22,7 @@ describe('first-90-days journey', () => {
   });
 
   it('keeps levels short for every leader profile, including the extra feedback practice in level 3', () => {
-    expect(journey.levels).toHaveLength(3);
+    expect(journey.levels).toHaveLength(4);
     for (const level of journey.levels) {
       for (const p of PROFILES) {
         const visible = level.missionIds.filter(visibleTo(p));

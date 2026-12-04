@@ -49,5 +49,8 @@ export const seededQuestionKnowledge: Knowledge = {
     chunk('production/slide-5', 'Learning from mistakes', 'When someone makes a mistake, first ask what happened and listen to their explanation.'),
     chunk('team/slide-2', 'Leading a new team', 'With a new team, first listen to how the group works and what it needs from you.'),
     chunk('team/slide-3', 'Year-end thanks', 'At year end, thank the team for specific contributions and the difference they made.'),
+    chunk('strategy/slide-1', 'Team goals', 'A good team goal clearly supports a goal of your area or department.'),
+    chunk('strategy/slide-2', 'Announcing a change', 'When you announce a change, the message that helps your team most gives the reason, what changes and what stays the same.'),
+    chunk('finance/slide-1', 'Investments and running costs', 'An investment, unlike a running cost, is typically a larger purchase such as a new machine that is used for years.'),
   ],
 };
