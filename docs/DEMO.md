@@ -10,9 +10,12 @@ repository.
 2. Run `make setup`, then `make ingest`.
 3. Leave `LLM_API_KEY=changeme` for the reliable fallback route.
 4. Run `make run` and open `http://localhost:5173`.
-5. Reset the demo data, so both leaders start where the route expects them:
-   `rm -f data/runtime/progress.json data/runtime/meetings.json && make setup`.
-   This keeps the logins and reseeds the dashboard cohort and the demo leader.
+5. Reset the demo data before every run or recording take: `make demo-reset`.
+   It deletes progress, meetings and events in `data/runtime/`, restores
+   `config/journeys/` from git (admin edits are lost), and reseeds the logins,
+   the dashboard cohort and the demo leader. After it, `demo` has Boot & Wasser
+   done and the **HRBP meeting** next. `make setup` alone leaves Boot & Wasser
+   next, as in the table below.
 6. Open two browser windows: window A for the leader, window B for HR (or a
    phone for B). Sign in to B as `hr` / `changeme` before you start.
 7. Set the browser zoom so the path and its labels are readable from the room.
