@@ -196,7 +196,7 @@ Admin API (role `admin`): `POST /api/journeys` creates a journey, `PUT /api/jour
 
 Reading journeys (`GET /api/journeys`, `GET /api/journeys/:id`) needs a login. Only `admin` and `hr` receive drafts and hidden missions; for everyone else they are removed from the journey, so draft quiz answers never reach a leader.
 
-Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics grouped with count and last asked date, shown only when at least 2 different people asked (no user ids). A topic is a short free-text phrase, so HR may still see a name if 2 people typed the same one. HR and admin see them in a "Missing topics" panel on the home page; `make setup` seeds a few for the demo. The panel lists topics only; there is no "Create mission" button yet (#161).
+Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics grouped with count and last asked date, shown only when at least 2 different people asked (no user ids). A topic is a short free-text phrase, so HR may still see a name if 2 people typed the same one. HR and admin see them in a "Missing topics" panel on the home page; `make setup` seeds a few for the demo. **Create mission** opens **Draft with AI** with the topic prefilled. Rewrite it as a verified fact without personal information, then generate a draft. HR can review the draft in the current session. Admins can save it to a journey as a draft and publish it separately.
 
 ## Team workflow
 
@@ -239,7 +239,6 @@ All people and the company Nordwerk Automotive in the scenarios are fictional.
 - The language switch covers UI text and mission content; the organizer material the assistant quotes stays English.
 - Mission ratings (HR "lowest rated", management "Positive ratings") come only from the synthetic cohort: the app has no rating button yet (#162).
 - The topics Strategy and Finance have no missions yet, so their topic cards on the leader home are empty.
-- Missing topics has no "Create mission" button: an admin adds a mission for the topic in the admin view (#161).
 
 ## Working with Git
 

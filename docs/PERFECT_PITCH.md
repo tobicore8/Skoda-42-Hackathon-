@@ -127,7 +127,6 @@ Fixes that show in the video: #177 (assistant answers), #172 (HR list), #157 (re
 ## 10. Do not claim
 
 - **Leaders rating missions:** there is no rating button yet (#162). Ratings on the dashboards come from the synthetic cohort.
-- **"Create mission" from Missing topics:** not connected yet (#161).
 - **Live updates without reload:** only after #156.
 - **That the video is live:** it is not. Say "a recording of the running app".
 

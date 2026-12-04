@@ -62,7 +62,7 @@ export const createJourney = (journey: Journey) =>
 
 export interface DraftSource { id: string; label: string; sentences: string[] }
 export const fetchSources = () => request<DraftSource[]>('/api/admin/sources');
-export const draftMission = (body: { sourceId: string; type: 'article' | 'quiz' | 'action'; sentenceIndex?: number; fact?: string }) =>
+export const draftMission = (body: { sourceId?: string; type: 'article' | 'quiz' | 'action'; sentenceIndex?: number; fact?: string }) =>
   request<Mission>('/api/admin/drafts', { method: 'POST', body: JSON.stringify(body) });
 
 export const fetchManagement = () => request<Management>('/api/dashboard/management');

@@ -16,7 +16,12 @@ export function draftReviewKey(mission: Mission): 'admin.mockReview' | 'admin.ai
   return 'admin.aiReview';
 }
 
-export function MissionForm({ mission, others, onChange }: { mission: Mission; others: Mission[]; onChange: (m: Mission) => void }) {
+export function MissionForm({ mission, others, onChange, canPublish = true }: {
+  mission: Mission;
+  others: Mission[];
+  onChange: (m: Mission) => void;
+  canPublish?: boolean;
+}) {
   const { t } = useT();
   const set = (patch: Record<string, unknown>) => onChange({ ...mission, ...patch } as Mission);
   const audience = mission.audience ?? {};
@@ -33,7 +38,7 @@ export function MissionForm({ mission, others, onChange }: { mission: Mission; o
       {mission.status === 'draft' && (
         <div className="notice row">
           <span>{t(draftReviewKey(mission))}</span>
-          <button type="button" className="button small" onClick={() => set({ status: 'published' })}>{t('admin.publish')}</button>
+          {canPublish && <button type="button" className="button small" onClick={() => set({ status: 'published' })}>{t('admin.publish')}</button>}
         </div>
       )}
       {mission.sources?.length ? <SourceList ids={mission.sources} /> : null}

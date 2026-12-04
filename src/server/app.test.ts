@@ -665,6 +665,7 @@ describe('AI mission builder API', () => {
     expect(readFileSync(join(journeysDir, 'sample.json'), 'utf8')).toBe(before);
     expect((await draft('leader', { sourceId: 'vacation/slide-2', sentenceIndex: 0, type: 'quiz' })).status).toBe(403);
     expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 9, type: 'quiz' })).status).toBe(404);
+    expect((await draft('admin', { sentenceIndex: 0, type: 'quiz' })).status).toBe(400);
     expect((await draft('admin', { sourceId: 'nope', sentenceIndex: 0, type: 'quiz' })).status).toBe(404);
     expect((await draft('admin', { sourceId: 'vacation/slide-2', type: 'quiz' })).status).toBe(400);
     expect((await draft('admin', { sourceId: 'vacation/slide-2', sentenceIndex: 0, fact: 'Leaders meet their HRBP.', type: 'quiz' })).status).toBe(400);
@@ -675,6 +676,18 @@ describe('AI mission builder API', () => {
     const fact = (f: string) => draft('hr', { sourceId: 'vacation/slide-2', fact: f, type: 'article' });
     expect((await fact('Leaders meet their HRBP in week one.')).status).toBe(200);
     expect((await fact('Leaders meet their HRBP in week one. They also meet a mentor.')).status).toBe(400);
+  });
+
+  it.each(['admin', 'hr'])('lets %s draft a verified fact without citing an unrelated source', async (role) => {
+    const file = join(journeysDir, 'sample.json');
+    const before = readFileSync(file, 'utf8');
+    const fact = 'Synthetic team leaders meet their mentor in the first week.';
+    const res = await draft(role, { fact, type: 'article' });
+    expect(res.status).toBe(200);
+    const mission = await res.json();
+    expect(mission).toMatchObject({ type: 'article', status: 'draft', origin: 'ai', config: { body: { en: fact } } });
+    expect(mission.sources).toBeUndefined();
+    expect(readFileSync(file, 'utf8')).toBe(before);
   });
 
   it('limits drafts per user', async () => {

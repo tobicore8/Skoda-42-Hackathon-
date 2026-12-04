@@ -55,4 +55,4 @@ TypeScript everywhere: React with Vite, a small Express API, JSON files as stora
 ## Not done yet (say it plainly if asked)
 
 **15. Can leaders rate missions? Can HR turn a missing topic into a mission?**
-Not yet. The server accepts ratings, but leaders have no rating button yet (#162); the ratings on the dashboards come from the synthetic cohort. HR sees missing topics, but the "Create mission" button is not connected to the AI builder yet (#161).
+Ratings: not yet. The server accepts them, but leaders have no rating button yet (#162); the ratings on the dashboards come from the synthetic cohort. Missing topics: yes. "Create mission" opens Draft with AI with the topic prefilled; HR rewrites it as a verified fact and reviews the draft, and only an admin saves or publishes it (#161).

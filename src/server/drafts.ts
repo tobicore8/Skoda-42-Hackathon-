@@ -16,7 +16,7 @@ export const CS_REVIEW_MARK = '[AI: ke kontrole rodilým mluvčím]';
 /** Marks untranslated text in mock (non-AI) Czech fields so it never pretends to be finished Czech (#136). */
 export const CS_TRANSLATE_MARK = '[K překladu]';
 
-export interface DraftRequest { chunk: KnowledgeChunk; type: DraftType; sentenceIndex?: number; fact?: string }
+export interface DraftRequest { chunk?: KnowledgeChunk; type: DraftType; sentenceIndex?: number; fact?: string }
 
 const Common = { topic: TopicSchema, title: L10nSchema, summary: L10nSchema };
 const Shapes = {
@@ -36,10 +36,11 @@ const TASK: Record<DraftType, string> = {
 
 export async function buildDraft(request: DraftRequest, llm: LlmConfig, system: string): Promise<Mission> {
   const { chunk, type } = request;
-  const fact = request.fact?.trim() ?? oneSentence(chunk.sentences[request.sentenceIndex ?? 0] ?? '');
+  const fact = request.fact?.trim() ?? oneSentence(chunk?.sentences[request.sentenceIndex ?? 0] ?? '');
   const base = {
-    id: `ai-${type}-${chunk.id.replace(/[^a-z0-9]+/g, '-')}`, type, xp: type === 'article' ? 10 : 15, estMinutes: 2,
-    sources: [chunk.id], status: 'draft' as const, origin: 'ai' as const,
+    id: `ai-${type}-${chunk ? chunk.id.replace(/[^a-z0-9]+/g, '-') : 'typed-fact'}`,
+    type, xp: type === 'article' ? 10 : 15, estMinutes: 2,
+    ...(chunk ? { sources: [chunk.id] } : {}), status: 'draft' as const, origin: 'ai' as const,
   };
   // Only TASK (our text) and one sentence: the slide title is organizer text too, so it is not sent.
   const prompt = TASK[type];
@@ -54,7 +55,7 @@ export async function buildDraft(request: DraftRequest, llm: LlmConfig, system: 
     const mission = MissionSchema.safeParse({ ...base, topic, title, summary: marked, config });
     if (mission.success) return mission.data as Mission;
   }
-  return mockDraft(base, fact, chunk.title);
+  return mockDraft(base, fact, chunk?.title ?? fact);
 }
 
 // Without an AI key, mark every Czech field clearly for translation so it never pretends to be Czech (#136).

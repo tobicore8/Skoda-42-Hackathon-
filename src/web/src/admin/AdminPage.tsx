@@ -15,7 +15,31 @@ import {
 
 type Saved = 'idle' | 'saving' | 'saved' | 'failed';
 
-export function AdminPage({ onBack }: { onBack: () => void }) {
+export function AdminPage({ onBack, initialFact, draftOnly = false }: {
+  onBack: () => void;
+  initialFact?: string;
+  draftOnly?: boolean;
+}) {
+  if (draftOnly) return <DraftReview onBack={onBack} initialFact={initialFact} />;
+  return <JourneyEditor onBack={onBack} initialFact={initialFact} />;
+}
+
+function DraftReview({ onBack, initialFact }: { onBack: () => void; initialFact?: string }) {
+  const { t } = useT();
+  const [draft, setDraft] = useState<Mission | null>(null);
+
+  return (
+    <section className="admin">
+      <button type="button" className="button secondary small" onClick={onBack}>{t('runner.close')}</button>
+      <h2>{t('admin.title')}</h2>
+      <p className="notice">{t('admin.hrDraftReview')}</p>
+      <AiDraftPanel initialFact={initialFact} onDraft={setDraft} />
+      {draft && <MissionForm mission={draft} others={[]} onChange={setDraft} canPublish={false} />}
+    </section>
+  );
+}
+
+function JourneyEditor({ onBack, initialFact }: { onBack: () => void; initialFact?: string }) {
   const { t, l10n } = useT();
   const [journeys, setJourneys] = useState<{ id: string; title?: L10n }[]>([]);
   const [original, setOriginal] = useState<Journey | null>(null);
@@ -174,6 +198,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
             >{t('admin.add')}</button>
           </div>
           <AiDraftPanel
+            initialFact={initialFact}
             onDraft={(m) => {
               const id = uniqueId(draft, m.id);
               edit(addMission(draft, { ...m, id }, places.find((p) => p.key === newWhere)!.where));
