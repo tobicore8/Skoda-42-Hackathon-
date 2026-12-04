@@ -1,16 +1,27 @@
 // The onboarding assistant: retrieval on our server, Gemini for the wording.
-// Gemini gets only the question (plus our own quiz text as context) and ONE sentence of organizer
-// material (KICKOFF section 7). Without a key, or when Gemini fails, the best passage is shown instead.
+// Gemini gets the question, the text of the mission on screen (our own content, see screen.ts) and the best
+// matching passages of the organizer material (the organizers lifted the one-sentence limit on 4 Dec).
+// Without a key, or when Gemini fails, the best sentence of the material is shown instead.
 import { z } from 'zod';
-import { generateJson, generateText, llmEnabled, oneSentence, type LlmConfig } from './llm';
+import { generateJson, llmEnabled, type LlmConfig } from './llm';
 import { formatExcerpt, meetsRetrievalThreshold, rankSentences, type KnowledgeIndex } from './retrieval';
 import type { KnowledgeChunk } from '../../pipelines/knowledge';
 
 export const PROMPT_FILE = 'config/prompts/assistant.md';
 const NO_ANSWER = 'NO_ANSWER';
 const LANGUAGE = { en: 'English', cs: 'Czech' } as const;
+/** Passages of the material sent with a question, and the length of each. */
+export const PASSAGES = 3;
+const PASSAGE_CHARS = 1200;
 
-export interface AssistantQuestion { question: string; locale: 'en' | 'cs'; context?: string }
+export interface AssistantQuestion {
+  question: string;
+  locale: 'en' | 'cs';
+  /** Our own text that helps the search, e.g. the quiz question. Never the answer options. */
+  context?: string;
+  /** The mission open on screen. The server looks up its text; the browser sends ids only. */
+  screen?: { journeyId: string; missionId: string };
+}
 export interface SourceRef { id: string; label: string }
 export interface AssistantAnswer {
   /** llm = worded by Gemini, retrieval = best passage from the material, none = no answer found. */
@@ -18,21 +29,24 @@ export interface AssistantAnswer {
   answer: string | null;
   sources: SourceRef[];   // what the answer is based on
   related: SourceRef[];   // other passages that matched
+  /** True when the answer draws on the mission on screen. */
+  fromScreen?: boolean;
 }
-export interface AssistantDeps { index: KnowledgeIndex; llm: LlmConfig; system: string }
+export interface AssistantDeps { index: KnowledgeIndex; llm: LlmConfig; system: string; screenText?: string }
 
 const ref = (chunk: KnowledgeChunk): SourceRef => ({ id: chunk.id, label: chunk.label });
 const Terms = z.object({ terms: z.string() });
+/** used: 0 = the screen, 1..n = the numbered passages. */
+const Reply = z.object({ answer: z.string(), used: z.array(z.number().int()) });
 
 export async function answerQuestion(q: AssistantQuestion, deps: AssistantDeps): Promise<AssistantAnswer> {
   const useLlm = llmEnabled(deps.llm);
   const query = q.context ? `${q.question} ${q.context}` : q.question;
 
-  // The material is English. For a Czech question, or an English one whose words are not in the material,
-  // Gemini turns the question (and nothing else) into a few English search terms. They count half in the ranking.
-  // Question words are left out on purpose: "when" made Gemini add "deadline" and "schedule", which found the wrong slide.
+  // The material is English and uses its own words ("requisition", not "hire"). With a key, Gemini turns the
+  // question (and nothing else) into a few English search terms. They count half in the ranking.
   let ranked = rankSentences(deps.index, query);
-  if (useLlm && (q.locale === 'cs' || !ranked.length)) {
+  if (useLlm) {
     const terms = await generateJson(Terms, {
       system: 'Translate the key words of the question into English search keywords for an onboarding handbook for team leaders: '
         + '2 to 6 words. Leave out question words (when, how, who, what) and words about time. '
@@ -42,27 +56,36 @@ export async function answerQuestion(q: AssistantQuestion, deps: AssistantDeps):
     }, deps.llm);
     if (terms.ok) ranked = rankSentences(deps.index, query, terms.data.terms);
   }
-
-  // The best single sentence decides the source; other matching slides are listed as related.
-  if (!ranked.length) return { mode: 'none', answer: null, sources: [], related: [] };
-  const best = ranked[0];
   const chunks = [...new Set(ranked.map((r) => r.chunk))];
-  const related = chunks.filter((c) => c !== best.chunk).slice(0, 2).map(ref);
+  if (!chunks.length && !deps.screenText) return { mode: 'none', answer: null, sources: [], related: [] };
 
   if (useLlm) {
-    const prompt = q.context ? `${q.question}\n\nQuiz question: ${q.context}` : q.question;
-    const result = await generateText({
+    const passages = chunks.slice(0, PASSAGES);
+    const prompt = [
+      `Leader's question: ${q.question}`,
+      q.context ? `Quiz question on screen: ${q.context}` : '',
+      deps.screenText ? `On screen now (source 0):\n${deps.screenText}` : 'Nothing is open on screen.',
+    ].filter(Boolean).join('\n\n');
+    const result = await generateJson(Reply, {
       system: deps.system.replaceAll('{{language}}', LANGUAGE[q.locale]),
       prompt,
-      excerpt: oneSentence(best.sentence),
-      maxOutputTokens: 300,
+      material: passages.map((c) => formatExcerpt(c.text, PASSAGE_CHARS)),
+      maxOutputTokens: 600,
     }, deps.llm);
-    if (result.ok && result.text.trim() === NO_ANSWER) return { mode: 'none', answer: null, sources: [], related: chunks.slice(0, 3).map(ref) };
-    if (result.ok) return { mode: 'llm', answer: result.text.trim(), sources: [ref(best.chunk)], related };
+    if (result.ok) {
+      const answer = result.data.answer.trim();
+      if (!answer || answer === NO_ANSWER) return { mode: 'none', answer: null, sources: [], related: chunks.slice(0, 3).map(ref) };
+      const used = new Set(result.data.used);
+      const sources = passages.filter((_, i) => used.has(i + 1));
+      const related = chunks.filter((c) => !sources.includes(c)).slice(0, 2).map(ref);
+      const fromScreen = Boolean(deps.screenText) && used.has(0);
+      return { mode: 'llm', answer, sources: sources.map(ref), related, ...(fromScreen ? { fromScreen } : {}) };
+    }
   }
   // Retrieval-only: require a strong match and show at most a short, cleanly spaced excerpt (#133).
-  if (!meetsRetrievalThreshold(best)) return { mode: 'none', answer: null, sources: [], related: [] };
-  return { mode: 'retrieval', answer: formatExcerpt(best.sentence), sources: [ref(best.chunk)], related };
+  const best = ranked[0];
+  if (!best || !meetsRetrievalThreshold(best)) return { mode: 'none', answer: null, sources: [], related: [] };
+  return { mode: 'retrieval', answer: formatExcerpt(best.sentence), sources: [ref(best.chunk)], related: chunks.slice(1, 3).map(ref) };
 }
 
 /** Sliding-window limit per user, kept in memory. Protects the Gemini quota. */

@@ -640,6 +640,42 @@ describe('assistant API', () => {
     expect((await ask('admin', { question: 'vacation?', locale: 'en' })).status).toBe(200);
   });
 
+  it('looks up the mission on screen from its ids and sends only published missions to the model', async () => {
+    const inputs: string[] = [];
+    const fakeGemini = (async (_url: string, init: RequestInit) => {
+      inputs.push(JSON.parse(String(init.body)).input);
+      const text = JSON.stringify({ terms: 'welcome', answer: 'It welcomes you.', used: [0] });
+      return new Response(JSON.stringify({ steps: [{ type: 'model_output', content: [{ type: 'text', text }] }] }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const aiServer = createApp({
+      journeysDir, usersFile, progressFile, eventsFile, secret: 'test-secret',
+      assistant: { knowledgeFile, llm: { apiKey: 'k', models: ['m'], fetch: fakeGemini, log: () => {} }, system: 'Answer in {{language}}.' },
+    }).listen(0);
+    const aiBase = `http://localhost:${(aiServer.address() as AddressInfo).port}`;
+    try {
+      const { token } = await (await fetch(`${aiBase}/api/login`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'leader', password: 'pw' }),
+      })).json();
+      const askAi = (screen: object) => fetch(`${aiBase}/api/assistant`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify({ question: 'What is this about?', locale: 'en', screen }),
+      }).then((r) => r.json());
+
+      const welcome = withDrafts.missions.find((m: { id: string }) => m.id === 'article-welcome');
+      expect(await askAi({ journeyId: 'sample', missionId: 'article-welcome' })).toMatchObject({ mode: 'llm', fromScreen: true });
+      expect(inputs.at(-1)).toContain(`On screen now (source 0):\nMission (article): ${welcome.title.en}`);
+
+      // Hidden in the 'drafts' journey, and a journey id that is not a file name: the mission text is never sent.
+      const before = inputs.length;
+      expect(await askAi({ journeyId: 'drafts', missionId: 'article-welcome' })).not.toHaveProperty('fromScreen');
+      expect(await askAi({ journeyId: '../sample', missionId: 'article-welcome' })).not.toHaveProperty('fromScreen');
+      expect(inputs.slice(before).some((input) => input.includes('Mission (article)'))).toBe(false);
+    } finally {
+      await new Promise<void>((resolve) => aiServer.close(() => resolve()));
+    }
+  });
+
   it('counts unanswered questions as missing topics for HR, without user ids', async () => {
     const res = await ask('leader', { question: 'Where is the Zebra garage?', locale: 'en' });
     expect(await res.json()).toMatchObject({ mode: 'none' });
