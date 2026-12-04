@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { verifyPassword } from './auth';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { buildCohort } from './cohort';
 import { buildSeedUsers, SEED_ACCOUNTS } from './seed';
 import { readJourney } from './storage';
@@ -54,5 +56,18 @@ describe('seeded display names (#131)', () => {
   it('do not share a first name with the synthetic cohort', () => {
     const cohortFirst = new Set(buildCohort(readJourney('config/journeys', 'sample')!).users.map((u) => u.displayName.split(' ')[0]));
     for (const name of names) expect(cohortFirst.has(name.split(' ')[0]), name).toBe(false);
+  });
+
+  it('do not share a first name with characters in the games and scenarios', () => {
+    const files = (dir: string): string[] => readdirSync(dir).flatMap((f) => {
+      const path = join(dir, f);
+      return statSync(path).isDirectory() ? files(path) : /\.(ts|tsx|json)$/.test(f) ? [path] : [];
+    });
+    const text = [...files('src/web/src/runner'), ...files('src/modules')].map((f) => readFileSync(f, 'utf8')).join('\n');
+    // The demo leader is the pitch persona Eva on purpose (docs/PERFECT_PITCH.md).
+    for (const name of names.filter((n) => !n.startsWith('Eva '))) {
+      const first = name.split(' ')[0];
+      expect(new RegExp(`(^|[^\\p{L}])${first}([^\\p{L}]|$)`, 'u').test(text), name).toBe(false);
+    }
   });
 });
