@@ -1,0 +1,33 @@
+:root{--emerald:#0E3A2F;--electric:#78FAAE;--paper:#F4F7F4;--field:#E3ECE7;--ink:#0E3A2F;--soft:#C9DDD6}
+section{padding:112px 128px;font-family:'Inter',Arial,sans-serif;color:var(--ink);background:var(--paper);display:flex;flex-direction:column;gap:48px}
+section.dark{background:var(--emerald);color:#F4F7F4}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;margin:0;letter-spacing:-0.02em}
+h1{font-size:120px;line-height:1;font-weight:700}
+h2{font-size:56px;line-height:1.08;font-weight:700}
+h3{font-size:32px;line-height:1.2;font-weight:700}
+p,li{font-size:26px;line-height:1.45;margin:0}
+.lead{font-size:32px;line-height:1.35}
+.dark .lead,.dark .soft{color:var(--soft)}
+.feat{display:grid;grid-template-columns:600px 1fr;gap:72px;align-items:center}
+.copy{display:flex;flex-direction:column;gap:32px}
+.facts{margin:0;padding-left:30px;display:flex;flex-direction:column;gap:16px}
+.facts li::marker{color:var(--emerald)}
+.dark .facts li::marker{color:var(--electric)}
+.shot{background:var(--emerald);height:824px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:32px}
+.dark .shot{background:var(--field)}
+.shot img{object-fit:contain}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:56px;margin-top:auto}
+.trio h3{color:var(--electric);margin-bottom:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:96px}
+.cols h3{margin-bottom:24px}
+.cols p{margin-bottom:20px}
+.cols p b{font-weight:600}
+.steps{display:flex;flex-direction:column;gap:40px}
+.step p{font-family:'Space Grotesk',Arial,sans-serif;font-size:56px;line-height:1.1;font-weight:700}
+.clips{display:grid;grid-template-columns:repeat(2,600px);gap:32px;justify-content:center}
+.clips img{width:600px;height:375px;object-fit:contain;background:#F4F7F4}
+h1,h2,.copy p,.copy ul,.trio,.step{animation:rise .5s ease-out both}
+.copy p,.trio{animation-delay:.12s}.copy ul,.step:nth-child(2){animation-delay:.24s}.step:nth-child(3){animation-delay:.36s}
+.shot{animation:fade .6s ease-out .1s both}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+@keyframes fade{from{opacity:0}}
