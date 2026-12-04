@@ -200,8 +200,11 @@ h2 { font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; color: var(--e
 .path-layout h2, .path-layout .stats { color: var(--electric); }
 .path-layout h3 { color: var(--white); }
 .path-layout .muted { color: var(--on-dark-muted); }
-.path-layout .button.secondary { color: var(--white); border-color: var(--white); }
-.path-layout .button.secondary:hover:enabled { background: var(--on-dark-hover); }
+/* Whole path card, not only .path-layout: the 'Show topics' button sits above the path (from #178). */
+.card:has(.path-layout) .button.secondary { color: var(--white); border-color: var(--white); }
+.card:has(.path-layout) .button.secondary:hover:enabled { background: var(--on-dark-hover); }
+/* Notices keep their light background, so their text stays dark on the emerald card. */
+.card:has(.path-layout) .notice { color: var(--black); }
 .path-layout { display: grid; gap: var(--space); }
 @media (min-width: 800px) {
   .path-layout { grid-template-columns: 240px 1fr; }
