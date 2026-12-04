@@ -33,10 +33,8 @@
   --hr-status-success-fg: var(--emerald);
   --hr-status-success-bd: var(--mint-grey);
 
-  /* Warning = --yellow fill with emerald text (DESIGN.md 2.2, 10.3:1) */
-  --hr-status-warn-bg: var(--yellow);
-  --hr-status-warn-fg: var(--emerald);
-  --hr-status-warn-bd: var(--warning);
+  --hr-status-warn-bg: #457654;
+  --hr-status-warn-fg: var(--white);
 
   /* Alert = red text and border on white (DESIGN.md 2.2 and 6, 5.1:1) */
   --hr-status-alert-bg: var(--white);
@@ -348,7 +346,7 @@
   border-radius: 50%;
   background: var(--hr-status-warn-bg);
   color: var(--hr-status-warn-fg);
-  border: 1px solid var(--hr-status-warn-bd);
+  border: 0;
   line-height: 1.25;
 }
 
@@ -415,6 +413,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  background-color: #e2e8e3;
 }
 
 .hr-topbar {
@@ -970,7 +969,7 @@
 }
 
 .hr-kpi-card.is-emerald .hr-kpi-dot { background: var(--hr-emerald); }
-.hr-kpi-card.is-warn .hr-kpi-dot    { background: var(--hr-status-warn-fg); }
+.hr-kpi-card.is-warn .hr-kpi-dot    { background: var(--hr-status-warn-bg); }
 
 .hr-kpi-value-row {
   display: flex;
@@ -1096,7 +1095,7 @@
 .hr-avatar-warn {
   background: var(--hr-status-warn-bg);
   color: var(--hr-status-warn-fg);
-  border-color: var(--hr-status-warn-bd);
+  border: 0;
 }
 
 .hr-triage-info {
@@ -1205,7 +1204,7 @@
 .hr-status-pill.is-stuck {
   background: var(--hr-status-warn-bg);
   color: var(--hr-status-warn-fg);
-  border-color: var(--hr-status-warn-bd);
+  border: 0;
 }
 
 .hr-status-pill.is-alert {
@@ -1466,7 +1465,7 @@
 .hr-quality-metric.is-warn {
   background: var(--hr-status-warn-bg);
   color: var(--hr-status-warn-fg);
-  border-color: var(--hr-status-warn-bd);
+  border: 0;
 }
 
 .hr-quality-metric.is-alert {
