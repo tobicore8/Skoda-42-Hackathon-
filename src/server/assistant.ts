@@ -3,7 +3,7 @@
 // material (KICKOFF section 7). Without a key, or when Gemini fails, the best passage is shown instead.
 import { z } from 'zod';
 import { generateJson, generateText, llmEnabled, oneSentence, type LlmConfig } from './llm';
-import { rankSentences, type KnowledgeIndex } from './retrieval';
+import { formatExcerpt, meetsRetrievalThreshold, rankSentences, type KnowledgeIndex } from './retrieval';
 import type { KnowledgeChunk } from '../../pipelines/knowledge';
 
 export const PROMPT_FILE = 'config/prompts/assistant.md';
@@ -60,8 +60,9 @@ export async function answerQuestion(q: AssistantQuestion, deps: AssistantDeps):
     if (result.ok && result.text.trim() === NO_ANSWER) return { mode: 'none', answer: null, sources: [], related: chunks.slice(0, 3).map(ref) };
     if (result.ok) return { mode: 'llm', answer: result.text.trim(), sources: [ref(best.chunk)], related };
   }
-  // Retrieval-only: the full passage is shown, because it never leaves our server.
-  return { mode: 'retrieval', answer: best.chunk.text, sources: [ref(best.chunk)], related };
+  // Retrieval-only: require a strong match and show at most a short, cleanly spaced excerpt (#133).
+  if (!meetsRetrievalThreshold(best)) return { mode: 'none', answer: null, sources: [], related: [] };
+  return { mode: 'retrieval', answer: formatExcerpt(best.sentence), sources: [ref(best.chunk)], related };
 }
 
 /** Sliding-window limit per user, kept in memory. Protects the Gemini quota. */

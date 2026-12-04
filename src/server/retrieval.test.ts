@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIndex, rankSentences, search, tokenize } from './retrieval';
+import { buildIndex, formatExcerpt, meetsRetrievalThreshold, rankSentences, search, tokenize } from './retrieval';
 import { knowledge } from './test-knowledge';
 
 describe('tokenize', () => {
@@ -73,5 +73,25 @@ describe('rankSentences', () => {
 
   it('returns nothing when no sentence matches', () => {
     expect(rankSentences(index, 'capital of France')).toEqual([]);
+  });
+});
+
+describe('meetsRetrievalThreshold and formatExcerpt (#133)', () => {
+  const index = buildIndex(knowledge);
+
+  it('accepts strong on-topic matches and rejects weak off-topic matches', () => {
+    const vacation = rankSentences(index, 'When do we plan vacation?')[0];
+    expect(meetsRetrievalThreshold(vacation)).toBe(true);
+
+    const offTopic = rankSentences(index, 'My team member has a broken laptop')[0];
+    expect(offTopic).toBeDefined();
+    expect(meetsRetrievalThreshold(offTopic)).toBe(false);
+  });
+
+  it('adds missing spaces and caps long excerpts cleanly', () => {
+    expect(formatExcerpt('HeadingText starts here.Next sentence:details.')).toBe('Heading Text starts here. Next sentence: details.');
+    const long = formatExcerpt('word '.repeat(80), 40);
+    expect(long.length).toBeLessThanOrEqual(40);
+    expect(long.endsWith('…')).toBe(true);
   });
 });
