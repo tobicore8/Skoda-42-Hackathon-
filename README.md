@@ -83,7 +83,7 @@ Only features that work today are marked Done. Each PR updates its row.
 | Sources under missions, AI answers and AI drafts (labels only via `GET /api/sources`, one `SourceList` component) | Done | #43 |
 | Event log (`POST /api/events`, `data/runtime/events.jsonl`) and synthetic cohort of 40 leaders | Done | #22 |
 | HR dashboard (`GET /api/hr/overview`): stuck leaders with a mock reminder, level tests, most asked quiz questions, content quality, unit filter, leader detail for role hr | Done | #35 |
-| Management dashboard (aggregated per unit, units under 5 leaders merged or hidden, KPIs, topic gaps, 8-week trend) | Done | #36 |
+| Management dashboard (aggregated per unit, units under 5 leaders merged or hidden, KPIs, topic gaps, 8-week trend). Side panel to pick a unit, KPI cards with rings, unit comparison chart and a weekly line chart that animate in (transform and opacity only, still under reduced motion) | Done | #36 |
 | Daily sprint card on the topic home and full path, with readable text on both | Done | #31, #132 |
 | Journey complete: once every level is passed, the home shows a finish panel (journey title, total XP, levels, badges, level-passed illustration) instead of an empty sprint | Done | #140 |
 | Mobile and accessibility pass: skip link, visible focus, 44 px touch targets, field contrast, small-screen layout (checked by code and contrast numbers, not yet on a real phone) | Done | #24 |

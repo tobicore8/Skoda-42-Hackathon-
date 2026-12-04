@@ -173,7 +173,7 @@ function Home({ user, onUserChange, onLogout }: { user: SessionUser; onUserChang
           <MissingTopicsPanel />
         </HrScreen>
       )}
-      {!codeOpen && home === 'management-dashboard' && <div className="page"><main id="main" className="card wide"><ManagementDashboard /></main></div>}
+      {!codeOpen && home === 'management-dashboard' && <main id="main" className="mgmt-page"><ManagementDashboard /></main>}
       {home === 'admin' && (
         !codeOpen && adminOpen
           ? <div className="page"><main id="main" className="card wide path-card"><AdminPage onBack={() => setAdminOpen(false)} /></main></div>

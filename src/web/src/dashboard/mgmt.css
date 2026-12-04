@@ -1,0 +1,178 @@
+/* Management dashboard. Tokens and components from DESIGN.md only: emerald side panel (5.5), white square cards
+   on a --surface canvas, emerald table header (5.7), emerald bars on light tracks (6), electric only on emerald.
+   Motion follows the theme.css motion layer: ease-out, transform and opacity only, off under reduced motion. */
+.mgmt-page { min-height: calc(100vh - 64px); background: var(--surface); padding: var(--space-2); }
+.mgmt-shell {
+  display: grid; gap: var(--space-2); align-items: start;
+  width: 100%; max-width: 1200px; margin: 0 auto;
+}
+@media (min-width: 900px) { .mgmt-shell { grid-template-columns: 15rem minmax(0, 1fr); } }
+
+/* Side panel: avatar, unit list, privacy note */
+.mgmt-side {
+  display: grid; gap: var(--space-3); align-content: start;
+  padding: var(--space-3) var(--space-2);
+  background: var(--emerald); color: var(--white); box-shadow: var(--shadow);
+}
+@media (min-width: 900px) { .mgmt-side { position: sticky; top: var(--space-2); min-height: calc(100vh - 64px - 2 * var(--space-2)); } }
+.mgmt-profile { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.mgmt-avatar {
+  display: inline-grid; place-items: center; width: 64px; height: 64px; margin-bottom: var(--space-1);
+  border-radius: 50%; background: var(--electric); box-shadow: var(--shadow);
+}
+.mgmt-avatar path { fill: var(--emerald); }
+.mgmt-side-label {
+  margin: 0; font-size: .75rem; line-height: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--electric);
+}
+.mgmt-side-title { margin: 0; font-size: 1.25rem; line-height: 1.625rem; color: var(--white); }
+.mgmt-units { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.mgmt-units button {
+  display: flex; align-items: center; gap: var(--space-1); width: 100%; min-height: 44px;
+  padding: var(--space-1) 12px; border: 0; border-radius: var(--radius);
+  font: inherit; font-weight: 700; text-align: left; color: var(--white); background: transparent; cursor: pointer;
+  transition: background var(--m-in) var(--ease-out), transform var(--m-press) var(--ease-out);
+}
+.mgmt-units button:hover { background: var(--on-dark-hover); }
+.mgmt-units button:active { transform: scale(.98); }
+.mgmt-units button[aria-pressed='true'] { color: var(--electric); background: var(--on-dark-hover); }
+.mgmt-unit-count {
+  margin-left: auto; min-width: 28px; padding: 0 var(--space-1); border-radius: var(--radius-pill);
+  text-align: center; font-size: .875rem; font-variant-numeric: tabular-nums; color: var(--on-dark-muted);
+  box-shadow: inset 0 0 0 1px var(--on-dark-track);
+}
+/* The selected unit gets an electric dot as well as electric text, so state is never colour alone. */
+.mgmt-units button::before {
+  content: ''; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--electric);
+  transform: scale(0); opacity: 0; transition: transform var(--m-base) var(--ease-pop), opacity var(--m-in) var(--ease-out);
+}
+.mgmt-units button[aria-pressed='true']::before { transform: scale(1); opacity: 1; }
+.mgmt-units button[aria-pressed='true'] .mgmt-unit-count { color: var(--emerald); background: var(--electric); box-shadow: none; }
+.mgmt-privacy { display: grid; gap: 4px; padding-top: var(--space-2); border-top: 1px solid var(--on-dark-track); }
+.mgmt-privacy p:last-child { margin: 0; font-size: .875rem; line-height: 1.25rem; color: var(--on-dark-muted); }
+
+/* Main column */
+.mgmt-main { display: grid; gap: var(--space-2); min-width: 0; }
+.mgmt-top { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.mgmt-heading { margin: 0; font-size: 1.75rem; line-height: 2.125rem; color: var(--emerald); }
+.mgmt-updated { margin: 0; font-size: .875rem; color: var(--grey); }
+.mgmt-card { margin: 0; padding: var(--space-3); background: var(--white); box-shadow: var(--shadow); min-width: 0; }
+.mgmt-card h3 { margin: 0 0 var(--space-2); }
+
+/* KPI cards: label, big number, small ring */
+.mgmt-kpis {
+  display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+}
+.mgmt-kpi { display: grid; gap: var(--space-1); align-content: space-between; padding: var(--space-2) var(--space-3); transition: box-shadow var(--m-in) var(--ease-out); }
+.mgmt-kpi:hover { box-shadow: var(--shadow-hover); }
+.mgmt-kpi-label { font-size: .875rem; line-height: 1.25rem; font-weight: 700; color: var(--emerald); }
+.mgmt-kpi-body { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); }
+.mgmt-kpi-value { font-size: 2.5rem; line-height: 3rem; font-weight: 400; color: var(--black); font-variant-numeric: tabular-nums; }
+.mgmt-donut { flex: none; width: 48px; height: 48px; transform: rotate(-90deg); }
+.mgmt-donut circle { fill: none; stroke-width: 7; }
+.mgmt-donut-track { stroke: var(--grey-light); }
+.mgmt-donut-arc { stroke: var(--emerald); }
+
+/* Charts grid: comparison wide, topic gaps beside it, trend full width */
+.mgmt-grid { display: grid; gap: var(--space-2); }
+@media (min-width: 1000px) {
+  .mgmt-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .mgmt-full { grid-column: 1 / -1; }
+}
+
+/* Unit comparison: grouped columns, each column is a button that selects the unit */
+.mgmt-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0 0 var(--space-2); padding: 0; list-style: none; font-size: .875rem; }
+.mgmt-legend li { display: flex; align-items: center; gap: var(--space-1); }
+.mgmt-swatch { width: 14px; height: 14px; }
+.mgmt-swatch.completion, .mgmt-column-bar.completion > span { background: var(--emerald); }
+.mgmt-swatch.active, .mgmt-column-bar.active > span { background: var(--green); }
+.mgmt-columns {
+  position: relative; display: flex; gap: var(--space-2); align-items: flex-end;
+  padding: var(--space-1) 0 0 2.75rem; overflow-x: auto;
+}
+.mgmt-gridline { position: absolute; left: 2.75rem; right: 0; height: 0; border-top: 1px dashed var(--grey-light); pointer-events: none; }
+.mgmt-gridline::before {
+  content: attr(data-label); position: absolute; right: calc(100% + 6px); top: -.5rem;
+  font-size: .75rem; line-height: 1rem; color: var(--grey); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.mgmt-gridline.top { top: var(--space-1); }
+.mgmt-gridline.mid { top: calc(var(--space-1) + 80px); }
+.mgmt-column {
+  flex: 1 0 5.5rem; display: grid; justify-items: center; gap: 4px;
+  padding: 0 0 var(--space-1); border: 0; border-radius: var(--radius);
+  font: inherit; color: var(--black); background: transparent; cursor: pointer;
+  transition: background var(--m-in) var(--ease-out);
+}
+.mgmt-column:hover { background: var(--surface); }
+.mgmt-column-bars { display: flex; gap: 6px; align-items: flex-end; height: 160px; border-bottom: 2px solid var(--emerald); padding: 0 4px; }
+.mgmt-column-bar { display: block; width: 22px; height: 100%; }
+.mgmt-column-bar > span {
+  display: block; height: 100%; transform-origin: bottom;
+  transition: transform var(--m-layout) var(--ease-out), opacity var(--m-in) var(--ease-out);
+  animation: mgmt-grow-y var(--m-layout) var(--ease-out) both; animation-delay: 120ms;
+}
+.mgmt-columns.has-pick .mgmt-column:not([aria-pressed='true']) .mgmt-column-bar > span { opacity: .6; }
+.mgmt-column:hover .mgmt-column-bar > span { opacity: 1; }
+.mgmt-column-name { font-weight: 700; color: var(--emerald); }
+.mgmt-column[aria-pressed='true'] .mgmt-column-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.mgmt-column-values { font-size: .75rem; color: var(--grey); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Topic gaps: horizontal bars */
+.mgmt-bars { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.mgmt-bars li { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--space-1); font-size: .875rem; }
+.mgmt-bar-label { font-weight: 600; }
+.mgmt-bar-value { font-weight: 700; color: var(--emerald); font-variant-numeric: tabular-nums; }
+.mgmt-track { grid-column: 1 / -1; display: block; height: var(--space-1); background: var(--grey-light); }
+.mgmt-fill {
+  display: block; height: 100%; background: var(--emerald); transform-origin: left;
+  transition: transform var(--m-layout) var(--ease-out);
+  animation: mgmt-grow-x var(--m-layout) var(--ease-out) both; animation-delay: 160ms;
+}
+
+/* Weekly trend: line, dots, light grid */
+.mgmt-trend { display: block; max-width: 100%; overflow: visible; }
+.mgmt-axis line { stroke: var(--grey-light); stroke-width: 1; stroke-dasharray: 3 3; }
+.mgmt-axis text, .mgmt-axis-x { fill: var(--grey); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.mgmt-line { fill: none; stroke: var(--emerald); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.mgmt-dot { fill: var(--white); stroke: var(--emerald); stroke-width: 2; transition: transform var(--m-fast) var(--ease-out); transform-box: fill-box; transform-origin: center; }
+.mgmt-dot:hover { transform: scale(1.5); }
+.mgmt-reveal { transform-box: fill-box; transform-origin: left; animation: mgmt-grow-x var(--m-layout) var(--ease-out) both; animation-delay: 200ms; }
+
+.mgmt-details summary { cursor: pointer; font-weight: 700; color: var(--emerald); min-height: 44px; display: flex; align-items: center; }
+.mgmt-details .table-wrap { display: grid; gap: var(--space-2); margin-top: var(--space-1); }
+
+/* Entrance: cards rise and fade in with a short, capped stagger (index 0..4, 40 ms apart). */
+.mgmt-rise { animation: mgmt-rise var(--m-view) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes mgmt-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes mgmt-grow-x { from { transform: scaleX(0); } }
+@keyframes mgmt-grow-y { from { transform: scaleY(0); } }
+
+/* Phones and tablets: the side panel becomes a band on top, units wrap as chips. */
+@media (max-width: 899px) {
+  .mgmt-side { grid-template-columns: auto 1fr; gap: var(--space-2); padding: var(--space-2); }
+  .mgmt-profile { grid-template-columns: auto 1fr; justify-items: start; text-align: left; column-gap: var(--space-2); }
+  .mgmt-avatar { grid-row: span 2; width: 48px; height: 48px; margin: 0; }
+  .mgmt-side nav, .mgmt-privacy { grid-column: 1 / -1; }
+  .mgmt-units { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .mgmt-units li { flex: 0 1 auto; }
+  .mgmt-units button { width: auto; box-shadow: inset 0 0 0 1px var(--on-dark-track); border-radius: var(--radius-pill); }
+}
+@media (max-width: 480px) {
+  .mgmt-page { padding: var(--space-1); }
+  .mgmt-card { padding: var(--space-2); }
+  .mgmt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
+  .mgmt-kpi { padding: var(--space-2); }
+  .mgmt-kpi-label { font-size: .8125rem; line-height: 1.125rem; }
+  .mgmt-kpi-value { font-size: 1.75rem; line-height: 2.25rem; }
+  .mgmt-donut { width: 32px; height: 32px; }
+  .mgmt-columns { gap: var(--space-1); padding-left: 2.5rem; }
+  .mgmt-gridline { left: 2.5rem; }
+  .mgmt-column { flex-basis: 4.5rem; }
+}
+
+/* Comfort: the global rule shortens durations; also drop the stagger and the start states. */
+@media (prefers-reduced-motion: reduce) {
+  .mgmt-rise, .mgmt-column-bar > span, .mgmt-fill, .mgmt-reveal { animation: none; }
+  .mgmt-units button, .mgmt-units button::before, .mgmt-column-bar > span, .mgmt-fill, .mgmt-dot, .mgmt-kpi { transition: none; }
+}
