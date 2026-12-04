@@ -37,7 +37,7 @@ Every user has a personal QR code and a 6-digit code (button 'My QR code' in the
 | mentor (a leader) | Confirms mentor and peer meetings. Profile: experienced, office | `mentor` | `changeme` |
 | meister (a leader) | A new shop-floor team lead. Profile: first-time, production | `meister` | `changeme` |
 | demo (a leader) | First-time production leader. The seed completes the lessons before Boot & Wasser and First tough feedback, so Boot & Wasser and the HRBP meeting can be played live before the Level 3 test. ([docs/DEMO.md](docs/DEMO.md)) | `demo` | `changeme` |
-| dev (a leader) | Profile: first-time, office. Includes an in-app **All games: ON / OFF** switch in the header to unlock all published missions and games at runtime without restarting the server | `dev` | `changeme` |
+| dev (a leader) | Profile: first-time, office. Includes an in-app **All games: ON / OFF** switch in the header to unlock all published missions and games at runtime without restarting the server. Hidden from the HR and management dashboards, so it never shows up as a leader there | `dev` | `changeme` |
 
 These are dummy credentials for local testing only. To change them, edit `.env` and run `make setup` again. Each role lands on its own home view after login. Leaders are not asked about themselves: HR sets each leader's profile (experience, work environment) in the HR dashboard's leader view, and the path shows only the missions for that profile. The test leaders get theirs from `make setup`.
 
