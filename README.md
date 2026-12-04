@@ -195,7 +195,7 @@ Admin API (role `admin`): `POST /api/journeys` creates a journey, `PUT /api/jour
 
 Reading journeys (`GET /api/journeys`, `GET /api/journeys/:id`) needs a login. Only `admin` and `hr` receive drafts and hidden missions; for everyone else they are removed from the journey, so draft quiz answers never reach a leader.
 
-Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics grouped with count and last asked date, shown only when at least 2 different people asked (no user ids). A topic is a short free-text phrase, so HR may still see a name if 2 people typed the same one. HR and admin see them in a "Missing topics" panel on the home page; `make setup` seeds a few for the demo. Plug-in points: the HR dashboard (#35) can render `MissingTopicsPanel` (`src/web/src/hr/`), and the AI mission builder (#41) passes `onCreate(topic)` to it, which shows a "Create mission" button per topic with the topic to prefill. Until #41 is merged the button is hidden.
+Missing topics (`GET /api/hr/missing-topics`, HR and admin): unanswered topics grouped with count and last asked date, shown only when at least 2 different people asked (no user ids). `make setup` seeds synthetic examples. **Create mission** opens **Draft with AI** with the topic prefilled. Rewrite it as a verified fact without personal information, then generate a draft. HR can review the draft in the current session. Admins can save it to a journey as a draft and publish it separately.
 
 ## Team workflow
 

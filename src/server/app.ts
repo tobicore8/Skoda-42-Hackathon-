@@ -94,12 +94,13 @@ export const requireAuth = (secret: string, ...roles: Role[]) =>
   };
 
 const DraftBody = z.object({
-  sourceId: z.string().min(1),
+  sourceId: z.string().min(1).optional(),
   type: z.enum(DRAFT_TYPES),
   sentenceIndex: z.number().int().min(0).optional(),
   // A typed fact may be pasted organizer text, so it gets the same one-sentence limit as an excerpt.
   fact: z.string().trim().min(10).max(300).refine((f) => oneSentence(f) === f, 'The fact must be one sentence.').optional(),
-}).refine((b) => (b.sentenceIndex === undefined) !== (b.fact === undefined), 'Give sentenceIndex or fact, not both.');
+}).refine((b) => (b.sentenceIndex === undefined) !== (b.fact === undefined), 'Give sentenceIndex or fact, not both.')
+  .refine((b) => b.sentenceIndex === undefined || b.sourceId !== undefined, 'A source is required for a sentence.');
 
 const MAX_NOTE_CHARS = 5000;
 const ACTION_NOTE_MIN_CHARS = 10;
@@ -415,8 +416,11 @@ export function createApp({
   app.post('/api/admin/drafts', auth('admin', 'hr'), async (req: AuthedRequest, res) => {
     const body = DraftBody.safeParse(req.body);
     if (!body.success) return void res.status(400).json({ error: 'invalid_body', message: z.prettifyError(body.error) });
-    const chunk = knowledgeIndex().chunks.find((c) => c.id === body.data.sourceId);
-    if (!chunk || (body.data.sentenceIndex ?? -1) >= chunk.sentences.length) return void res.status(404).json({ error: 'not_found' });
+    const { sourceId, sentenceIndex } = body.data;
+    const chunk = sourceId === undefined ? undefined : knowledgeIndex().chunks.find((c) => c.id === sourceId);
+    if (sourceId !== undefined && (!chunk || (sentenceIndex ?? -1) >= chunk.sentences.length)) {
+      return void res.status(404).json({ error: 'not_found' });
+    }
     if (!draftLimiter.allow(req.auth!.sub)) return void res.status(429).json({ error: 'rate_limited' });
     res.json(await buildDraft({ chunk, ...body.data }, assistant.llm, builderPrompt));
   });
