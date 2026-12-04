@@ -7,7 +7,7 @@ import { BoltGlyph, SparkGlyph } from './glyphs';
 
 export function GameBar({ progress }: { progress: Progress }) {
   const { t, locale } = useT();
-  const number = new Intl.NumberFormat(locale);
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }); // whole minutes, XP and days
   const { rank, xpInRank, xpForNext } = rankFor(progress.xp);
   const minutes = todayMinutesAt(progress);
   const goal = progress.dailyGoalMinutes;
