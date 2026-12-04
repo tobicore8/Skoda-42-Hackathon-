@@ -33,10 +33,10 @@
   --hr-status-success-fg: var(--emerald);
   --hr-status-success-bd: var(--mint-grey);
 
-  /* Warning = --yellow fill with emerald text (DESIGN.md 2.2, 10.3:1) */
-  --hr-status-warn-bg: var(--yellow);
-  --hr-status-warn-fg: var(--emerald);
-  --hr-status-warn-bd: var(--warning);
+  /* Needs a nudge = --green fill with white text (team decision, 6.5:1); the border takes the fill colour. */
+  --hr-status-warn-bg: var(--green);
+  --hr-status-warn-fg: var(--white);
+  --hr-status-warn-bd: var(--green);
 
   /* Alert = red text and border on white (DESIGN.md 2.2 and 6, 5.1:1) */
   --hr-status-alert-bg: var(--white);
@@ -415,6 +415,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  background-color: var(--mint-grey);
 }
 
 .hr-topbar {
@@ -971,7 +972,7 @@
 }
 
 .hr-kpi-card.is-emerald .hr-kpi-dot { background: var(--hr-emerald); }
-.hr-kpi-card.is-warn .hr-kpi-dot    { background: var(--hr-status-warn-fg); }
+.hr-kpi-card.is-warn .hr-kpi-dot    { background: var(--hr-status-warn-bg); }
 
 .hr-kpi-value-row {
   display: flex;
