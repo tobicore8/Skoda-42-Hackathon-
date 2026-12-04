@@ -12,7 +12,7 @@ New leaders get one guided journey instead of searching across systems and depar
 
 Two journeys ship today. Another journey is one JSON file in `config/journeys/`.
 
-- **First 90 days** (office and shop floor, `config/journeys/first-90-days.json`): 3 levels on role clarity and key contacts, vacation, overtime and appraisal, hiring, conflict and safety. Every mission type is used once or more. The Czech texts still need a check by a native speaker.
+- **First 90 days** (office and shop floor, `config/journeys/first-90-days.json`): 4 levels on role clarity and key contacts, vacation, overtime and appraisal, hiring, conflict and safety, and (level 4) goals, change and budget basics. Every mission type is used once or more. The Czech texts still need a check by a native speaker.
 - **Production leader** (shop floor, team lead: Meister or foreman): shift teams, working with the team coordinators, safety, and the Boot & Wasser scenario game.
 
 `config/journeys/sample.json` holds one mission of every type for development, including both mini-game variants. `config/journeys/production-leader.json` is the shop-floor journey (2 levels, synthetic content, EN and CS).

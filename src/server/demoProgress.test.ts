@@ -15,7 +15,7 @@ describe('buildDemoProgress', () => {
     expect(ProgressSchema.parse(progress)).toEqual(progress);
     expect(progress.levelResults).toMatchObject({ 'level-1': { passed: true }, 'level-2': { passed: true } });
     const state = journeyState(journey, progress);
-    expect(state.levels.map((l) => l.status)).toEqual(['passed', 'passed', 'open']);
+    expect(state.levels.map((l) => l.status)).toEqual(['passed', 'passed', 'open', 'locked']);
     expect(state.next).toBe('scenario-conflict-shift');
     expect(progress.completed).toHaveProperty('reflect-conflict');
     expect(progress.xp).toBeGreaterThan(0);

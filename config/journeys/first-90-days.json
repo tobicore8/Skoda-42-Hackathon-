@@ -79,6 +79,29 @@
       "requiresLevels": [
         "level-2"
       ]
+    },
+    {
+      "id": "level-4",
+      "title": {
+        "en": "Level 4: Goals and budget",
+        "cs": "Úroveň 4: Cíle a rozpočet"
+      },
+      "missionIds": [
+        "minigame-sort-goal-cascade",
+        "quiz-explain-change",
+        "article-budget-basics",
+        "minigame-match-budget"
+      ],
+      "finalTest": {
+        "missionIds": [
+          "quiz-level-4-test"
+        ],
+        "passScore": 0.7,
+        "onFail": "review"
+      },
+      "requiresLevels": [
+        "level-3"
+      ]
     }
   ],
   "missions": [
@@ -1468,6 +1491,438 @@
         "packId": "safety-walk",
         "role": "team-lead",
         "chapterId": "walk-1"
+      }
+    },
+    {
+      "id": "minigame-sort-goal-cascade",
+      "type": "minigame",
+      "topic": "strategy",
+      "title": {
+        "en": "From company goals to your team",
+        "cs": "Od cílů firmy k vašemu týmu"
+      },
+      "summary": {
+        "en": "Put the goal cascade in order, from the company strategy down to each person.",
+        "cs": "Seřaďte kaskádu cílů od strategie firmy až po jednotlivce."
+      },
+      "xp": 15,
+      "estMinutes": 2,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "variant": "sort",
+        "prompt": {
+          "en": "Sort the goals from the top of the company down to one person on your team.",
+          "cs": "Seřaďte cíle od vrcholu firmy až po jednoho člověka ve vašem týmu."
+        },
+        "passScore": 0.75,
+        "items": [
+          {
+            "id": "company",
+            "label": {
+              "en": "Company strategy and yearly priorities",
+              "cs": "Strategie firmy a roční priority"
+            }
+          },
+          {
+            "id": "area",
+            "label": {
+              "en": "Goals of your area or department",
+              "cs": "Cíle vaší oblasti nebo útvaru"
+            }
+          },
+          {
+            "id": "team",
+            "label": {
+              "en": "Your team goals for the year",
+              "cs": "Roční cíle vašeho týmu"
+            }
+          },
+          {
+            "id": "person",
+            "label": {
+              "en": "Individual goals agreed with each team member",
+              "cs": "Individuální cíle dohodnuté s každým členem týmu"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz-explain-change",
+      "type": "quiz",
+      "topic": "strategy",
+      "title": {
+        "en": "Explaining a change to your team",
+        "cs": "Jak vysvětlit změnu týmu"
+      },
+      "summary": {
+        "en": "Three short situations: how you announce a change and how you decide together.",
+        "cs": "Tři krátké situace: jak oznámit změnu a jak se společně rozhodovat."
+      },
+      "xp": 15,
+      "estMinutes": 3,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "questions": [
+          {
+            "q": {
+              "en": "Your area changes its priorities for next quarter. What do you tell your team first?",
+              "cs": "Vaše oblast mění priority na příští čtvrtletí. Co týmu řeknete jako první?"
+            },
+            "options": [
+              {
+                "en": "Only the list of new tasks, so nobody wastes time",
+                "cs": "Jen seznam nových úkolů, aby nikdo neztrácel čas"
+              },
+              {
+                "en": "Why the priorities change and what it means for our team",
+                "cs": "Proč se priority mění a co to znamená pro náš tým"
+              },
+              {
+                "en": "Nothing yet: wait until every detail is final",
+                "cs": "Zatím nic, počkám, až bude každý detail hotový"
+              }
+            ],
+            "correct": 1,
+            "explain": {
+              "en": "People accept a change more easily when they understand the reason and what it means for their own work. Also say what stays the same.",
+              "cs": "Lidé změnu přijímají snáz, když rozumí důvodu a vědí, co znamená pro jejich práci. Řekněte také, co zůstává stejné."
+            }
+          },
+          {
+            "q": {
+              "en": "A team member asks about the change and you do not know the answer yet. What do you do?",
+              "cs": "Člen týmu se ptá na změnu a vy odpověď zatím neznáte. Co uděláte?"
+            },
+            "options": [
+              {
+                "en": "Give your best guess so you look confident",
+                "cs": "Odpovíte odhadem, abyste působili jistě"
+              },
+              {
+                "en": "Say you do not know yet, find out and say when you will come back",
+                "cs": "Řeknete, že to zatím nevíte, zjistíte to a řeknete, kdy se ozvete"
+              },
+              {
+                "en": "Tell them it is not their concern",
+                "cs": "Řeknete, že to není jejich starost"
+              }
+            ],
+            "correct": 1,
+            "explain": {
+              "en": "An honest \"I do not know yet\" with a date to follow up builds more trust than a guess that turns out wrong.",
+              "cs": "Upřímné „zatím nevím“ s termínem, kdy se ozvete, buduje víc důvěry než odhad, který se ukáže jako chybný."
+            }
+          },
+          {
+            "q": {
+              "en": "You ask your team for ideas on a decision. What should you make clear at the start?",
+              "cs": "Žádáte tým o nápady k rozhodnutí. Co byste měli říct hned na začátku?"
+            },
+            "options": [
+              {
+                "en": "Who makes the final decision and by when",
+                "cs": "Kdo udělá konečné rozhodnutí a do kdy"
+              },
+              {
+                "en": "That the majority vote always wins",
+                "cs": "Že vždy rozhoduje většina hlasů"
+              },
+              {
+                "en": "Nothing: the process will become clear later",
+                "cs": "Nic, postup se vyjasní později"
+              }
+            ],
+            "correct": 0,
+            "explain": {
+              "en": "Say up front whether you are asking for input or handing over the decision. People feel ignored when they expected to decide and you decide alone.",
+              "cs": "Řekněte předem, zda sbíráte názory, nebo rozhodnutí předáváte týmu. Lidé se cítí přehlížení, když čekali, že rozhodnou oni, a pak rozhodnete sami."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "article-budget-basics",
+      "type": "article",
+      "topic": "finance",
+      "title": {
+        "en": "Budget basics for a new leader",
+        "cs": "Základy rozpočtu pro nového vedoucího"
+      },
+      "summary": {
+        "en": "Plan versus actual, running costs versus investments, and who to ask before you spend.",
+        "cs": "Plán a skutečnost, provozní náklady a investice a koho se zeptat, než utratíte peníze."
+      },
+      "xp": 10,
+      "estMinutes": 3,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "body": {
+          "en": "## Your budget in one sentence\n\nYour budget is the money your team is planned to spend this year. Costs are usually booked to a **cost centre**, so you can see what your team really spends.\n\n## Plan versus actual\n\nCompare the **plan** with the **actual** spending regularly, for example once a month. A small gap is normal. If a gap keeps growing, find the cause early and tell your manager before it becomes a surprise at year end.\n\n## Running costs and investments\n\n- **Running costs** come back every month or year: overtime, consumables, software subscriptions, training.\n- **Investments** are larger purchases that last for years, such as a new machine. They are usually planned and approved separately and well in advance.\n\n## Before you commit money\n\n1. Check that it is in your plan.\n2. Find out who has to approve it in your area and up to what amount.\n3. If you are unsure, ask your manager or the controller who supports your area.\n\nThis is general guidance: the exact rules and limits in your area come from your manager and controlling.",
+          "cs": "## Rozpočet v jedné větě\n\nRozpočet jsou peníze, které má váš tým v plánu letos utratit. Náklady se obvykle účtují na **nákladové středisko**, takže vidíte, kolik váš tým skutečně utrácí.\n\n## Plán a skutečnost\n\nPravidelně, například jednou měsíčně, porovnávejte **plán** se **skutečností**. Malá odchylka je normální. Pokud se rozdíl stále zvětšuje, hledejte příčinu včas a řekněte to nadřízenému dřív, než to bude na konci roku překvapení.\n\n## Provozní náklady a investice\n\n- **Provozní náklady** se opakují každý měsíc nebo rok: přesčasy, spotřební materiál, předplatné softwaru, školení.\n- **Investice** jsou větší nákupy, které slouží řadu let, například nový stroj. Obvykle se plánují a schvalují zvlášť a s předstihem.\n\n## Než se zavážete k výdaji\n\n1. Ověřte si, že je výdaj v plánu.\n2. Zjistěte, kdo ho ve vaší oblasti schvaluje a do jaké částky.\n3. Pokud si nejste jistí, zeptejte se nadřízeného nebo controllera, který vaši oblast podporuje.\n\nJde o obecné vodítko: přesná pravidla a limity ve vaší oblasti vám řekne nadřízený a controlling."
+        }
+      }
+    },
+    {
+      "id": "minigame-match-budget",
+      "type": "minigame",
+      "topic": "finance",
+      "title": {
+        "en": "Which budget pays for it?",
+        "cs": "Z jakého rozpočtu se to platí?"
+      },
+      "summary": {
+        "en": "Match everyday costs of a team to the typical budget category.",
+        "cs": "Přiřaďte běžné náklady týmu k typické kategorii rozpočtu."
+      },
+      "xp": 15,
+      "estMinutes": 3,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "variant": "match",
+        "prompt": {
+          "en": "Match each cost to its typical budget category. Rules can differ by area, so ask your controller when in doubt.",
+          "cs": "Přiřaďte každý náklad k jeho typické kategorii rozpočtu. Pravidla se mohou v jednotlivých oblastech lišit, proto se v případě pochybností zeptejte controllera."
+        },
+        "passScore": 0.75,
+        "targets": [
+          {
+            "id": "personnel",
+            "label": {
+              "en": "Personnel costs",
+              "cs": "Osobní náklady"
+            }
+          },
+          {
+            "id": "training",
+            "label": {
+              "en": "Training and development",
+              "cs": "Vzdělávání a rozvoj"
+            }
+          },
+          {
+            "id": "running",
+            "label": {
+              "en": "Running costs",
+              "cs": "Provozní náklady"
+            }
+          },
+          {
+            "id": "investment",
+            "label": {
+              "en": "Investment",
+              "cs": "Investice"
+            }
+          }
+        ],
+        "items": [
+          {
+            "id": "overtime",
+            "label": {
+              "en": "Overtime pay for a busy week",
+              "cs": "Proplacené přesčasy za náročný týden"
+            },
+            "target": "personnel"
+          },
+          {
+            "id": "course",
+            "label": {
+              "en": "A language course for a team member",
+              "cs": "Jazykový kurz pro člena týmu"
+            },
+            "target": "training"
+          },
+          {
+            "id": "consumables",
+            "label": {
+              "en": "Gloves and other consumables",
+              "cs": "Rukavice a další spotřební materiál"
+            },
+            "target": "running"
+          },
+          {
+            "id": "software",
+            "label": {
+              "en": "A monthly software subscription",
+              "cs": "Měsíční předplatné softwaru"
+            },
+            "target": "running"
+          },
+          {
+            "id": "machine",
+            "label": {
+              "en": "A new machine for the line",
+              "cs": "Nový stroj na linku"
+            },
+            "target": "investment"
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz-level-4-test",
+      "type": "quiz",
+      "topic": "strategy",
+      "title": {
+        "en": "Level 4 test: Goals and budget",
+        "cs": "Test úrovně 4: Cíle a rozpočet"
+      },
+      "summary": {
+        "en": "Check what you know about goals, change and your budget.",
+        "cs": "Ověřte si, co víte o cílech, změnách a svém rozpočtu."
+      },
+      "xp": 30,
+      "estMinutes": 4,
+      "audience": {
+        "experience": [
+          "first",
+          "experienced"
+        ],
+        "environment": [
+          "office",
+          "production"
+        ]
+      },
+      "config": {
+        "questions": [
+          {
+            "q": {
+              "en": "What makes a good team goal?",
+              "cs": "Co dělá z týmového cíle dobrý cíl?"
+            },
+            "options": [
+              {
+                "en": "It is ambitious, even if nobody sees how it links to the area goals",
+                "cs": "Je ambiciózní, i když nikdo nevidí, jak souvisí s cíli oblasti"
+              },
+              {
+                "en": "It clearly supports a goal of your area or department",
+                "cs": "Zřetelně podporuje některý cíl vaší oblasti nebo útvaru"
+              },
+              {
+                "en": "It is the same as last year, so the team knows it",
+                "cs": "Je stejný jako loni, takže ho tým zná"
+              }
+            ],
+            "correct": 1,
+            "explain": {
+              "en": "When people see how their goal supports the level above, they understand why their work matters.",
+              "cs": "Když lidé vidí, jak jejich cíl podporuje vyšší úroveň, chápou, proč na jejich práci záleží."
+            }
+          },
+          {
+            "q": {
+              "en": "You announce a change. Which message helps your team most?",
+              "cs": "Oznamujete změnu. Které sdělení týmu pomůže nejvíc?"
+            },
+            "options": [
+              {
+                "en": "The reason, what changes for us and what stays the same",
+                "cs": "Důvod, co se pro nás mění a co zůstává stejné"
+              },
+              {
+                "en": "Only the new deadline",
+                "cs": "Jen nový termín"
+              },
+              {
+                "en": "That management decided it, so there is nothing to discuss",
+                "cs": "Že o tom rozhodlo vedení, takže není co řešit"
+              }
+            ],
+            "correct": 0,
+            "explain": {
+              "en": "The why, the impact and what stays stable give people orientation and reduce rumours.",
+              "cs": "Důvod, dopad a to, co zůstává stejné, dávají lidem orientaci a omezují fámy."
+            }
+          },
+          {
+            "q": {
+              "en": "Your team spending is clearly above plan for the third month. What do you do?",
+              "cs": "Výdaje vašeho týmu jsou už třetí měsíc výrazně nad plánem. Co uděláte?"
+            },
+            "options": [
+              {
+                "en": "Wait for the year-end result",
+                "cs": "Počkáte na výsledek na konci roku"
+              },
+              {
+                "en": "Find the cause and talk to your manager or controller now",
+                "cs": "Zjistíte příčinu a hned to proberete s nadřízeným nebo controllerem"
+              },
+              {
+                "en": "Stop all spending without telling anyone",
+                "cs": "Zastavíte všechny výdaje a nikomu nic neřeknete"
+              }
+            ],
+            "correct": 1,
+            "explain": {
+              "en": "A gap found early can still be explained or corrected. At year end it is only a surprise.",
+              "cs": "Odchylku zjištěnou včas lze ještě vysvětlit nebo napravit. Na konci roku je to už jen překvapení."
+            }
+          },
+          {
+            "q": {
+              "en": "Which of these is typically an investment rather than a running cost?",
+              "cs": "Co z toho je obvykle investice, a ne provozní náklad?"
+            },
+            "options": [
+              {
+                "en": "A monthly software subscription",
+                "cs": "Měsíční předplatné softwaru"
+              },
+              {
+                "en": "Consumables for the line",
+                "cs": "Spotřební materiál pro linku"
+              },
+              {
+                "en": "A new machine that will be used for years",
+                "cs": "Nový stroj, který se bude používat řadu let"
+              }
+            ],
+            "correct": 2,
+            "explain": {
+              "en": "Investments are larger purchases that last for years and are usually planned and approved separately.",
+              "cs": "Investice jsou větší nákupy na řadu let, které se obvykle plánují a schvalují zvlášť."
+            }
+          }
+        ]
       }
     }
   ]
