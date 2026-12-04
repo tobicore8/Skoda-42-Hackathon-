@@ -26,7 +26,7 @@ Our five must-show points. All five are in the video:
 
 Everything else (scenario games, assistant with sources, Czech and English, two journeys, tests) gets one short shot or one line.
 
-Persona: **Tomáš**, a new Meister (invented). The `demo` account plays him. Its display name must match before recording (#164).
+Persona: **Eva**, a new Meister (invented). The `demo` account plays her: its seeded name is Eva Horáková, so the script matches the screen without a code change (#164).
 
 ## 3. Timed script (5:00)
 
@@ -35,11 +35,11 @@ Speaker 1 = team, problem, future. Speaker 2 = solution and the video voiceover.
 | Time | Part | Who | Slide or screen | Line | Criterion |
 |---|---|---|---|---|---|
 | 0:00–0:30 | Team | 1 | Slide 1: team and roles | One line per person. "We built a guided journey for new leaders at Škoda." | Presentation |
-| 0:30–1:30 | Problem | 1 | Slide 2: "A hundred links. Twelve people. Monday." | "Tomáš was promoted on Friday. On Monday he leads twelve people on the shop floor. He gets a hundred links and a lot of people to ask. He searches instead of leading." Then why it matters: a slow start, HR cannot see who is stuck, content gets outdated. | Relevance |
+| 0:30–1:30 | Problem | 1 | Slide 2: "A hundred links. Twelve people. Monday." | "Eva was promoted on Friday. On Monday she leads twelve people on the shop floor. She gets a hundred links and a lot of people to ask. She searches instead of leading." Then why it matters: a slow start, HR cannot see who is stuck, content gets outdated. | Relevance |
 | 1:30–1:45 | Solution | 2 | Slide 3: one sentence | "One guided journey instead of searching, with real practice: scenarios, real actions and an AI assistant. HR configures it without code." | Relevance |
 | 1:45–4:15 | Demo video | recorded voiceover | Slide 4: video (section 4) | Shots 1–8 | All five |
 | 4:15–4:30 | Solution close | 2 | Slide 5: "What else is inside" | "Everything you saw runs with one command, in Czech and English, even without our AI key. Privacy is enforced in code." | Feasibility |
-| 4:30–5:00 | Future | 1 | Slide 6: three steps | "To make it real: one, an eight-week pilot with one shop-floor team. Two, Škoda SSO and your own AI model behind the same interface. Three, HR builds the first real journey with the AI builder. Tomáš doesn't search, he leads." | Feasibility |
+| 4:30–5:00 | Future | 1 | Slide 6: three steps | "To make it real: one, an eight-week pilot with one shop-floor team. Two, Škoda SSO and your own AI model behind the same interface. Three, HR builds the first real journey with the AI builder. Eva doesn't search, she leads." | Feasibility |
 
 Target 4:50, so we keep 10 s buffer. If the video runs long, cut shot 8 first.
 
@@ -49,14 +49,14 @@ Record each shot separately and cut them together. Record the voiceover over the
 
 | # | Sec | Screen | Account | What is clicked | Voiceover | Point |
 |---|---|---|---|---|---|---|
-| 1 | 15 | Path, Your first 90 days | `demo` | Open the path. Show the game bar (streak, XP, AI button) and scroll the path | "This is Tomáš's journey. HR set his profile, first-time and shop floor, so he never fills in a form. Short missions, XP and a daily streak." | 3 |
-| 2 | 25 | HR meeting mission | `demo`, phone as `hr` | Open the HR meeting: instruction and talking points. Scan the QR from the phone's **My QR code**. **Meeting confirmed**, then **Finish** | "Some missions happen in real life. Tomáš meets his HR partner and scans her code. The real meeting now counts in his journey." | 1 |
-| 3 | 25 | HR dashboard | `hr` | Overview: Tomáš active, open meetings −1. Scroll to the stuck list, click **Send reminder** | "HR sees the meeting right away. HR also sees who is stuck, and sends a nudge with one click." | 2, 4 |
-| 4 | 25 | HR leader detail, then path | `hr`, then `demo` | Open Tomáš, switch him to office, Save. Cut to his path and point at the change: Spot the Hazard is gone, Leadership Dilemma is there | "One switch, and Tomáš gets the office path. First-time or experienced, office or production: every leader gets their own path." | 3, 4 |
+| 1 | 15 | Path, Your first 90 days | `demo` | Open the path. Show the game bar (streak, XP, AI button) and scroll the path | "This is Eva's journey. HR set her profile, first-time and shop floor, so she never fills in a form. Short missions, XP and a daily streak." | 3 |
+| 2 | 25 | HR meeting mission | `demo`, phone as `hr` | Open the HR meeting: instruction and talking points. Scan the QR from the phone's **My QR code**. **Meeting confirmed**, then **Finish** | "Some missions happen in real life. Eva meets her HR partner and scans the partner's code. The real meeting now counts in her journey." | 1 |
+| 3 | 25 | HR dashboard | `hr` | Overview: Eva active, open meetings −1. Scroll to the stuck list, click **Send reminder** | "HR sees the meeting right away. HR also sees who is stuck, and sends a nudge with one click." | 2, 4 |
+| 4 | 25 | HR leader detail, then path | `hr`, then `demo` | Open Eva, switch her to office, Save. Cut to her path and point at the change: Spot the Hazard is gone, Leadership Dilemma is there | "One switch, and Eva gets the office path. First-time or experienced, office or production: every leader gets their own path." | 3, 4 |
 | 5 | 10 | Management dashboard | `manager` | Show the unit table and the note that small units are merged | "Managers see only groups of five or more. No names." | 4 |
 | 6 | 30 | Admin editor, Draft with AI | `admin` | Type one fact, **Draft with AI**. Show EN and CS side by side, fix one Czech word, publish, Save | "New content takes a minute. HR types one fact, AI drafts the mission in English and Czech, HR checks it and publishes. Nothing goes live without HR." | 5 |
-| 7 | 10 | Path | `demo` | The new mission is on the path (check where it lands before recording; if it is not visible to `demo`, show it published in the admin editor instead) | "And Tomáš sees it on his path." | 5 |
-| 8 | 10 | Scenario game | `demo` | Spot the Hazard: tap two hazards, the scene fixes itself (or one Boot & Wasser decision) | "He also practises real leadership moments in scenario games." | Innovation |
+| 7 | 10 | Path | `demo` | The new mission is on the path (check where it lands before recording; if it is not visible to `demo`, show it published in the admin editor instead) | "And Eva sees it on her path." | 5 |
+| 8 | 10 | Scenario game | `demo` | Spot the Hazard: tap two hazards, the scene fixes itself (or one Boot & Wasser decision) | "She also practises real leadership moments in scenario games." | Innovation |
 
 Total 150 s. Gamification and UX shows in every shot: XP, streak, unlocks, the path.
 
