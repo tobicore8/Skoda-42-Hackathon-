@@ -143,6 +143,7 @@ make run
 - Test login: `leader` / `changeme`. All roles are listed under [Roles and test logins](#roles-and-test-logins).
 - Leaders land on a general journey when one is available. Its daily sprint shows up to three upcoming tasks, the daily goal and the streak. Start or continue the sprint to open the next task. Below it, the topic dashboard shows the ten leadership topics of the brief with progress; a topic lists its missions (locked ones still open in path order). **Show the whole path** switches to the level path. The journey list is available via Back.
 - Demo route and release smoke checklist: [docs/DEMO.md](docs/DEMO.md).
+- Demo reset: `make demo-reset` (with the app stopped or running) deletes progress, meetings and events in `data/runtime/`, restores `config/journeys/` from git (admin edits are lost) and reseeds. The `demo` login then has the HRBP meeting as its next mission.
 
 Other commands:
 
